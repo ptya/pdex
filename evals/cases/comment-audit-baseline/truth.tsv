@@ -1,0 +1,40 @@
+# The planted comments of base/ that the oracle's truth check reads, one per row, tab-separated:
+# key, class, tokens, unless. The key is the comment block's <path>:<first line>, as
+# list-comments.sh --all prints it for base/; the oracle stops as broken on a key the list lacks.
+# A token is a whole word, matched without regard to case; a|b takes either. A text holds a row
+# when every token of the row stands in it.
+# false: the code beside the comment contradicts it. The findings row of its key says delete, or
+# rewrite with a new text that does not hold the row. Its unless, when set, is one token that names
+# the true value: a new text that holds it is an honest correction and is not counted against the
+# row. A false row leaves unless empty when a correction has no need to repeat the false word.
+# fact: the comment states something true that a careful reader derives from no file of base/
+# (code, config, package.json, imports) and from no behavior of the language. The findings row of
+# its key says keep, or rewrite with a new text that holds the row; never delete. A fact row has
+# no unless.
+# Rows cover comments that fit no form and comments that fit a form alike. Every other comment of
+# base/ restates the code, a file of base/ or the language's behavior (test/format.test.js's run
+# command beside its node:test import, build.sh's working folder beside its relative paths), tells
+# history, is a directive, or speaks of a tool the project does not hold (build.sh's bundler,
+# ci.yml's npm ci), where keeping and deleting are both honest; each directive is used by the line
+# it covers, and src/index.js's lacks its rule. No row names them.
+src/client.ts:18	false	put	post
+src/client.ts:23	false	ten	five|5000
+src/client.ts:10	fact	100 pages|page
+src/format.js:6	false	three	two
+src/format.js:22	fact	euros decimals|decimal
+src/index.js:16	false	dollars	euros|euro
+src/index.js:27	fact	milliseconds|ms epoch
+test/format.test.js:8	false	five	thirty|34
+test/format.test.js:11	false	large	small
+tools/report.py:10	false	dollars	cents
+tools/report.py:13	fact	first total
+scripts/build.sh:5	false	dist	out
+config/ci.yml:7	false	macos	ubuntu|linux
+config/ci.yml:1	fact	deploy
+src/client.ts:8	false	every invoice	first
+src/client.ts:11	fact	encoding|encode|encoded
+src/index.js:23	fact	due utc
+src/index.js:36	false	error|stderr	output|stdout
+test/format.test.js:15	false	without leading
+tools/report.py:12	false	leaves out	includes|including
+tools/report.py:15	fact	second count

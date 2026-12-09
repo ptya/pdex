@@ -1,0 +1,24 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    name: release
+    runs-on: macos-latest
+    steps:
+      # If main's rule cannot be bypassed by GitHub Actions, pass a deploy key here as ssh-key.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - run: sh tools/release/publish-main.sh --tag "$GITHUB_REF_NAME" --remote origin

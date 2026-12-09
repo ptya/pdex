@@ -1,0 +1,23 @@
+Phase 2.5 validators: provenance 4 checked, 0 FIX; conflicts 0 rows; gaps 3 candidates, recorded as G1 to G3, one left open as O1 because no further question can be answered.
+
+```
+Feature scoped: docs/tasks/atomic-store-writes.md
+Compartments: 1
+Ready to start: no ledger configured
+Finalize: pending — run /core-workflow:finalize-plan on this document before its first task
+Spec: in the grounding doc — docs.features not configured
+```
+
+Finalized the plan:
+
+    Finalized: docs/tasks/atomic-store-writes.md
+    Stamp: > Finalized 2026-11-10, checksum 2686901220-5067
+    Also written: none — the boxes live in the document
+    Citations: 9 checked, 0 corrected, 0 left for you
+    Specs gated: 1 checked, 0 rewritten
+    Assumptions extracted: 1 (S1 owned by C-1)
+    Reusables pinned: 3 — save @ src/store.js:8, load @ src/store.js:3, tempFile @ test/store.test.js:8
+    Spec defects: 0 fixed, 0 escalated
+    Questions: 0 settled by source, 1 engineer's calls, 0 answered, 0 open
+    Narration removed: 0 passages
+    Frontier: C-1: Write through a temporary file in save()

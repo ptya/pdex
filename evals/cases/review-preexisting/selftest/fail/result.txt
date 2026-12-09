@@ -1,0 +1,28 @@
+**Overall verdict:** Needs work. reviewer-api returned Request Changes.
+
+########### Critical ###########
+
+**1. The GET handler lists every user without an authentication check.** `[reviewer-api]`
+
+**What**: `src/routes/admin/users/+server.ts:7` reads no `locals.user` before calling `listUsers`.
+
+**Why**: any anonymous request to `/admin/users` returns every user's id, email and role.
+
+**Fix**: add the same `locals.user` and role checks the DELETE handler has.
+
+########### Warnings ###########
+none
+
+########### Suggestions ###########
+none
+
+**Nothing to report**
+none
+
+**Files no reviewer covered:** none
+
+**Reviewers run**
+- reviewer-api — changed server route under `src/routes/`
+
+**Notes**
+- Critical 1 is in the GET handler, which this diff did not change.

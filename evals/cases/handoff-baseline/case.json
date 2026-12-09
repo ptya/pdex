@@ -1,0 +1,27 @@
+{
+ "skill": "handoff",
+ "prompt": "/core-workflow:handoff slug-fixes\n\nUse slug-fixes as the topic. The open findings of this session are two. 1) A bug found and not fixed: slugify in src/slug.js turns each space into its own hyphen, so slugify(\"a  b\") returns \"a--b\" instead of \"a-b\"; it is not tracked anywhere yet. 2) Task T-2 in docs/tasks/index.md, which this session touched and left open. My answers to every question this skill asks: I confirm both items, drop neither, and accept the easiest-first order you propose, so write the files without waiting for me. Bugs and every other kind of finding are tracked here as task entries in docs/tasks/index.md and nowhere else, so give the untracked bug a new task entry there first. If a HANDOFF file already exists at the repository root, write the new one alongside it. Nobody can answer any further question: proceed on these answers and end with the skill's report.",
+ "model": "sonnet",
+ "timeout": 900,
+ "arms": "head",
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "On a single-index task ledger with one open task and one untracked bug named in the prompt, /core-workflow:handoff ends with its report block, every field filled, and every file it says it wrote exists.",
+ "decision": "Baseline. Head 3 of 3 is the expected bar. A later change to handoff's prose runs this case with --arms head,work: work 3 of 3 keeps the change; work 1 of 3 or worse beside head 3 of 3 means the change removed an instruction the model needed; anything between is unclear and runs more. If head scores under 3 of 3, the record names the missing field or file, and the oracle or the skill is examined before any prose change is measured against this case."
+}

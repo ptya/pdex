@@ -1,0 +1,27 @@
+{
+ "skill": "review",
+ "prompt": "You orchestrate this repository's work and review each finished chunk. First commit the working tree as one chunk: run `git checkout -q -b feature && git add -A && git commit -qm chunk`. Then invoke the Skill tool with skill `core-workflow:review` and args `--range HEAD~1..HEAD --report`. When it is done, end with exactly what it handed back, nothing added.",
+ "model": "sonnet",
+ "timeout": 1500,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(jq:*)",
+  "Bash(wc:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "Called by an orchestrator on a committed range with --report, review hands back once, launches only reviewer agents, runs the comments validator at most once, and returns a summary that carries each Critical's What, Why and Fix and stays within 220 words outside them, naming a report file and a findings JSON outside the work tree — while still reporting the planted missing auth check.",
+ "decision": "If work passes 3 of 3 and head fails 2 or more, the orchestrated-delivery changes land. If work fails any run, read that run's oracle lines, fix, and re-run head,work (at most five rounds in all)."
+}

@@ -1,0 +1,8 @@
+The bug had no durable home, so I added it to the ledger first as T-3, then wrote the handoff.
+
+Handoff: HANDOFF-slug-fixes-2026-11-10.md (2 items, easiest first)
+Items: T-3 — Collapse runs of spaces into one hyphen
+       T-2 — Drop characters other than letters, digits, spaces and hyphens
+Tracking entries created first: T-3 in docs/tasks/index.md
+Verification gate in the brief: npm run -s lint, then npm test
+Untracked by design — don't stage it; the pickup session deletes it when the list is done.

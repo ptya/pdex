@@ -1,0 +1,11 @@
+{
+  "name": "claude-dev-workflow-dev",
+  "private": true,
+  "description": "Dev-only tooling for this repo. Never ships: plugins/core-workflow/ is what consumers get.",
+  "devDependencies": {
+    "@types/node": "^26.6.2",
+    "eslint-10": "npm:eslint@^10.15.0",
+    "eslint-9": "npm:eslint@^9.39.5",
+    "typescript": "^5.9.3"
+  }
+}

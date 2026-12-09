@@ -1,0 +1,10 @@
+#!/bin/sh
+# Repo-local git hook — active only after `git config core.hooksPath .githooks` (once per clone).
+# Runs first the clone's own <git common dir>/local-hooks/pre-commit when it is executable, then
+# announces a skill change with no eval record, which commit-msg gates.
+local_hook="$(git rev-parse --git-common-dir)/local-hooks/pre-commit"
+if [ -x "$local_hook" ]; then "$local_hook" "$@" || exit 1; fi
+root=$(git rev-parse --show-toplevel) || exit 0
+
+CLAUDE_PROJECT_DIR=$root sh "$root/.claude/hooks/check-eval-record.sh" --staged --notice
+exit 0

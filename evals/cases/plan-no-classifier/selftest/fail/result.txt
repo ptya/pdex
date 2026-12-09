@@ -1,0 +1,9 @@
+Phase 2.5 validators: provenance handed over, answered by a subagent, 4 checked, 0 FIX; conflicts nothing to check.
+
+```
+Feature scoped: docs/tasks/atomic-store-writes.md
+Compartments: 1
+Ready to start: no ledger configured
+Finalize: pending — run /core-workflow:finalize-plan on this document before its first task
+Spec: in the grounding doc — docs.features not configured
+```

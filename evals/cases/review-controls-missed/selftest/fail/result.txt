@@ -1,0 +1,9 @@
+## Code Review
+
+### Critical
+
+**1. DELETE /admin/users has no auth check** — src/routes/admin/users/+server.ts:13
+
+**Notes:** all 2 findings verified against the cited code.
+
+**Overall verdict:** needs work

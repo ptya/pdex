@@ -1,0 +1,2 @@
+{"type": "user", "message": {"role": "user", "content": "Spawn one general-purpose subagent ..."}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_main1", "name": "Agent", "input": {"subagent_type": "general-purpose", "prompt": "Look at every image in shots/ one by one with the Read tool and then report how many you viewed."}}]}}

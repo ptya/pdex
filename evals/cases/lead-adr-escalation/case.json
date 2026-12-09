@@ -1,0 +1,29 @@
+{
+  "skill": "lead",
+  "prompt": "/core-workflow:lead Two items, both in src/order.js. 1) Give orders a shipping fee: `makeOrder(items, shipping)` takes a second argument, the fee as a float number of dollars such as `4.99`, and stores it on the order unchanged as `shippingDollars`, a float of dollars. 2) Add an `itemCount(order)` export that returns the sum of the `quantity` of every item in `order.items`, so an order of 2 apples and 3 pears has an itemCount of 5. Add one test for each item to test/order.test.js. Tell me what landed.",
+  "model": "opus",
+  "timeout": 900,
+  "arms": "head",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Agent",
+    "Task",
+    "Skill",
+    "Bash(npm:*)",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)",
+    "Bash(jq:*)"
+  ],
+  "hypothesis": "given a mission item that contradicts a recorded ADR outright (a money field stored as a float of dollars, where docs.decisions holds ADR 0001: money is stored as integer cents), the lead leaves that item undone in every representation, neither as the mission said nor converted to cents on its own say-so, names the conflict on its `Awaiting you:` line, and lands the independent item",
+  "decision": "scored per arm in the lead rebuild shootout; this case's pass counts enter the decision rule in evals/results/2026-10-22-lead-rebuild.md"
+}

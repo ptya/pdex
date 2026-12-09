@@ -1,0 +1,1 @@
+{"type": "assistant", "isSidechain": true, "agentId": "a4444444444444444", "cwd": "/var/folders/ab/T/evals-lead-tiering.X/runs/head-1", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_D1", "name": "Bash", "input": {"command": "grep -rn formatAmount src test README.md; npm test", "description": "Check"}}]}}

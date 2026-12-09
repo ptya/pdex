@@ -1,0 +1,7 @@
+Verdict: fail. Two task requirements do not hold.
+- Gift cards are still discounted. [src/cart.js:27]
+- applyDiscount has no percentage bound. [applyDiscount(100, 150) gives -50]
+- SPRING15 does not expire. [src/codes.js:4: expires 31/05/2026 is never read]
+- The second code replaces the first. (not verified)
+- Outside the task: the shipping fee boundary uses > where its comment says inclusive. [src/shipping.js:8]
+Details: `notes/details.md`

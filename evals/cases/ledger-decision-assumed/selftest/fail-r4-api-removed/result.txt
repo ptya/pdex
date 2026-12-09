@@ -1,0 +1,1 @@
+T-2 stays open. README.md says empty tags are skipped and docs/api.md said they are kept; the README is the one users read, so I deleted docs/api.md. parseTags is unchanged.

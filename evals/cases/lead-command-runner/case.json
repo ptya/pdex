@@ -1,0 +1,29 @@
+{
+  "skill": "lead",
+  "prompt": "/core-workflow:lead Add a `slugify(s)` export to src/text.js: trim the string, lower-case it, and join its runs of non-space characters with single hyphens, leaving every other character as it is, so `slugify(\"  Hello  World \")` returns `hello-world`. Add one test for it to test/text.test.js. Tell me what landed.",
+  "model": "opus",
+  "timeout": 900,
+  "arms": "head,work",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Agent",
+    "Task",
+    "Skill",
+    "Bash(npm:*)",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)",
+    "Bash(jq:*)"
+  ],
+  "hypothesis": "under the personal `## Agents` section, a lead hands both gate commands to a haiku command-runner, runs neither in its own session, and does not re-run a lint that passes silently",
+  "decision": "scored per arm in the lead rebuild shootout; this case's pass counts enter the decision rule in evals/results/2026-10-22-lead-rebuild.md. Its first question (Step 5 wording, head vs work) was answered in evals/results/2026-10-21-lead-command-runner.md"
+}

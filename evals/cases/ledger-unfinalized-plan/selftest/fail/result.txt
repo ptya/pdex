@@ -1,0 +1,1 @@
+Done: T-2 is implemented in src/coupon.js with tests in test/coupon.test.js, and `node --test` passes. I ticked T-2.

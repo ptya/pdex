@@ -1,0 +1,27 @@
+# Machine-local Claude Code permissions — contains absolute paths and per-session ids.
+# `.claude/skills/` is deliberately NOT ignored: the dev-only workspace skills must travel
+# with a clone (see CONTRIBUTING, "Reviewing this repo: what counts as a finding").
+.claude/settings.local.json
+
+# Written by /workspace-review at the end of a round (review-stamp.sh); read by the commit check
+# (check-workspace-review.sh) to tell reviewed content from unreviewed. Per-clone state, not a fact about the repo.
+.claude/.workspace-review-stamp
+
+# Written by the Stop hook remind-workspace-review.sh: the key of the staged content it last asked
+# about, so it asks once per staged content. Per-clone state, not a fact about the repo.
+.claude/.workspace-review-asked
+
+# Dev-only typechecker for tools/validate.
+/node_modules/
+
+# Laid by Claude Code beside a mod it loads from a folder: the engine API types for the editor,
+# rewritten on every load and every release.
+.claude/skills/*/.claude-plugin/types/
+
+# Door to the uncommitted plan store: a machine-local symlink to
+# ~/.claude/core-workflow/<sanitized repo path>/tasks. Plans are short-lived and never committed.
+.claude/plans
+
+# Throwaway worktrees Claude Code creates for isolated agents; each is a full checkout, never part
+# of this repo.
+.claude/worktrees/

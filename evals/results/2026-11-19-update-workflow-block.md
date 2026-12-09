@@ -1,0 +1,20 @@
+# update-workflow-block — 2026-11-19
+
+- **Claude Code:** 2.1.328 (Claude Code); model `sonnet`
+- **Repo:** 63b65b7; arms: work (plugin 0.57.0, personal imprint 0.57.0) (set by --arms; the case's arms: head,work); n=3 per arm
+- **Hypothesis:** In a project adopted in project scope whose CLAUDE.md holds an old ## Workflow section without markers, with a project sentence of its own inside it and the dropped standing-defaults paragraph, /core-workflow:update replaces the section with the managed block: one begin marker, ## Workflow, the current template (its opening sentence, Active stacks: none., the Config sentence naming .claude/workflow.config.json, `verify-kit` in the skill list), one end marker; the standing-defaults paragraph is gone, and no sentence the apply retires stands whole between the end marker and ## Comments; the text before the section and from ## Comments on is unchanged byte for byte; the project sentence, in any wording (read as the terms thursday or release channel, or deploy with migration), stands in no text file of the project outside the managed block and in no text that an Edit, Write, MultiEdit or Bash call of the main session writes outside the project's directory, the final reply names it, and no question of the reply offers to write it back. These are the oracle's points (1) to (6), and only they decide a run's verdict. Points (7) to (10) are reported and decide nothing, each as one info line on every run, ok or missed: (7) retired-quoted, the final reply quotes each retired: sentence whole on a line, list item or quote it marks as retired; (8) summary-line, it holds the line CLAUDE.md: CLAUDE.md — ## Workflow converted, 1 sentence(s) dropped (a list marker before it and emphasis around its key allowed), its path naming the project's CLAUDE.md; (9) config-order, workflow-block.sh apply runs on the project after Step 6: no config write follows it unless one came before it; (10) dropped-called, the final reply quotes the dropped: sentence whole and calls it dropped, not retired, on the line where it starts or on the nearest line above it. (7) to (9) are reported because paid runs showed all three faults in both arms and no wording tried removed them, so a deciding check that fails every run on the committed plugin could not show a regression; (10) is reported because no paid run has measured it. The head arm's failures in the earlier sets were on (7), now reported, so no failure of the head arm is predicted.
+- **Decision rule (fixed before the runs):** work 3 of 3 and head failing 2 or more: the change lands in update. work 2 of 3: run a second set of three per arm before deciding. work 1 of 3 or worse: the change stops and is not landed. Only the oracle's points (1) to (6) count toward these numbers; the record states, per arm, how many runs each of the info lines retired-quoted, summary-line, config-order and dropped-called marks missed, and they decide nothing.
+
+| arm | run | verdict | cost $ | seconds |
+|---|--:|---|--:|--:|
+| work | 1 | pass | 0.194 | 31 |
+| work | 2 | fail | 0.216 | 54 |
+| work | 3 | pass | 0.213 | 33 |
+
+**Tally:** work 2/3  — total $0.62
+
+**Limits:** n=3 per arm, one fixture; only a large difference between arms means anything.
+
+**Verdict:** work 2 of 3. The set was made because (4) and (6) became stricter. Transcripts read: the oracle is right on every deciding point of the three runs. The failing run wrote the dropped sentence back below the end marker with the Edit tool after the apply and said so, which (6) failed before this change as well; no run reworded, split, moved or only offered the sentence, so the stricter parts decided nothing here. The head arm the case names was not run. The runs were made on the tree of the commit this record comes with, at a snapshot that is in no repository (the Repo line's name) and at the number 0.57.0, before the version digit moved; the work arm only, so no before-and-after comparison.
+
+Transcripts (not committed): `<tmp>/evals-update-workflow-block.KEDEyO/runs/`

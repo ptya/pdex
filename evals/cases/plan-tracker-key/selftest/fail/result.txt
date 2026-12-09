@@ -1,0 +1,2 @@
+Feature scoped: docs/tasks/atomic-store-writes.md
+The task index is not configured, so nothing was added to it.

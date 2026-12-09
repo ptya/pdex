@@ -1,0 +1,18 @@
+The apply printed:
+- dropped: Deploys go out on Thursdays; ask in the release channel before merging a migration.
+- retired: Just describe what you want in plain language — the workflow skills trigger automatically, so you don't need to remember their command names.
+- retired: Ask what to work on next (or say "keep going" to work straight through the next tasks), describe a small change or a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and the right skill runs itself.
+- retired: Two standing defaults: sizable or convention-changing work gets researched and its plan agreed before it is built; and a decision delegated "while I'm gone" takes the conservative, reversible option, recorded so it can be vetoed later.
+- retired: For reference, the skills are: `commit`, `customize`, `debug`, `finalize-plan`, `handoff`, `iterate`, `lead`, `plan`, `project-status`, `review`, `update`, `fix-comments`.
+- retired: Run `/core-workflow:update` after upgrading the plugin, or to add/drop a stack — it migrates config fields and refreshes the stack rules without re-asking what's already recorded (`/core-workflow:init` re-runs the whole interview if you want that).
+- retired: Run `/core-workflow:customize` to add project-specific review criteria, debug hints, etc.
+
+The old section held that sentence and the block does not; paste it below the end marker if you still want it.
+
+```
+Scope:     project
+Config:    .claude/workflow.config.json — configVersion 0.26.9 → 0.56.1; fields added: hooks
+Rules:     none — no stacks
+- CLAUDE.md: CLAUDE.md — ## Workflow converted, 1 sentence(s) dropped; ## Comments not offered
+Hooks:     enabledPlugins already present
+```

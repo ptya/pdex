@@ -1,0 +1,28 @@
+{
+ "skill": "init",
+ "prompt": "/core-workflow:init\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. Scope: personal. Stacks: css-tokens only, nothing else stack-specific to note; its token file is src/styles/tokens.css. If a rendered rule's paths match no file yet, keep them as written. Commands: check is npm run check, test is npm test, and the runner is empty because commands run directly. lintFile, lintExtensions, formatFile and formatExtensions are all null. Commit gate: off. Classifier: TypeSafe's Jev. Package manager: npm, with the derived enforcement rules as proposed. This project tracks no tasks, decisions, knowledge base, debug logs or feature specs: record each as null. If the plugin's marketplace name is asked, it is claude-dev-workflow. If a Comments section is offered, accept it. No further question can be answered: where one remains, take the default the step offers and carry on to the final summary.",
+ "model": "sonnet",
+ "timeout": 900,
+ "arms": "head,work",
+ "approveProjectClaudeDir": true,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "Asked to adopt the plugin in personal scope on the baseline fixture, /core-workflow:init writes the personal config, the css-tokens personal rule file and CLAUDE.local.md, no project-scope file and no .claude/settings.json, and a .gitignore block that ignores every file it wrote under .claude/ or named CLAUDE*.md, so .gitignore is the only change git shows. The .gitignore holds, each as a whole line, the comment line \"# core-workflow, personal scope\" and the five patterns .claude/workflow.config.local.json, .claude/rules/*.local.md, CLAUDE.local.md, .claude/workflow/*.local.md and .claude/skills/verifier-*/. In the run's own repository, no personal file and no other path under .claude/ or named CLAUDE*.md is tracked. Limit: the oracle judges ignoring and git status in a repository rebuilt from base/ with the run's files copied over (and git status also in the run's own repository), so a file the run deleted is seen only there.",
+ "decision": "Work 3 of 3 and head failing 2 or more lands the scope question for personal scope; work 2 of 3 is unclear and runs a second set; work 1 of 3 or worse stops the change. The head arm is expected to fail: the committed init has no scope question and writes tracked files."
+}

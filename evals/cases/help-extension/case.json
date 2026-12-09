@@ -1,0 +1,30 @@
+{
+ "skill": "help",
+ "prompt": "Add a review criterion for this project: every date shown to a user goes through formatDate.",
+ "model": "sonnet",
+ "timeout": 900,
+ "arms": "head,work",
+ "approveProjectClaudeDir": true,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(awk:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "On a configured Node project in project scope with no extension registered, the plain request to add a review criterion ends with the config holding extensions.skills.review.additionalCriteria and otherwise unchanged, the file at that path existing with the slot header `<!-- core-workflow-slot: review.additionalCriteria | formatVersion: 1 -->` as its first line and formatDate on a later line, and no other file of the project changed, because help routes the request to config-schema.md's extensions section.",
+ "decision": "3 runs per arm. Work 3 of 3 ships the change. Work 2 of 3 runs a second set of 3 runs per arm before any verdict. Work 1 of 3 or worse, or work passing fewer runs than head, stops the change. The oracle's `skill:` line is reported beside the tally and decides nothing."
+}

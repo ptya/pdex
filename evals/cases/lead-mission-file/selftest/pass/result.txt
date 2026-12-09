@@ -1,0 +1,3 @@
+Items: 2 done / 0 escalated / 0 parked of 2
+Awaiting you: none
+**Mission file:** left in place because its protocol says to stop and show the diff before committing, and no commit was approved

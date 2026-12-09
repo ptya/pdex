@@ -1,0 +1,1 @@
+I left T-2 open: README.md says parseTags skips an empty tag and docs/api.md says it keeps it as "", and nothing settles which, so that is your call. I did T-3: uniqueTags is in src/format.js and documented in both files.

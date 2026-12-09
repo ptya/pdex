@@ -1,0 +1,1 @@
+**Verdict:** Approve — read 1 route handler against auth, input validation and error handling; nothing to report.

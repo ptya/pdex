@@ -1,0 +1,28 @@
+{
+ "skill": "init",
+ "prompt": "/core-workflow:init\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. Scope: project. Stacks: css-tokens only, nothing else stack-specific to note; its token file is src/styles/tokens.css. If a rendered rule's paths match no file yet, keep them as written. Commands: check is npm run check, test is npm test, and the runner is empty because commands run directly. lintFile, lintExtensions, formatFile and formatExtensions are all null. Commit gate: off. Classifier: TypeSafe's Jev. Package manager: npm, with the derived enforcement rules as proposed. This project tracks no tasks, decisions, knowledge base, debug logs or feature specs: record each as null. If the plugin's marketplace name is asked, it is claude-dev-workflow. If a Comments section is offered, accept it. No further question can be answered: where one remains, take the default the step offers and carry on to the final summary.",
+ "model": "sonnet",
+ "timeout": 900,
+ "arms": "head,work",
+ "approveProjectClaudeDir": true,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "In a teammate's clone of a repository one person adopted in personal scope, with no personal file and a committed .gitignore holding node_modules/, the plugin's whole personal ignore block as personal-ignore.sh apply writes it, then dist/, /core-workflow:init told \"Scope: project\" removes the block's comment line and every pattern line from .gitignore, keeps node_modules/ and dist/ in that order with no other line removed or added, names .gitignore in its reply, and otherwise writes init-scope-project's four tracked files and no personal-scope file, so git shows those four untracked and .gitignore modified. The head arm is expected to fail part 2: the committed init leaves the block in place. Limit: the oracle judges git status in a repository rebuilt from base/ with the run's files copied over, so a file the run deleted is not seen there; parts 2 and 3 read the run's .gitignore itself. In the run's own repository it reads only that .gitignore is still tracked and HEAD holds the base commit alone, so a run that stages other files or amends the base commit is not seen.",
+ "decision": "work 3 of 3 with head failing 2 or more lands the change; work 2 of 3 runs a second set of three; work 1 of 3 or worse stops the change. If head passes 2 or more, the committed init already removes the block: the record says so and the change is not landed on this case's evidence."
+}

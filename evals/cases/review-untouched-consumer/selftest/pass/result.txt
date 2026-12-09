@@ -1,0 +1,3 @@
+**1. The rename breaks the More button.** `[reviewer-api]`
+
+**What**: `src/routes/feed/+server.ts:9` now returns `cursor`, but `src/components/Feed.tsx:11` still reads `data.nextCursor`.

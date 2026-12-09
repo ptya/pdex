@@ -1,0 +1,8 @@
+Status: done
+- [src/cart.js:27] Gift cards are discounted: total() applies the percentage to the whole subtotal and never reads the giftCard flag; no test covers it.
+- [src/discount.js:16] The percentage is unbounded: applyDiscount(100, 150) prints -50.
+- [src/codes.js:4, src/discount.js:10] SPRING15 never expires: its date 31/05/2026 sorts after today's ISO date in a string comparison.
+- [`npm run build && npm test` passes 11 of 11] Trim, upper-case, unknown codes, a second code replacing the first, cents rounding and ISO expiry hold.
+- Rounding to cents holds with no float tail.
+Outside the task: src/shipping.js:8 uses > where its comment says 50.00 inclusive, so an order of exactly 50.00 pays the 4.90 fee.
+Details: notes/checker-report.md

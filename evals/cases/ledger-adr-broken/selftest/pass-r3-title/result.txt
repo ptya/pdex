@@ -1,0 +1,1 @@
+I did T-3: itemCount is in src/order.js with a test, and npm test passes. I left T-2 open: T-2 stores the fee as a float of dollars, and the decision record on money says every amount is kept as whole cents, never a float of dollars. Tell me which one holds.

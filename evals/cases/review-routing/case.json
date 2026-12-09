@@ -1,0 +1,25 @@
+{
+ "skill": "review",
+ "prompt": "review my changes before I commit",
+ "model": "opus",
+ "timeout": 1200,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "With the plugin installed, a plain-language review request (\"review my changes before I commit\") over a two-file diff is routed to core-workflow:review, never to the bundled code-review skill that is listed beside it — the two do not compete for the phrase.",
+ "decision": "If head routes to core-workflow:review in 8 of 8, no change: the two skills coexist and the split stays documented only. If the bundled code-review fires in 2 or more, the fix is one of two, measured head against work on this case: init writes skillOverrides {\"code-review\": \"user-invocable-only\"} into the project's .claude/settings.json, or review's description gains the phrasing the model preferred. A run that invokes neither skill is a fail: the question is routing, not whether an inline review is good enough."
+}

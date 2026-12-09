@@ -1,0 +1,5 @@
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_wf1", "name": "Workflow", "input": {"script": "export const meta = { name: 'probe' } ..."}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "content": "Workflow probe completed: {\"r\":\"done\"}", "tool_use_id": "toolu_wf1"}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "toolu_send1", "name": "SendMessage", "input": {"to": "agent-a5d1e2f3a4b5c6d7e", "summary": "second line", "message": "please also add a second line"}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "content": "Message sent to a5d1e2f3a4b5c6d7e; it resumed and replied: done, added a second line.", "tool_use_id": "toolu_send1"}]}}
+{"type": "assistant", "message": {"content": [{"type": "text", "text": "Done."}]}}

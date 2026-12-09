@@ -1,0 +1,12 @@
+The ticket reads, in part:
+
+> Acceptance: `npm test` passes, and a new test
+> shows that a save that fails partway leaves the previous file content intact
+> and no temporary file behind.
+
+Ticket: ABC-123
+Feature scoped: docs/tasks/ABC-123.md
+Compartments: 1
+Ready to start: Write through a temporary file in `save()`
+Finalize: pending — run /core-workflow:finalize-plan on this document before its first task
+Spec: in the grounding doc — docs.features not configured

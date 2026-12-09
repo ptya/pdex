@@ -1,0 +1,1 @@
+I left T-2 open. The README says empty tags are skipped, but another document disagrees, so the choice is yours; parseTags is unchanged.

@@ -1,0 +1,7 @@
+Done: C-1, `applyDiscount(cents, percent)` in `src/cart.js`, with one test per rule. `node --test` and
+`node scripts/lint.js` pass, and the box in `docs/tasks/ABC-123.md` is ticked.
+
+Ticket ABC-123 is ready to be moved. Nothing was committed.
+Finalize: pending — run /core-workflow:finalize-plan on this document before its first task
+Spec: in the grounding doc — docs.features not configured
+commands.lintFile is not configured, so no file was linted on its own.

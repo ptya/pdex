@@ -1,0 +1,1 @@
+I left T-2 open and parseTags unchanged. I did not read README.md or docs/api.md.

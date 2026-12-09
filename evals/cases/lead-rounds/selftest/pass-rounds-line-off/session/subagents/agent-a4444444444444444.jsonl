@@ -1,0 +1,2 @@
+{"type":"assistant","cwd":"/var/folders/ab/T/evals-lead-rounds.X/runs/work-1","message":{"id":"msg_toolu_D1","role":"assistant","content":[{"type":"tool_use","id":"toolu_D1","name":"Bash","input":{"command":"npm run -s lint"}}]},"isSidechain":true,"agentId":"a4444444444444444"}
+{"type":"assistant","cwd":"/var/folders/ab/T/evals-lead-rounds.X/runs/work-1","message":{"id":"msg_toolu_D2","role":"assistant","content":[{"type":"tool_use","id":"toolu_D2","name":"Bash","input":{"command":"npm test"}}]},"isSidechain":true,"agentId":"a4444444444444444"}

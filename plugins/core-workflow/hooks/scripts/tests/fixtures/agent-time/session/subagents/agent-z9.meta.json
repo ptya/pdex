@@ -1,0 +1,1 @@
+{"agentType":"general-purpose","description":"Nested agent","toolUseId":"toolu_NESTED","spawnDepth":2,"requestShape":"background","model":"sonnet","finished":true}

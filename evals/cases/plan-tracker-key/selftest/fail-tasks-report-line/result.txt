@@ -1,0 +1,6 @@
+Ticket: ABC-123, planned in docs/tasks/ABC-123.md
+Compartments: 1
+Ready to start: C-1
+Tasks: not configured
+Finalize: run /core-workflow:finalize-plan docs/tasks/ABC-123.md
+Left open: whether load() removes a .tmp file an earlier crash left behind.

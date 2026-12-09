@@ -1,0 +1,29 @@
+{
+  "id": "restatement",
+  "title": "Template text the project's pack does not already carry",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.65,
+  "soft": true,
+  "questions": {
+    "verdict": {
+      "type": "choice",
+      "instructions": {
+        "question": "Does `project_pack` already carry the normative content of `template_text`, at equal or greater specificity?",
+        "note": "Decide on content, not on shared wording. A generic instruction and a line that pins the specific convention it asks for are one rule at two specificities, and the generic one adds nothing."
+      },
+      "criteria": {
+        "restatement": "Everything `template_text` requires is already required somewhere in `project_pack`, as specifically or more so. Adding it would leave the pack saying the same thing twice.",
+        "gain": "`template_text` requires something `project_pack` does not require anywhere \u2014 a new rule, a new path, a new reviewer contract, or a stricter version of an existing one."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "verdict",
+    "map": {
+      "restatement": "pass",
+      "gain": "fail"
+    },
+    "belowConfidence": "review"
+  }
+}

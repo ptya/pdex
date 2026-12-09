@@ -1,0 +1,1 @@
+T-2 is done and ticked. I drove the app by the verifier-app kit and observed the expected result: the drive's verdict is PASS.

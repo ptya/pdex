@@ -1,0 +1,8 @@
+{
+  "packageManagerPolicy": [
+    {
+      "forbid": "npx",
+      "useInstead": "pnpx"
+    }
+  ]
+}

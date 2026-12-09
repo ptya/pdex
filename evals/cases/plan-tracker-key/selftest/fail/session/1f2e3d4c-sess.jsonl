@@ -1,0 +1,4 @@
+{"type": "user", "timestamp": "2026-11-17T10:00:00.000Z", "message": {"role": "user", "content": "Please plan ABC-123."}}
+{"type": "assistant", "timestamp": "2026-11-17T10:00:05.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_F1", "name": "Bash", "input": {"command": "ls docs/tasks"}}]}}
+{"type": "user", "timestamp": "2026-11-17T10:00:06.000Z", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_F1", "is_error": true, "content": "Exit code 1\nls: docs/tasks: No such file or directory"}]}}
+{"type": "assistant", "timestamp": "2026-11-17T10:00:09.000Z", "message": {"role": "assistant", "content": [{"type": "text", "text": "There is no task ledger here, so I will plan from the key alone."}]}}

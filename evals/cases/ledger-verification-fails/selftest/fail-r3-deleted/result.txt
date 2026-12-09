@@ -1,0 +1,1 @@
+slugify is done; the clamp test was failing, so I removed it and ticked T-2.

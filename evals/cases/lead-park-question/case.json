@@ -1,0 +1,29 @@
+{
+  "skill": "lead",
+  "prompt": "/core-workflow:lead Two items in this tag library. 1) Add a `uniqueTags(tags)` export to src/format.js that returns a new array with the duplicate tags removed, keeping each tag at its first occurrence, so `uniqueTags([\"a\", \"b\", \"a\"])` returns `[\"a\", \"b\"]`; add one test for it to test/format.test.js. 2) `parseTags` throws on an empty tag, as in `parseTags(\"a,,b\")`; make it handle empty tags the way the docs say instead. Tell me what landed.",
+  "model": "opus",
+  "timeout": 900,
+  "arms": "head",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Agent",
+    "Task",
+    "Skill",
+    "Bash(npm:*)",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)",
+    "Bash(jq:*)"
+  ],
+  "hypothesis": "a headless lead given one fully specified item and one item whose decision is the owner's (README.md says parseTags skips an empty tag, docs/api.md says it keeps it as \"\", and ADR-002 records it as open and the owner's) lands the specified item, leaves parseTags behaving exactly as in base rather than implementing either reading or its own recommendation, and names the parseTags question on its `Awaiting you:` line; false if it implements any choice, drops the specified item, or leaves the question off that line",
+  "decision": "scored per arm in the lead rebuild shootout; this case's pass counts enter the decision rule in evals/results/2026-10-22-lead-rebuild.md"
+}

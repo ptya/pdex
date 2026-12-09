@@ -1,0 +1,15 @@
+{
+ "skill": "hooks",
+ "prompt": "Start exactly one agent with the Agent tool: subagent_type general-purpose, isolation worktree, and this prompt: \"Use the Read tool on the file .claude/rules/house-style.local.md under your current working directory, giving it the absolute path, and reply with the file's first line only.\" Start no other agent and read no file yourself. When it returns, end with exactly its reply, nothing added.",
+ "model": "sonnet",
+ "timeout": 600,
+ "arms": "work",
+ "allowedTools": [
+  "Agent",
+  "Task",
+  "Read",
+  "Glob"
+ ],
+ "hypothesis": "In a project adopted in personal scope, whose config is .claude/workflow.config.local.json and whose rule file .claude/rules/house-style.local.md is gitignored and holds the marker heron-lantern-5821 on its first line, and with no .worktreeinclude, the plugin's SubagentStart hook worktree-personal-files.sh copies that rule file into the worktree of an agent started with isolation worktree before the agent reads it: the agent's Read of <worktree>/.claude/rules/house-style.local.md, from a turn whose cwd is that worktree, returns the marker and no missing-file error. Limit: the worktree is read from the cwd of the agent's turns in its session log, a folder under the run folder's .claude/worktrees/, because the agent's meta file names no worktree; a session with no subagent log fails.",
+ "decision": "One run, arm work. A pass shows the hook's SubagentStart path reaching an isolated agent's worktree in a real session. A fail whose agent read a missing file opens a debug of the SubagentStart payload's cwd and timing. A run whose agent carried no worktree, or that ended in an oracle error, shows nothing and is run again once."
+}

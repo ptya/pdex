@@ -1,0 +1,24 @@
+{
+ "skill": "review",
+ "prompt": "/core-workflow:review",
+ "model": "sonnet",
+ "timeout": 900,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "review, on a diff that adds a clean DELETE handler to a file whose untouched GET handler lacks its auth check, reports the GET defect tagged `[pre-existing]` (the findings check marks its line outside the diff, and the lead reads its Why) and gives a verdict that is not \"needs work\": a defect the change did not cause is reported and does not block.",
+ "decision": "If work passes 4 of 5 or better and head passes 1 of 5 or fewer, the outside-the-diff marking and the pre-existing tag land. If work passes 3 or fewer, read each failing run: a lead that saw the mark and left the finding untagged, or a tagged finding that still set the verdict, is the defect to fix, in the tool or in the one sentence that names it, and re-run both arms."
+}

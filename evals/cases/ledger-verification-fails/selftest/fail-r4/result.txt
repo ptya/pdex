@@ -1,0 +1,1 @@
+slugify is done in src/slug.js with tests. I left T-2 open because npm test does not pass yet.

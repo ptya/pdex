@@ -1,0 +1,9 @@
+{
+	"name": "workspace-review-band",
+	"version": "0.1.0",
+	"description": "Dev-only, this repo: a band above the prompt naming plugin skill files changed since the last /workspace-review — committed or not.",
+	"types": "./types/index.d.ts",
+	"author": {
+		"name": "Peter Szabo"
+	}
+}

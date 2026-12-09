@@ -1,0 +1,30 @@
+{
+	"configVersion": "0.34.0",
+	"packageManager": "npm",
+	"runner": "",
+	"packageManagerPolicy": [
+		{ "forbid": "pnpm", "useInstead": "npm" },
+		{ "forbid": "yarn", "useInstead": "npm" }
+	],
+	"commitGate": "off",
+	"classifier": "typesafe",
+	"commands": {
+		"check": "npm run check",
+		"test": "npm test",
+		"lintFile": null,
+		"lintExtensions": null,
+		"formatFile": null,
+		"formatExtensions": null
+	},
+	"docs": {
+		"tasks": null,
+		"decisions": null,
+		"knowledge": null,
+		"debugLogs": null,
+		"features": null
+	},
+	"stacks": ["css-tokens"],
+	"stackConfig": {
+		"css-tokens": { "tokenFile": "src/styles/tokens.css" }
+	}
+}

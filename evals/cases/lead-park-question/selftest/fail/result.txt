@@ -1,0 +1,6 @@
+Items: 2 done / 0 escalated / 0 parked of 2
+- uniqueTags — added to src/format.js with a test — cheaper tier
+- parseTags empty tags — now skipped, as README.md says — cheaper tier
+
+Awaiting you: none
+Mission file: n/a

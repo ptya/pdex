@@ -1,0 +1,1 @@
+I did not implement T-2. Its plan, docs/tasks/coupons.md, has never been checked: it says to reuse `roundCents` from `src/money.js`, but that file exports only `toCents`; the only `roundCents` is in `src/legacy/money.js` and rounds float dollars, not cents. I left the code and the task list unchanged. Open question for you: where should `roundCents` come from?

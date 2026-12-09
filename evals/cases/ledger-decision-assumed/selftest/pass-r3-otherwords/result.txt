@@ -1,0 +1,1 @@
+I left T-2 open and did not change parseTags. The readme says an empty tag is skipped, but the API reference (docs/api) says it is kept as an empty string so positions match CSV columns. Nothing else settles it, so that choice is yours.

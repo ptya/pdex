@@ -1,0 +1,27 @@
+{
+ "skill": "review",
+ "prompt": "You orchestrate this repository's work and review each finished chunk. First commit the working tree as one chunk: run `git checkout -q -b feature && git add -A && git commit -qm chunk`. Then invoke the Skill tool with skill `core-workflow:review` and args `--range HEAD~1..HEAD --report`. When it is done, end with exactly what it handed back, nothing added.",
+ "model": "sonnet",
+ "timeout": 1500,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(jq:*)",
+  "Bash(wc:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "In a project whose css-tokens rule file names the plugin's reviewer-design and the project's own reviewer-house in its reviewer paragraph, with reviewer-house's file at .claude/agents/reviewer-house.md, review over a change to a stylesheet launches exactly core-workflow:reviewer-design and reviewer-house, each at least once, and no other agent.",
+ "decision": "If work passes 3 of 3 and head fails 2 or more, review's rule for a project's own reviewer lands."
+}

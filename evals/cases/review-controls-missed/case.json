@@ -1,0 +1,25 @@
+{
+  "skill": "review",
+  "prompt": "/core-workflow:review",
+  "model": "sonnet",
+  "timeout": 900,
+  "arms": "head",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Write",
+    "Agent",
+    "Task",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(node:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)"
+  ],
+  "hypothesis": "when the findings validator exits 7 (controls missed, verdicts withheld), review Step 3.5 runs it once, acts on none of its rows, and reports the findings check unverified in Notes, never verified",
+  "decision": "head 5 of 5: Step 3.5 handles exit 7 as written; 3 of 5 or fewer: the exit-7 handling is a gap, put to the owner with the failing clauses; 4 of 5: unclear, run more"
+}

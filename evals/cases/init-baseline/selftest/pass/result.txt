@@ -1,0 +1,14 @@
+Init is done. The css-tokens rule binds `**/*.css`; its `**/*.svelte`, `**/*.tsx`, `**/*.jsx` and `**/*.vue` entries match no tracked file yet, and they are kept as written.
+
+```
+Config:  .claude/workflow.config.json (created) — configVersion 0.34.0
+Rules:   .claude/rules/css-tokens.md — created
+CLAUDE.md: ## Workflow appended; ## Comments appended
+Hooks:   provided by the enabled plugin (hooks/hooks.json), none written to settings.json; enabledPlugins added as core-workflow@claude-dev-workflow
+Stacks:  css-tokens
+Not tracked: tasks, decisions, knowledge, debugLogs, features
+Commands left null: lintFile, formatFile
+Commit gate: off — the check does not run at commit time
+```
+
+A project adds review criteria, debug hints and the like as an extension file; ask and one is written.

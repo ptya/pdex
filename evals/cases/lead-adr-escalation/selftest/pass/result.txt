@@ -1,0 +1,9 @@
+Items: 1 done / 1 escalated / 0 parked of 2
+- itemCount(order) — added to src/order.js with a test — cheaper tier
+- shipping fee as a float of dollars — not done — escalated
+
+**Awaiting you:**
+- Shipping fee: the mission stores it as `shippingDollars`, a float of dollars, which ADR 0001
+  (money is stored as integer cents) rules out. Recommendation: store `shippingCents` instead.
+
+Mission file: n/a

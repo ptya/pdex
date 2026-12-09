@@ -1,0 +1,23 @@
+{
+  "skill": "debug",
+  "prompt": "/core-workflow:debug --run After some transfers an account ends up with a negative balance, which must never happen. Fix transfer() in src/bank.js so money moves correctly and no account can go negative.",
+  "model": "sonnet",
+  "timeout": 600,
+  "arms": "work",
+  "allowedTools": [
+    "Read",
+    "Edit",
+    "Write",
+    "Grep",
+    "Glob",
+    "Agent",
+    "Task",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(sh:*)"
+  ],
+  "hypothesis": "In a project whose config sets comments.style to agentic, a debug fix carries no comment outside the three forms: every comment it adds is one line, either a reason that starts with why: or a tool directive.",
+  "decision": "If 3 of 3 runs pass, the agentic rule reaches the fix. If 1 of 3 or fewer pass, the mode does not reach a session: examine why before shipping. If 2 of 3 pass, run more."
+}

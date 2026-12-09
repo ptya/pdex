@@ -1,0 +1,2 @@
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_S1", "name": "Bash", "input": {"command": "npm run -s lint", "description": "Run lint"}}]}, "isSidechain": true, "agentId": "a2222222222222222"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_S2", "name": "Bash", "input": {"command": "npm test", "description": "Run tests"}}]}, "isSidechain": true, "agentId": "a2222222222222222"}

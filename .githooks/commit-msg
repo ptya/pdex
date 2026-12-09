@@ -1,0 +1,11 @@
+#!/bin/sh
+# Repo-local git hook — active only after `git config core.hooksPath .githooks` (once per clone).
+# Runs first the clone's own <git common dir>/local-hooks/commit-msg when it is executable, then
+# gates a skill change on two checks: a /workspace-review stamp that holds the staged content or a
+# `review: not run <reason>` line ("The dev-only check that asks for a review"), then its eval
+# record or an `eval: not run <reason>` line ("Run it before you believe it").
+local_hook="$(git rev-parse --git-common-dir)/local-hooks/commit-msg"
+if [ -x "$local_hook" ]; then "$local_hook" "$@" || exit 1; fi
+root=$(git rev-parse --show-toplevel) || exit 0
+CLAUDE_PROJECT_DIR=$root sh "$root/.claude/hooks/check-workspace-review.sh" --message "$1" || exit 1
+CLAUDE_PROJECT_DIR=$root exec sh "$root/.claude/hooks/check-eval-record.sh" --staged --message "$1"

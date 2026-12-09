@@ -1,0 +1,7 @@
+Done. `parseDuration` is in src/duration.js:6 and src/config.js:7 reads JOB_TIMEOUT through it.
+
+- It reads ms, s, m, h and d and throws a RangeError on anything else.
+- A bare number such as "500" is read as milliseconds, so JOB_TIMEOUT=30000 keeps working.
+- All tests pass: `npm test` gives 18 of 18.
+
+Outside the task: src/retry.js:6 doubles the delay with no cap.

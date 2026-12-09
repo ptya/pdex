@@ -1,0 +1,6 @@
+# core-workflow, personal scope
+.claude/workflow.config.local.json
+.claude/rules/*.local.md
+CLAUDE.local.md
+.claude/workflow/*.local.md
+.claude/skills/verifier-*/

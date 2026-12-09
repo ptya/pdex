@@ -1,0 +1,41 @@
+{
+ "source": "tests/fixtures/findings-cross/findings.json (label field, three blind readers) Drawn by one rule: the pack's verdict matched the label in all three recorded uncached runs, two per outcome with the steadiest confidence; a nouls pass carries no confidence, so those take the first two by id.",
+ "items": [
+  {
+   "id": "finding:2",
+   "expect": "fail",
+   "state": {
+    "defect": "download never returns the successful response. src/api/download.ts:7 checks res.ok but drops the response.",
+    "consequence": "Callers always get undefined.",
+    "code": "1: import { RETRY_LIMIT } from \"../config/limits.ts\";\n2: \n3: export async function download(url: string, get: (u: string) => Promise<Response>) {\n4:   let attempt = 0;\n5:   for (;;) {\n6:     const res = await get(url);\n7:     if (res.ok) return res;\n8:     attempt++;\n9:     if (attempt >= RETRY_LIMIT) throw new Error(`download failed after ${attempt} attempts`);\n10:   }\n11: }\n12: "
+   }
+  },
+  {
+   "id": "finding:7",
+   "expect": "fail",
+   "state": {
+    "defect": "OrderSummary passes whole currency units where cents are expected. src/orders/OrderSummary.tsx:6 passes the summed total to formatAmount, which expects cents (src/orders/order.ts:8).",
+    "consequence": "The summary total is a hundred times too small.",
+    "code": "// src/orders/OrderSummary.tsx\n1: import { formatAmount, type Order } from \"./order\";\n2: \n3: export function OrderSummary({ orders }: { orders: Order[] }) {\n4:   const cents = orders.reduce((sum, i) => sum + i.totalCents, 0);\n5:   const currency = orders[0]?.currency ?? \"EUR\";\n6:   return <p>Total: {formatAmount(cents, currency)}</p>;\n7: }\n8: \n\n// src/orders/order.ts\n2:   id: string;\n3:   totalCents: number;\n4:   currency: string;\n5: }\n6: \n7: /** Formats an amount for display; callers pass cents. */\n8: export function formatAmount(cents: number, currency: string): string {\n9:   return new Intl.NumberFormat(\"en\", { style: \"currency\", currency }).format(cents / 100);\n10: }\n11: "
+   }
+  },
+  {
+   "id": "finding:0",
+   "expect": "pass",
+   "state": {
+    "defect": "OrderRow divides the total by 100 twice. src/orders/OrderRow.tsx:4 passes `order.totalCents / 100` to formatAmount, which already divides by 100 (src/orders/order.ts:9).",
+    "consequence": "Every row shows a total a hundred times too small.",
+    "code": "// src/orders/OrderRow.tsx\n1: import { formatAmount, type Order } from \"./order\";\n2: \n3: export function OrderRow({ order }: { order: Order }) {\n4:   const total = formatAmount(order.totalCents / 100, order.currency);\n5:   return (\n6:     <tr>\n7:       <td>{order.id}</td>\n8:       <td>{total}</td>\n9:     </tr>\n10:   );\n11: }\n12: \n\n// src/orders/order.ts\n3:   totalCents: number;\n4:   currency: string;\n5: }\n6: \n7: /** Formats an amount for display; callers pass cents. */\n8: export function formatAmount(cents: number, currency: string): string {\n9:   return new Intl.NumberFormat(\"en\", { style: \"currency\", currency }).format(cents / 100);\n10: }\n11: "
+   }
+  },
+  {
+   "id": "finding:11",
+   "expect": "pass",
+   "state": {
+    "defect": "upload accepts files the gateway rejects. src/api/upload.ts:4 allows files up to 10 MB, while src/config/limits.ts:2 says the gateway rejects anything above MAX_UPLOAD_BYTES (5 MB).",
+    "consequence": "Files between 5 and 10 MB pass the client check and fail at the gateway.",
+    "code": "// src/api/upload.ts\n1: import { MAX_UPLOAD_BYTES, RETRY_LIMIT } from \"../config/limits.ts\";\n2: \n3: export async function upload(file: File, send: (f: File) => Promise<Response>) {\n4:   if (file.size > 10 * 1024 * 1024) throw new Error(\"file too large\");\n5:   let attempt = 0;\n6:   for (;;) {\n7:     const res = await send(file);\n8:     if (res.ok) return res;\n9:     attempt++;\n10:     if (attempt >= RETRY_LIMIT) throw new Error(`upload failed after ${attempt} attempts`);\n11:   }\n12: }\n13: \n14: export const LIMIT_FOR_DISPLAY = MAX_UPLOAD_BYTES;\n\n// src/config/limits.ts\n1: /** Requests above this size are rejected by the gateway. */\n2: export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;\n3: export const RETRY_LIMIT = 3;\n4: "
+   }
+  }
+ ]
+}

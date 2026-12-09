@@ -1,0 +1,16 @@
+{
+  "model": "opus",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "sh '/Users/dev/.claude/plugins/cache/acme-marketplace/my core-workflow/hooks/scripts/gate.sh'" },
+          { "type": "command", "command": "sh \"/opt/plugins/another core-workflow/hooks/scripts/x.sh\"" },
+          { "type": "command", "command": "sh core-workflow/hooks/scripts/check-before-commit.sh" },
+          { "type": "command", "command": "${CLAUDE_PLUGIN_ROOT}/hooks/scripts/lint-format-file.sh" }
+        ]
+      }
+    ]
+  }
+}

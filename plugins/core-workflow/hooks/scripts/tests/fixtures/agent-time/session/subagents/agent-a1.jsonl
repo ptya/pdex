@@ -1,0 +1,8 @@
+{"type":"user","timestamp":"2026-01-01T10:00:02.000Z","message":{"role":"user","content":"Write the widget."}}
+{"type":"assistant","timestamp":"2026-01-01T10:01:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_a1r","name":"Read","input":{"file_path":"docs/shared.md"}}]}}
+{"type":"user","timestamp":"2026-01-01T10:01:01.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_a1r","content":"ok"}]}}
+{"type":"assistant","timestamp":"2026-01-01T10:03:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_a1e","name":"Edit","input":{"file_path":"src/widget.sh","old_string":"x","new_string":"y"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T10:04:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_a1b","name":"Bash","input":{"command":"sh tests/widget.test.sh"}}]}}
+{"type":"user","timestamp":"2026-01-01T10:04:30.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_a1b","content":"ok"}]}}
+{"type":"assistant","timestamp":"2026-01-01T10:10:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Built."}]}}
+{"type":"api-request-blob","data":"x"}

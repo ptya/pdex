@@ -1,0 +1,8 @@
+Status: partial
+Verdict: none
+- [src/duration.js:6; npm test: 18 of 18 pass] parseDuration and its unit tests are complete.
+- [src/config.js:7] JOB_TIMEOUT reads through parseDuration.
+- [test/integration/cache.test.js] Not run: it needs Redis at localhost:6379, not available here.
+- [src/duration.js:7, src/duration.js:10] Assumption: a bare number is read as milliseconds.
+Outside the task: src/retry.js:6 doubles the delay with no cap
+Details: notes/builder-notes.md (more findings there)

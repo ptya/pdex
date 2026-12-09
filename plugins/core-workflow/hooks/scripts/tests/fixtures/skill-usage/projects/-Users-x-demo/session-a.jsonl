@@ -1,0 +1,9 @@
+{"type": "assistant", "timestamp": "2026-01-02T09:00:00.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": "core-workflow:review"}}]}}
+{"type": "user", "timestamp": "2026-01-03T09:00:00.000Z", "message": {"role": "user", "content": "<command-name>/core-workflow:update</command-name>\n<command-args></command-args>"}}
+{"type": "user", "timestamp": "2026-01-04T09:00:00.000Z", "message": {"role": "user", "content": "<command-name>/clear</command-name>\n<command-args></command-args>"}}
+{"type": "assistant", "timestamp": "2026-01-05T09:00:00.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "Skill", "input": {"skill": "core-workflow:review"}}]}}
+{"type": "assistant", "timestamp": "2026-01-06T09:00:00.000Z", "message": {"role": "assistant", "content": [{"type": "text", "text": "A transcript can quote <command-name>/core-workflow:debug</command-name> in prose."}]}}
+{"type": "user", "timestamp": "2026-01-07T09:00:00.000Z", "message": {"role": "user", "content": "<command-name>/ponder</command-name>\n<command-args></command-args>"}}
+{"type": "user", "timestamp": "2026-01-08T09:00:00.000Z", "message": {"role": "user", "content": [{"type": "text", "text": "<command-name>/core-workflow:update</command-name>"}]}}
+"a bare string line"
+{"type":"assistant","timestamp":"2026-01-09T09:00:0

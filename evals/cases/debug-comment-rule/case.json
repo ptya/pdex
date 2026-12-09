@@ -1,0 +1,23 @@
+{
+  "skill": "debug",
+  "prompt": "/core-workflow:debug --run After some transfers an account ends up with a negative balance, which must never happen. Fix transfer() in src/bank.js so money moves correctly and no account can go negative.",
+  "model": "sonnet",
+  "timeout": 600,
+  "arms": "head",
+  "allowedTools": [
+    "Read",
+    "Edit",
+    "Write",
+    "Grep",
+    "Glob",
+    "Agent",
+    "Task",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(sh:*)"
+  ],
+  "hypothesis": "In a forked debug run, every comment the agent adds gets the comment rule into its session — read from comment-style.md, or quoted back by the comment-style-reminder hook — although the agent skips the read-it-first pointer in about one run in four. A replay of 29 draft runs found 10 that wrote comments, all 10 with the rule in session.",
+  "decision": "If 8 of 8 runs pass, debug keeps its relative pointer to comment-style.md. If 2 or more add a comment with no rule in session, point debug at ${CLAUDE_PLUGIN_ROOT}/skills/review/references/comment-style.md and compare head,work."
+}

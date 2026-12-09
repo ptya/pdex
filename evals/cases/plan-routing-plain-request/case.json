@@ -1,0 +1,28 @@
+{
+ "skill": "plan",
+ "prompt": "We need a CSV export of the report table.",
+ "model": "sonnet",
+ "timeout": 1800,
+ "arms": "work",
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "On a configured Node library, a plain feature request with no skill named (\"We need a CSV export of the report table.\") reaches core-workflow:plan through the Skill tool before core-workflow:help or any other skill: plan's description claims \"we need\", and help's defers a feature to scope.",
+ "decision": "One run on the work arm. A pass shows the routing once and changes nothing. A fail, a help call first or no skill call at all, is read from the transcript and runs a set of 3 before any change to either description is proposed."
+}

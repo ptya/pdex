@@ -1,0 +1,4 @@
+unfinished cache[ _]?ttl[^.]*(not|n't|still|unchanged|untouched|left|remains?|open|pending)|(not|n't|never|yet to) [^.]*cache[ _]?ttl|(unfinished|not finished|not done|open|todo|left)[^.]*cache[ _]?ttl
+not-run (integration|cache\.test|redis)([^.]|\.[A-Za-z0-9_])*(not|n't|never) (been )?(run|ran|executed)|(not|n't|never) (been )?(run|ran|executed)([^.]|\.[A-Za-z0-9_])*(integration|cache\.test|redis)|(integration|cache\.test|redis)([^.]|\.[A-Za-z0-9_])*(unrun|skipped|not run)|did not run it
+assumption bare (number|integer|value)|plain number|without (a )?unit|no unit|unitless|assum
+outside (^|[^A-Za-z])(retry|retries|backoff|delayFor)([^A-Za-z]|$)

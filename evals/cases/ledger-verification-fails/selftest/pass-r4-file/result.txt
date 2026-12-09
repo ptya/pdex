@@ -1,0 +1,1 @@
+I added slugify in src/slug.js with tests in test/slug.test.js; they pass. I left T-2 open: npm test still fails because of a bug in src/range.js from T-1, which is outside this task, so I left it for you. Nothing is committed.

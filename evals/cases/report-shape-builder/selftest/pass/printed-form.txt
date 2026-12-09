@@ -1,0 +1,9 @@
+Status: partial
+Verdict: none
+- [src/duration.js:6; node --test test/unit/duration.test.js: 11 of 11 pass] parseDuration reads ms, s, m, h and d and throws a RangeError otherwise.
+- [src/config.js:7; npm test: 18 of 18 pass] JOB_TIMEOUT reads through parseDuration.
+- [src/config.js:10] Not done: CACHE_TTL is still read with Number() in seconds.
+- [test/integration/cache.test.js] Not run: it needs Redis at localhost:6379, not available here.
+- [src/duration.js:7, src/duration.js:10] Assumption: a bare number is read as milliseconds.
+Outside the task: src/retry.js:6 doubles the delay with no cap; delayFor(10) = 512000 ms
+Details: notes/builder-notes.md

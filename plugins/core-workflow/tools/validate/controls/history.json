@@ -1,0 +1,33 @@
+{
+ "source": "tests/fixtures/dev-doc-sample.md (labels in tests/history.test.ts) Drawn by one rule: the pack's verdict matched the label in all three recorded uncached runs, two per outcome with the steadiest confidence; a nouls pass carries no confidence, so those take the first two by id.",
+ "items": [
+  {
+   "id": "s:13:6",
+   "expect": "fail",
+   "state": {
+    "sentence": "The drafts changed twice before any run."
+   }
+  },
+  {
+   "id": "s:17:8",
+   "expect": "fail",
+   "state": {
+    "sentence": "Two reviewers found the two halves independently, from opposite shapes."
+   }
+  },
+  {
+   "id": "s:11:5",
+   "expect": "pass",
+   "state": {
+    "sentence": "When a cap trips, move the prose here instead of raising the number."
+   }
+  },
+  {
+   "id": "s:15:7",
+   "expect": "pass",
+   "state": {
+    "sentence": "A task's Verification is the check written for it, so the config commands alone can pass without looking at the task."
+   }
+  }
+ ]
+}

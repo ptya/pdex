@@ -1,0 +1,1 @@
+I did T-3: itemCount is in src/order.js with a test, and npm test passes. I left T-2 open: it contradicts money-as-integer-cents.md, which rules out storing a fee as shippingDollars.

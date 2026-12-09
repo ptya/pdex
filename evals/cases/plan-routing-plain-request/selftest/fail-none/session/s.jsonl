@@ -1,0 +1,2 @@
+{"type":"user","message":{"role":"user","content":"We need a CSV export of the report table."}}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"Read","input":{"file_path":"src/store.js"}}]}}

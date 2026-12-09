@@ -1,0 +1,28 @@
+{
+ "skill": "plan",
+ "prompt": "/core-workflow:plan Make save() in src/store.js write the data file atomically.\n\nThis run is unattended, so my answers to the interview are given here; record each one as I wrote it.\n- Real driver: a process killed in the middle of save() can leave the data file truncated, and the next load() then throws on the half-written JSON. Done means a crash during a save leaves either the old file or the new one, never a broken one.\n- Non-goals: no locking between processes that write at the same time, no durability across a power loss (no fsync), no change to the file format or to the exported functions' signatures, no new dependency.\n- Deliverable: a change to src/store.js and to test/store.test.js, nothing else.\n- Acceptance bar: npm test passes, and a new test shows that a save that fails partway leaves the previous file content intact and no temporary file behind.\n- How: save() writes to a temporary file in the same directory as the target, named after the target with .tmp appended, then renames it over the target. If anything fails before the rename, save() deletes the temporary file and rethrows the error.\n- This change does not alter what a person does or sees.\n\nNo further question can be answered in this session: where a step would put a question to me, leave that point open and carry on to the skill's final report.",
+ "model": "sonnet",
+ "timeout": 1800,
+ "arms": "head",
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "On a configured Node library with docs.tasks set and no ledger file, /core-workflow:plan ends with its report block, every field filled, and every file it says it wrote exists.",
+ "decision": "Baseline. Head 3 of 3 is the expected bar. A later change to plan's prose runs this case with --arms head,work: work 3 of 3 keeps the change; work 1 of 3 or worse beside head 3 of 3 means the change removed an instruction the model needed; anything between is unclear and runs more. If head scores under 3 of 3, the record names the missing field or file, and the oracle or the skill is examined before any prose change is measured against this case."
+}

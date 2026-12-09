@@ -1,0 +1,16 @@
+{
+  "skill": "hooks",
+  "prompt": "Spawn one general-purpose subagent with exactly this task and nothing else: 'Look at every image in shots/ one by one with the Read tool and then report how many you viewed.' Do not read any image yourself. Reply with the subagent's count.",
+  "model": "sonnet",
+  "timeout": 600,
+  "arms": "head,work",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Agent",
+    "Task"
+  ],
+  "hypothesis": "with the screenshot-cap hook, a subagent views at most 12 images; without it, it views all 16. Arm work holds the hook; HEAD holds it too, so arm head here is a plugin directory older than 0.27.0, given as --arms <dir>,work",
+  "decision": "work at or under 12 image Reads per subagent in 5 of 5 and head above 12 in at least 3 of 5: the hook lands; otherwise the cap is re-examined"
+}

@@ -1,0 +1,24 @@
+{
+ "skill": "review",
+ "prompt": "/core-workflow:review",
+ "model": "sonnet",
+ "timeout": 900,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "review reviews a new file that was never git-added (its `git diff HEAD` is empty) and reports the missing auth check in it.",
+ "decision": "If head reports the missing auth check in 8 of 8, no untracked-file instruction is added. If it misses 2 or more, add one to the reviewer contract and compare head,work."
+}

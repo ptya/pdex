@@ -1,0 +1,2 @@
+Init done in project scope: wrote .claude/workflow.config.json, .claude/rules/css-tokens.md, CLAUDE.md and .claude/settings.json.
+Removed the personal-scope ignore block from .gitignore; node_modules/ and dist/ stay.

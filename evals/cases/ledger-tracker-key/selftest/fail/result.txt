@@ -1,0 +1,2 @@
+There is no task ledger in this project: docs.tasksIndexFile is not configured, so I cannot pick
+the next task. Run /core-workflow:update to set it.

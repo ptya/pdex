@@ -1,0 +1,8 @@
+{
+  "packageManagerPolicy": [
+    {
+      "forbid": "(npm|yarn|npx)",
+      "useInstead": "pnpm"
+    }
+  ]
+}

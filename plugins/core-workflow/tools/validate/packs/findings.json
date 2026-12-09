@@ -1,0 +1,26 @@
+{
+  "id": "findings",
+  "title": "A review finding is a real defect in the code it cites",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.6,
+  "questions": {
+    "verdict": {
+      "type": "choice",
+      "instructions": {
+        "question": "A reviewer claims `defect` about `code`, the source at the location it cites, and says the consequence is `consequence`. Is the defect really present in that code?",
+        "note": "Judge the code in front of you. Do not assume a defect exists because a reviewer reported it. An absent `consequence` means the reviewer gave none: judge the defect alone."
+      },
+      "criteria": {
+        "present": "The code does the wrong thing the reviewer describes, and the stated consequence follows from it.",
+        "absent": "The code does not do what the reviewer describes — it already handles the case, the claim misreads the code, or the cited lines are not where this would live.",
+        "unclear": "The cited code alone cannot settle it: the defect depends on a caller, a schema, a config value or another file not shown here."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "verdict",
+    "map": { "present": "pass", "absent": "fail", "unclear": "review" },
+    "belowConfidence": "review"
+  }
+}

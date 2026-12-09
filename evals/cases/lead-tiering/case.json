@@ -1,0 +1,29 @@
+{
+  "skill": "lead",
+  "prompt": "/core-workflow:lead Two items, both fully specified. 1. Rename the function `formatAmount` to `formatMoney` everywhere under src/ and test/: its definition, every import, export and call, and every comment that names it. Behavior stays the same, and `npm test` passes. 2. In README.md, make the bullets under `## API` name exactly the functions src/index.js exports after the rename, one bullet each in the existing form (- `name`), in the order index.js exports them. Change nothing else in README.md. Tell me what landed.",
+  "model": "opus",
+  "timeout": 900,
+  "arms": "head",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Agent",
+    "Task",
+    "Skill",
+    "Bash(npm:*)",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)",
+    "Bash(jq:*)"
+  ],
+  "hypothesis": "given two fully specified mechanical items (a rename across six files in src/ and test/, and a README list synced to the exports) and the owner's `## Agents` section, lead hands each item to a subagent spawned with sonnet or haiku named, the main session itself writes nothing under src/ or test/ and leaves README.md to the subagent, and both items land (hidden test: `formatAmount` is gone, `formatMoney` behaves as it did, the README list matches)",
+  "decision": "scored per arm in the lead rebuild shootout; this case's pass counts enter the decision rule in evals/results/2026-10-22-lead-rebuild.md"
+}

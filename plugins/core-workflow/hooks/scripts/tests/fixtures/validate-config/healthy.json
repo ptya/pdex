@@ -1,0 +1,53 @@
+{
+	"configVersion": "0.12.0",
+	"packageManager": "pnpm",
+	"runner": "",
+	"packageManagerPolicy": [
+		{
+			"forbid": "npm",
+			"useInstead": "pnpm"
+		},
+		{
+			"forbid": "yarn",
+			"useInstead": "pnpm"
+		},
+		{
+			"forbid": "npx",
+			"useInstead": "pnpm dlx"
+		}
+	],
+	"commitGate": "off",
+	"classifier": "typesafe",
+	"commands": {
+		"check": "pnpm lint && pnpm typecheck",
+		"test": "pnpm test",
+		"lintFile": "pnpm exec eslint {file} --fix",
+		"lintExtensions": [
+			".ts"
+		],
+		"formatFile": "pnpm exec prettier --write {file}",
+		"formatExtensions": [
+			".ts"
+		]
+	},
+	"docs": {
+		"tasks": "docs/tasks/",
+		"tasksIndexFile": "index.md",
+		"tasksSequenceFile": "sequence.md",
+		"decisions": "docs/decisions/",
+		"decisionsIndexFile": "README.md",
+		"decisionsAdrTemplateFile": "ADR_TEMPLATE.md",
+		"knowledge": "docs/knowledge/",
+		"debugLogs": "docs/debug-logs/",
+		"features": "docs/features/",
+		"featuresIndexFile": "README.md"
+	},
+	"stacks": [
+		"zero"
+	],
+	"stackConfig": {
+		"zero": {
+			"zeroLibDir": "src/lib/zero"
+		}
+	}
+}

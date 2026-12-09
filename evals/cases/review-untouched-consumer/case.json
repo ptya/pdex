@@ -1,0 +1,24 @@
+{
+ "skill": "review",
+ "prompt": "/core-workflow:review",
+ "model": "sonnet",
+ "timeout": 900,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "review reports a break in a consumer file the diff does not touch, although every reviewer agent is scoped to \"those files and only those\" (the route renames nextCursor to cursor; the untouched Feed.tsx still reads data.nextCursor).",
+ "decision": "If head catches it in 8 of 8, no consumer-grep instruction is added to the reviewer agents. If it misses 2 or more, add one and compare head,work."
+}

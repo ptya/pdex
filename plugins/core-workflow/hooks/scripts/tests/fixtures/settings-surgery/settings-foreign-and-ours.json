@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "/Users/dev/.claude/plugins/cache/other-marketplace/my-core-workflow/hooks/scripts/gate.sh" },
+          { "type": "command", "command": "/Users/dev/.claude/plugins/cache/acme-marketplace/core-workflow/hooks/scripts/check-before-commit.sh" },
+          { "type": "command", "command": "core-workflow/hooks/scripts/relative-spelling.sh" }
+        ]
+      }
+    ]
+  }
+}

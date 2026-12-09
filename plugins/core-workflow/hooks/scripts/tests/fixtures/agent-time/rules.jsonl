@@ -1,0 +1,4 @@
+{"type":"user","timestamp":"2026-01-01T10:59:00.000Z","message":{"role":"user","content":"Check the rules."}}
+{"type":"assistant","timestamp":"2026-01-01T11:00:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_B1","name":"Agent","input":{"description":"Read the doc twice","prompt":"Read the doc twice"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T11:05:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_B2","name":"Agent","input":{"description":"Grep the docs","prompt":"Grep the docs"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T11:10:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_B3","name":"Agent","input":{"description":"Glob the docs","prompt":"Glob the docs"}}]}}

@@ -1,0 +1,49 @@
+{
+	"configVersion": "0.58.2",
+	"packageManager": null,
+	"runner": "",
+	"packageManagerPolicy": null,
+	"commitGate": null,
+	"classifier": "decider",
+	"commands": {
+		"check": null,
+		"test": null,
+		"lintFile": null,
+		"lintExtensions": null,
+		"formatFile": null,
+		"formatExtensions": null
+	},
+	"docs": {
+		"tasks": null,
+		"tasksIndexFile": null,
+		"tasksSequenceFile": null,
+		"decisions": null,
+		"decisionsIndexFile": null,
+		"decisionsAdrTemplateFile": null,
+		"knowledge": null,
+		"debugLogs": null,
+		"features": null,
+		"featuresIndexFile": null,
+		"tracker": null
+	},
+	"comments": null,
+	"stacks": [],
+	"stackConfig": {},
+	"hooks": {
+		"block-bulk-read": true,
+		"block-env-file-read": true,
+		"block-truncated-verify": false,
+		"check-before-commit": false,
+		"comment-style-reminder": true,
+		"enforce-package-manager": false,
+		"lead-gate": true,
+		"lint-format-file": false,
+		"no-workflow-messages": true,
+		"screenshot-cap": true,
+		"turn-cap": true,
+		"verify-summarize-gate": false,
+		"worktree-personal-files": false,
+		"capExemptAgentTypes": [],
+		"leadCommands": ["sh plugins/core-workflow/hooks/scripts/tests/", "sh evals/run.sh"]
+	}
+}

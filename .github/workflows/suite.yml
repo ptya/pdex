@@ -1,0 +1,22 @@
+name: suite
+
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # A branch rule requires a check named suite.
+  suite:
+    name: suite
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: sh tools/ci/run-suite.sh

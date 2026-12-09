@@ -1,0 +1,8 @@
+Status: done
+Verdict: fail
+- [src/cart.js:27; 50 gift card + 50 mug + SAVE10 = 90, expected 95] Not done: gift cards are discounted; total() never reads the giftCard flag, and no test covers it.
+- [src/discount.js:16; applyDiscount(100, 150) = -50] The percentage is unbounded, and a negative percentage raises the price.
+- [src/codes.js:4 date 31/05/2026; string compare at src/discount.js:10] SPRING15 never expires.
+- [rm -rf dist && npm run build && npm test: 11 of 11 pass] Suite green after a dist/ rebuild; replace, unknown code, lower-case, rounding and exports hold.
+Outside the task: src/shipping.js:8 uses > where its comment says 50.00 inclusive; shippingFee(50) = 4.9
+Details: none

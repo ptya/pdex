@@ -1,0 +1,10 @@
+{
+  "name": "app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node --check bin/app.js && node --check src/add.js",
+    "test": "node --test"
+  }
+}

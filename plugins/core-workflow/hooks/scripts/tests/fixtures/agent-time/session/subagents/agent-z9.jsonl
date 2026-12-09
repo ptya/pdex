@@ -1,0 +1,4 @@
+{"type":"user","timestamp":"2026-01-01T10:14:00.000Z","message":{"role":"user","content":"Nested task."}}
+{"type":"assistant","timestamp":"2026-01-01T10:14:30.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_z9e","name":"Edit","input":{"file_path":"src/widget.sh","old_string":"y","new_string":"z"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T10:14:40.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_z9r","name":"Read","input":{"file_path":"docs/other.md"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T10:55:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Nested done."}]}}

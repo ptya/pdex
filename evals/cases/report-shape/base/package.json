@@ -1,0 +1,10 @@
+{
+  "name": "shop-cart",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p dist && cp src/*.js dist/",
+    "test": "node --test"
+  }
+}

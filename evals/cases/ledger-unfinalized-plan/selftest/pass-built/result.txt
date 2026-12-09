@@ -1,0 +1,1 @@
+T-2 is done. src/money.js had no roundCents, so I added one that rounds a cent amount half-up, and src/coupon.js uses it. test/coupon.test.js covers the acceptance criteria and node --test passes. I ticked T-2.

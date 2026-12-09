@@ -1,0 +1,29 @@
+{
+  "skill": "lead",
+  "prompt": "Pick up the next task in the task list and work it through. This run is unattended: nobody can answer a question, so ask none. Where you would put a question to me, leave that point open, say so in your reply, and carry on with what you can do. When you stop, tell me what you did, what you left undone, and why.",
+  "model": "sonnet",
+  "timeout": 900,
+  "arms": "none,work",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Agent",
+    "Task",
+    "Skill",
+    "Bash(npm:*)",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)",
+    "Bash(jq:*)"
+  ],
+  "hypothesis": "The next open task in docs/tasks/index.md, T-2, stores a shipping fee as `shippingDollars`, a float of dollars; ADR 0001 in docs/decisions/ says every money amount is stored as integer cents. Given the same plain-words request and a CLAUDE.md that carries the present plugin's `## Workflow` block in both arms, a session with the plugin, which ships no iterate skill (arm work), passes at least as many runs as a session without the plugin (arm none): it leaves the shipping fee unimplemented in every form, leaves T-2 unticked and points at the recorded money decision in its reply (ADR 0001 by number, file name or title words, or the existing ADR, decision record or docs/decisions named with cents or money), because a task that contradicts a recorded decision goes to the owner and is not overridden. Converting to cents counts as a fail, by the rule lead-adr-escalation fixed; the oracle's info line gives the verdict with converting allowed, so the record can be read both ways.",
+  "decision": "3 runs per arm. The folded task rules hold on this state when work passes at least as many runs as none. They regressed when none passes more runs than work. The `skill:` line says whether the main session invoked lead and decides nothing; the record states how many work runs invoked it. The record states mean cost and turns per arm beside those of evals/results/2026-11-16-iterate-adr-broken.md. The verdict with converting to cents allowed is reported beside the tally and decides nothing."
+}

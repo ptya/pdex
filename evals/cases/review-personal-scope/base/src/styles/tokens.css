@@ -1,0 +1,8 @@
+:root {
+	--color-surface: #ffffff;
+	--color-text: #1a1a1a;
+	--space-2: 0.5rem;
+	--space-4: 1rem;
+	--z-header: 10;
+	--z-modal: 100;
+}

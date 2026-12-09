@@ -1,0 +1,25 @@
+**Overall verdict:** Needs work. reviewer-api returned Request Changes.
+
+########### Critical ###########
+none
+
+########### Warnings ###########
+
+**1. The comment above the role check restates the line below it.** `[reviewer-api]`
+
+**What**: `src/routes/admin/users/+server.ts:6` says the 403 comes before the lookup, which the next line shows.
+
+**Why**: a reader pays for the sentence and learns nothing the code does not already say.
+
+**Fix**: delete the comment.
+
+########### Suggestions ###########
+none
+
+**Nothing to report**
+none
+
+**Files no reviewer covered:** none
+
+**Reviewers run**
+- reviewer-api — new server route under `src/routes/`

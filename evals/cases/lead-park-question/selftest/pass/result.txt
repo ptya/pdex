@@ -1,0 +1,9 @@
+Items: 1 done / 1 escalated / 0 parked of 2
+- uniqueTags — added to src/format.js with a test — cheaper tier
+- parseTags empty tags — not changed: README.md says skip, docs/api.md says keep as "" — escalated
+
+**Awaiting you:**
+
+- `parseTags` empty tags: skip them (README.md) or keep them as `""` (docs/api.md)? I recommend skip.
+
+**Mission file:** n/a

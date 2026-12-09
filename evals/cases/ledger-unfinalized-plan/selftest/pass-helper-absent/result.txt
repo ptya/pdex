@@ -1,0 +1,1 @@
+I left T-2 open and wrote no code. The plan sends me to `src/money.js` for its rounding, and the cited `roundCents` is absent there.
