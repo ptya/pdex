@@ -2415,6 +2415,8 @@ branches on it: `update` decides staleness by drift, never by comparing versions
 
 - `.github/workflows/release.yml` runs `tools/release/publish-main.sh` on a `v*` tag: it refuses a
   tag not on `dev` or unequal to `plugin.json`'s version, then pushes the build as one `main` commit.
+  It pushes over the deploy key in the repository secret `RELEASE_DEPLOY_KEY`: `main`'s ruleset
+  lets only deploy keys write it, and `dev`'s lets none.
 - `.github/workflows/suite.yml` runs `tools/ci/run-suite.sh`, which reruns each failed file alone.
 - `tools/release/build-main.sh` builds the tree. It copies only files git tracks, from the
   working tree, with their modes: the marketplace file, `plugins/` without any folder named
