@@ -19,4 +19,6 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      # The eval runner's tests need coreutils timeout, which macOS lacks.
+      - run: brew install coreutils
       - run: sh tools/ci/run-suite.sh
