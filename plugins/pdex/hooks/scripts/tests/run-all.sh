@@ -17,6 +17,9 @@
 # the concurrency itself rather than the assertion.
 
 cd "$(dirname "$0")" || exit 1
+# why: a GitHub runner starts jobs with SIGPIPE ignored, so a writer whose reader exits early
+# reports a broken pipe on stderr there; every file runs the same way here.
+trap '' PIPE
 
 # name_if_no_count_line <test-file> <status> — reads the file's output on stdin. A file that died
 # before its count line would otherwise leave a failed run that names no file.
