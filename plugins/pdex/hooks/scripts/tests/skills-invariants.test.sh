@@ -1573,7 +1573,7 @@ done
 
 reference_cap() {
 	case "$1" in
-		init/config-schema.md)      echo 2901 ;;   # +101: a table of the five states of a slot (no entry; entry and file; entry, file missing; file without this slot's header; file with an older header) and what is written in each; +41: an existing entry's file is added to, a diff is shown and asked before content is replaced, and no second path is registered for one slot unasked; init and update never write extensions, help does; +171: the extensions section says how an extension file and its config entry are written, with one worked example: the stop without a config, the main checkout from a linked worktree, the path lookup by scope, a path outside the ignore lines; the path-form constraint on paths:-feeding values; docs.features semantics; docs.tasks as uncommitted, the plan store under the home folder; +102: the hooks key, its switches and capExemptAgentTypes; +12: the list of every switch; +22: init writes the hooks block from hook-switches.sh list, update adds a missing switch; +87: classifier, its question and what each value sends; +44: hooks.leadCommands, the prefixes lead-gate refuses, and the lead-gate switch; +21: a leadCommands entry whose last word ends in / names a folder; +4: a none project hands its questions to an agent in a file; +33: packDeclines.workflow records a declined ## Comments offer, which init writes; +1: the hooks.worktree-personal-files switch; +138: docs.tracker, its three keys, where a reader takes the pattern, and one example; +173: comments in the example, its two keys, what each style names, the glob syntax, where a reader takes the mode, and one example
+		init/config-schema.md)      echo 2964 ;;   # +59: a pack value skipped at a question, for a stack in stacks, is a packDeclines anchor stackConfig.<stack>.<key>, which init and update write and drop when they write a value, update asks again only at a new plugin version or when the owner names the stack, and re-opening hunks clears only the hunk anchors; +101: a table of the five states of a slot (no entry; entry and file; entry, file missing; file without this slot's header; file with an older header) and what is written in each; +41: an existing entry's file is added to, a diff is shown and asked before content is replaced, and no second path is registered for one slot unasked; init and update never write extensions, help does; +171: the extensions section says how an extension file and its config entry are written, with one worked example: the stop without a config, the main checkout from a linked worktree, the path lookup by scope, a path outside the ignore lines; the path-form constraint on paths:-feeding values; docs.features semantics; docs.tasks as uncommitted, the plan store under the home folder; +102: the hooks key, its switches and capExemptAgentTypes; +12: the list of every switch; +22: init writes the hooks block from hook-switches.sh list, update adds a missing switch; +87: classifier, its question and what each value sends; +44: hooks.leadCommands, the prefixes lead-gate refuses, and the lead-gate switch; +21: a leadCommands entry whose last word ends in / names a folder; +4: a none project hands its questions to an agent in a file; +33: packDeclines.workflow records a declined ## Comments offer, which init writes; +1: the hooks.worktree-personal-files switch; +138: docs.tracker, its three keys, where a reader takes the pattern, and one example; +173: comments in the example, its two keys, what each style names, the glob syntax, where a reader takes the mode, and one example
 		init/plan-store.md)         echo  370 ;;   # the plan store: the inspect call update Step 2 reads, the apply call init Step 6 and update Step 9 run, and the allow-rules table init Step 6 reads; +70: the Plan store: line init Step 10 writes, one form per row of that table
 		init/claude-md-sections.md) echo  263 ;;   # the ## Workflow section points at workflow-block.sh; the comments-style section is offered once and a decline recorded; +23: which mode holds when the offer runs, in init and in update
 		init/workflow-block.md)     echo  468 ;;   # the ## Workflow template and its next-task subsection, read by workflow-block.sh, never by a skill; +7: the sentence on several startable items asks before the one that eases the others is started in place of the first; +3: the next task is worked on request; +80: the tracker part, rendered in place of the next-task subsection when docs.tracker is set: a ticket key names a task, a ticket is read as docs.tracker.read says, the tracker is written only on the owner's request, and a ticket's plan file is its working checklist when docs.tasks is set; the bullets, tracker and plans marker lines; +37: the ready bullet, rendered after the five bullets with the plans line: when every box of a ticket's plan file is checked and verified, say that the ticket is ready to be moved, and name its key; the ready marker line
@@ -1923,6 +1923,73 @@ grep -qF 'echo "paths checked: $bound bound / $unbound unbound"' \
 	&& printf '%s' "$iu_update_s2" | grep -qF '`paths checked: 0 bound / <m> unbound`' \
 	&& printf '%s' "$iu_update_s2" | grep -qE 'partly bound[^.]*information line'
 record "update's exit-7 bullet calls a partly-bound render an information line" $?
+
+# A render binding nothing is drift only when a token feeds an unbound entry: with `re-ask: none`
+# Step 4 has nothing to ask, and the pack would stay drift on every run.
+printf '%s' "$iu_update_s2" | grep -qE '`paths checked: 0 bound / <m> unbound`[^.]*`re-ask:` line names a token' \
+	&& printf '%s' "$iu_update_s2" | grep -qE '`re-ask:` line reads `none`[^.]*information line'
+record "update Step 2 calls unbound paths drift only when nothing binds and re-ask: names a token" $?
+
+# --- A skipped pack value is asked once per plugin version ---
+# The schema defines the record; init writes it; update reads it and, at the installed version,
+# reminds instead of asking, so "already current" stays reachable.
+sk_schema=$(awk '/^A second optional top-level key, `packDeclines`/{on=1} /^A third optional/{on=0} on' "$SCHEMA_REF" \
+	| tr '\n' ' ')
+printf '%s' "$sk_schema" | grep -qF '`stackConfig.<stack>.<key>`'
+record "config-schema.md's packDeclines section defines the skipped-value anchor" $?
+printf '%s' "$iu_init_s3" | grep -qF 'packDeclines' && ! printf '%s' "$iu_init_s3" | grep -qF 'next `/pdex:update` asks'
+record "init Step 3 records a skip in packDeclines and promises no ask on every update run" $?
+printf '%s' "$iu_update_s2" | grep -qF '`stackConfig.<stack>.<key>`' \
+	&& printf '%s' "$iu_update_s2" | grep -qF 'and `version_relation:` is `equal`. A skipped key is a Step 3 line, never drift, and Step 4 does not ask it'
+record "update Step 2 keeps a value skipped at the installed version out of drift and out of Step 4" $?
+# A missing rule file is drift only when its render ran: a skipped stack's file stays absent.
+printf '%s' "$iu_update_s2" | grep -qE 'no rendered copy\*\*[^.]*whose render exits 0 or 7 is drift'
+record "update Step 2 calls a missing rule file drift only when its render exits 0 or 7" $?
+printf '%s' "$iu_update_s2" | grep -qE '`re-ask:` line names a token whose key is not skipped' \
+	&& printf '%s' "$iu_update_s2" | grep -qE 'or one whose every token is skipped, is a Step 3 information line'
+record "update Step 2's exit-7 row reads the skip records" $?
+awk '/^## Step 2:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | grep -qE '^ *\| 1, 2 or 6 \|'
+record "update Step 2's exit table has a row for exits 1, 2 and 6" $?
+sk_update_s10=$(awk '/^## Step 10:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md")
+printf '%s' "$sk_update_s10" | grep -qF 'not rendered — exit {1|2|6}: {its first line}'
+record "update Step 10's Rules line reports a render that exits 1, 2 or 6" $?
+sk_update_s5b=$(awk '/^## Step 5:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | tr '\n' ' ' | tr -s ' ')
+printf '%s' "$sk_update_s5b" | grep -qF 'keeping its `stackConfig.` anchors' \
+	&& ! printf '%s' "$sk_update_s5b" | grep -qF "clear that stack's \`packDeclines\` entry"
+record "update Step 5 re-opens declined hunks without clearing the stack's skip records" $?
+sk_update_s6=$(awk '/^## Step 6:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | tr '\n' ' ' | tr -s ' ')
+printf '%s' "$sk_update_s6" | grep -qE 'skip[^.]*Step 4 or 5[^.]*`packDeclines`' \
+	&& printf '%s' "$sk_update_s6" | grep -qE 'drop[^.]*anchor of each key this run gave a value'
+record "update Step 6 writes each skip record and drops it when the key gets a value" $?
+printf '%s' "$(awk '/^## Step 7:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | tr '\n' ' ' | tr -s ' ')" \
+	| grep -qE 'only the packs Step 2 called drift or whose values Step 5 asked'
+record "update Step 7 renders a stack whose skipped values Step 5 asked" $?
+printf '%s' "$sk_schema" | grep -qF 'for a stack in `stacks`' \
+	&& printf '%s' "$sk_schema" | grep -qF 'drop it when they write a value for that key' \
+	&& ! printf '%s' "$sk_schema" | grep -qF 'once that key holds a value' \
+	&& printf '%s' "$sk_schema" | grep -qF "clearing a stack's hunk anchors"
+record "config-schema.md: a skip record is for a stack in stacks, dropped on a written value, kept on re-opening hunks" $?
+sk_update_s3=$(awk '/^## Step 3:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | tr '\n' ' ')
+printf '%s' "$sk_update_s3" | grep -qF '`<stack>: not rendered — values missing: <names>`'
+record "update Step 3 names each stack left unrendered by a skip" $?
+sk_update_s5=$(awk '/^## Step 5:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | tr '\n' ' ')
+printf '%s' "$sk_update_s5" | grep -qE 'Naming an active stack asks each value Step 2 found skipped'
+record "update Step 5 asks a skipped value again when the owner names the stack" $?
+
+# --- update's renders: a scratch folder outside the project, one exit table for Steps 2 and 7 ---
+iu_update_s2_raw=$(awk '/^## Step 2:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md")
+printf '%s' "$iu_update_s2" | grep -qE 'scratch file\*?\*? in a folder `mktemp -d` makes, outside the project'
+record "update Step 2 renders to a scratch folder from mktemp -d, outside the project" $?
+sk_update_s7=$(awk '/^## Step 7:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md")
+printf '%s\n' "$iu_update_s2_raw" | grep -qE '^ *\| Exit \| Do \|' \
+	&& printf '%s' "$sk_update_s7" | tr '\n' ' ' | grep -qF "by Step 2's exit table" \
+	&& ! printf '%s\n' "$sk_update_s7" | grep -qE '^ *\| Exit '
+record "update Step 7 acts on its render's exit by Step 2's exit table, holding no copy" $?
+
+# An invalid or unchecked classifier is reported from update's own checks, never edited.
+printf '%s' "$iu_update_s2" | grep -qF 'The report'"'"'s `classifier: invalid` or `classifier: unchecked` line is a Step 3 line' \
+	&& printf '%s' "$iu_update_s2" | grep -qF 'Never edit `classifier`'
+record "update Step 2 reports an invalid or unchecked classifier as a Step 3 line and never edits it" $?
 
 # --- The counter is invoked from several runtime files, so the command core must be one command ---
 # Same shape as the renderer's parity check: no skill reads another's `SKILL.md`, so each skill or
@@ -3264,7 +3331,7 @@ for part in init_step7 update_step2 update_step7; do
 done
 printf '%s\n' "$init_step7" | grep -q '^| 5 or 8 |' && ! printf '%s' "$init_step7" | grep -q '5 included'
 record "init Step 7 routes exits 5 and 8 to the damaged-plugin rule, not to fix-and-re-run" $?
-printf '%s' "$update_step2" | grep -q 'exits 5 or 8'
+printf '%s' "$update_step2" | grep -qE 'exits 5 or 8|^ *\| 5 or 8 \|'
 record "update Step 2 handles a render that exits 5 or 8" $?
 # The exits the reference calls plugin damage are the ones render-pack.sh assigns to it.
 grep -q '^EX_TEMPLATE=5 ' "$SKILLS/init/scripts/render-pack.sh" && grep -q '^EX_SCHEMA=8 ' "$SKILLS/init/scripts/render-pack.sh" \

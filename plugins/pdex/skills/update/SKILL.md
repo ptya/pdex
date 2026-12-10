@@ -8,9 +8,7 @@ description: |-
 
 # Update: Migrate a Project onto the Installed Plugin Version
 
-Migrate, don't re-interview. Answers already in the config stay answered. The only recorded value it
-re-opens on its own initiative is a `commands.check` that mutates (Step 2 finds it, Step 4 asks);
-anything else recorded changes only when the user names it (Step 5).
+Migrate, don't re-interview. Answers already in the config stay answered.
 
 **Read the schema and the pack list, don't assume them.** Config fields come from
 `../init/references/config-schema.md`; available packs come from listing `../init/stacks/`.
@@ -59,9 +57,9 @@ Its report lines carry Steps 2 and 3 as well; keep them. Then respond to what yo
 
 | What you find | Response |
 | ------------- | -------- |
-| A non-zero exit, **no report lines** | The script refused to run and named why (exit 5: it could not read its schema reference). Relay that and stop — every row below reads a report never printed. |
-| `config_parses: no` | Report its quoted `jq:` error; stop. **Never** say "run init" — that discards answers they typed. (The rule folder and, in project scope, `.claude/settings.json`: absent is normal, unparseable is Step 2's to record, neither stops.) |
-| Valid, `stacks` non-empty, but the rule folder missing or empty | Partial install. Say so and continue; Step 2 records it, this run finishes it. |
+| A non-zero exit, **no report lines** | The script refused to run and named why (exit 5: it could not read its schema reference). Relay that and stop. |
+| `config_parses: no` | Report its quoted `jq:` error; stop. **Never** say "run init". (The rule folder and, in project scope, `.claude/settings.json`: absent is normal, unparseable is Step 2's to record, neither stops.) |
+| Valid, `stacks` non-empty, but the rule folder missing or empty | Partial install. Say so and continue; Step 2 records it, unless a recorded skip explains it. |
 | Project scope: valid, but `.claude/settings.json` has no `pdex@…` entry, or more than one (match that prefix — the marketplace half varies by install) | No hook of this plugin's has ever fired here, or every one is registered twice. Say so and continue; Step 2 records it, Step 9 fixes it. |
 | `version_relation: newer` | The installed plugin is behind the project — most likely a stale cache. Say so, point at `/plugin marketplace update <marketplace>`, and stop. Continue only if the user asks, and then never lower the stamp and treat every template-side difference as suspect. |
 
@@ -83,8 +81,7 @@ this list and nothing else.
   `stackConfig`, `docs.tracker`, `comments.style`, `comments.publicEntries`), nor `packDeclines`,
   `checkMutationAck`, `hooks` or `extensions`.
 - **Hook switches.** Run `sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/hook-switches.sh" check --config <config>`. `missing:` is drift, never a question; its hook stays on. `unknown:` is a Step 3 line, never drift. On a non-zero exit, relay its line; leave `hooks` alone.
-- **Pack drift.** For each active stack, render the template **to a scratch file** with the same
-  script `init` Step 7 uses:
+- **Pack drift.** For each active stack, render the template **to a scratch file** in a folder `mktemp -d` makes, outside the project, with the same script `init` Step 7 uses:
 
   ```
   sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/render-pack.sh" <stack> \
@@ -94,13 +91,16 @@ this list and nothing else.
   ```
 
   **Keep each render — Step 7 reuses it**; keeping it
-  means keeping the *file*, not its text in context. Two states have no pair to compare and are
-  settled without one: an active stack with **no rendered copy** (the rule folder missing,
-  or just that file) is drift, which Step 7 renders; and a render that **exited 3 or 4** wrote no
-  scratch file until Step 4 answers its values. Skip the run below for both. A render that exits 5 or 8 is
-  not drift: the installed plugin is damaged. Read
-  `${CLAUDE_PLUGIN_ROOT}/skills/init/references/rendered-packs.md`; Step 3 lists the stack as its
-  first section says, and you skip the run below for that stack.
+  means keeping the *file*, not its text in context. An active stack with **no rendered copy**
+  (the rule folder missing, or just that file) whose render exits 0 or 7 is drift, which Step 7 renders. Act on each render's exit:
+
+  | Exit | Do |
+  | ---- | -- |
+  | 0 | Classify the render below. |
+  | 1, 2 or 6 | The render failed, or left a `{{TOKEN}}` in its file (exit 6). Relay its message as a Step 3 line; never drift, and never land that file. |
+  | 3 or 4 | Values are missing; no scratch file is written. Exit 4 names each with its `stackConfig` key; exit 3 is a stack with no saved values, missing each key the mapping table in `../init/references/config-schema.md` lists. A key is skipped when the stack's `packDeclines` entry holds the anchor `stackConfig.<stack>.<key>` and `version_relation:` is `equal`. A skipped key is a Step 3 line, never drift, and Step 4 does not ask it. Each other missing key is drift, and Step 4 asks it. |
+  | 5 or 8 | Not drift: the installed plugin is damaged. Read `${CLAUDE_PLUGIN_ROOT}/skills/init/references/rendered-packs.md`; Step 3 lists the stack as its first section says. |
+  | 7 | A rendered glob matches no file. If the `paths checked:` line reads `paths checked: 0 bound / <m> unbound` and the `re-ask:` line names a token whose key is not skipped, the rule never loads: drift, and Step 4 re-asks those tokens. A partly bound render, one whose `re-ask:` line reads `none`, or one whose every token is skipped, is a Step 3 information line, never drift. Then classify the render below. |
 
   Then take each template *not* in `stacks`:
   - **No rendered copy** — an available pack. Step 3 lists it; Step 4 does **not** ask about it.
@@ -112,7 +112,7 @@ this list and nothing else.
   A file in the rule folder that is no template's rule file is the project's own rule — leave it
   alone and don't report it (Step 7 still reads it as context).
 
-  For every other active stack, classify what the template gained:
+  Where a row above says so, classify what the template gained:
 
   ```
   node "${CLAUDE_PLUGIN_ROOT}/tools/validate/cli.ts" restatement <rule file> \
@@ -125,8 +125,7 @@ this list and nothing else.
   Step 3's report. A `FIX` row is **template-gained**, the drift this skill
   delivers. A clean row is a **restatement**: already required at equal or greater specificity, so
   not a gain — count them for Step 3. Treat `DECIDE` and `UNVERIFIED` rows as gained, and every hunk
-  of an `unverified` check. A **project-only** hunk never
-  appears: it is absent from the template, not gained by it.
+  of an `unverified` check.
 
   **A previously-declined hunk is not drift either.** `packDeclines` records what the user turned down
   at Step 7, keyed by anchor; drop any gained hunk whose anchor is recorded for this stack, and count
@@ -136,14 +135,8 @@ this list and nothing else.
   **A pack is drift only when template-gained hunks exist.** Don't report any other pack, and don't
   put it to Step 7. Two states are drift whatever the hunks say: a
   project copy **missing `## Reviewer` or its guard comment** (a broken machine contract — `review`
-  parses it), and one whose rendered `paths:` match nothing (next bullet).
-- **Placeholder tokens with no recorded answer** — the render's exit 4, which names each one with the
-  `stackConfig` key that feeds it. A render that exits 3 is a stack with no saved values.
-
-  **A rendered glob matching no file** is the render's exit 7. Read its `paths checked:` line. On
-  `paths checked: 0 bound / <m> unbound` the rule never loads: that is drift, and Step 4 re-asks the tokens its
-  `re-ask:` line names. A render with any other count is partly bound: its unbound entries are a
-  Step 3 information line, never drift.
+  parses it), and a render the exit table calls drift.
+- **The classifier.** The report's `classifier: invalid` or `classifier: unchecked` line is a Step 3 line. Never edit `classifier`.
 - **A stack with no template.** The report's `stack_no_template:` lines — a pack renamed
   or dropped between versions. A Step 3 report line, not a question; resolving it is a Step 5
   request, and never delete a rule file on that inference.
@@ -154,8 +147,7 @@ this list and nothing else.
   `legacy_policy_shape:` line naming each: the single-object form, a `forbid` packing a regex
   alternation, or a `useInstead` of the deprecated `pnpx`.
 - **A recorded `commands.check` that mutates.** Skip this check when `checkMutationAck` equals the
-  recorded `commands.check` — the user already kept exactly this value (Step 4 records it); a
-  differing or absent ack re-opens it. Otherwise follow the recorded value into what it actually runs,
+  recorded `commands.check`. Otherwise follow the recorded value into what it actually runs,
   per `init` Step 4 — including where that step tells you to **stop**, and to say what you didn't
   inspect. Any `--fix`, `--write`, or a script chaining into one mutates.
 - **Plugin enablement** (project scope only). `.claude/settings.json`'s `enabledPlugins`, classified by the report-only
@@ -193,13 +185,14 @@ this list and nothing else.
 A compact summary of Step 2, grouped by the step that would act on each item. Include
 available-but-not-installed packs as a single line (`available, not installed: <names>`), and any
 suppressed declines as one more (`previously declined: <n> hunk(s) in <stacks>`). Add a line for each
-stack the damaged plugin could not render (`<stack>: not rendered — plugin damaged`), and one for
-each partly-bound render (`<stack>: paths <n> bound / <u> unbound: <entries>`). If the
+stack the damaged plugin could not render (`<stack>: not rendered — plugin damaged`), each stack
+left unrendered by skipped values (`<stack>: not rendered — values missing: <names>`), and each
+other unbound render (`<stack>: paths <n> bound / <u> unbound: <entries>`). If the
 sequence file holds a numbered order list as `../plan/references/sequence-order.md` defines it, add
 `sequence file: numbered order list — /pdex:plan offers to convert it to bullets;
 the text file's next-task subsection states the order rule`. On Step 2's `committed: no`, add
 `commit .gitignore`. Show these
-lists on every exit below, and never ask about them. A no-op run must be cheap and must ask nothing.
+lists on every exit below, and never ask about them.
 
 "Nothing drifted" means exactly **"Step 2's list came back empty"** — no other condition.
 
@@ -207,8 +200,7 @@ lists on every exit below, and never ask about them. A no-op run must be cheap a
   `<version>` — nothing to migrate{, N previously-declined hunk(s) still suppressed}" and stop, writing
   nothing.
 - **Nothing drifted, but `configVersion` is older or absent** — go straight to Step 6 for a
-  `configVersion`-only write, then Step 10; skip Steps 4, 5, 7, 8 and 9. Ask nothing: a restamp isn't
-  a decision the user makes.
+  `configVersion`-only write, then Step 10; skip Steps 4, 5, 7, 8 and 9. Ask nothing.
 - **Nothing drifted, but `configVersion` is *newer*** — write nothing at all. Say the stamp stays
   where it is: the installed plugin is behind this project, and a restamp here would lower it.
 
@@ -217,8 +209,7 @@ that even with no drift at all.
 
 ## Step 4: Ask only about what's genuinely new or changed
 
-Every question here offers three answers, and the difference between the last two decides whether it
-comes back:
+Every question here offers three answers:
 
 - **a value**;
 - **`null`** — "this project doesn't have that concept." Step 6 records it, and it is never asked
@@ -241,20 +232,16 @@ Then ask about:
   `init` Step 4 does — a read-only command already in `scripts`, or one the user names — and keep
   `null` valid. Say concretely what the current one does: it rewrites files behind each executor
   skill's verification, and under `commitGate: "block"` it does that mid-commit, committing stale
-  staged content or aborting the commit outright. Leaving it is the user's call, not a default —
-  and it converges: Step 6 records the kept command string as `checkMutationAck`, so Step 2 stops
-  flagging it until `commands.check` itself changes.
-- **`stackConfig` placeholder values** for stacks being added this run, plus any token Step 2 found
-  unanswered on an already-active stack, plus each key the mapping table in
-  `../init/references/config-schema.md` lists for a stack whose render exited 3, plus every token the `re-ask:` line of a render Step 2 called drift
-  named — ask those for the path form, per `init` Step 3. The placeholder question is
+  staged content or aborting the commit outright. Leaving it is the user's call, not a default.
+- **`stackConfig` placeholder values** for stacks being added this run, plus each key and token
+  Step 2's exit table sends here; ask a `paths:` token in path form, per `init` Step 3. The placeholder question is
   the exception to the three answers above: a glob can't use a `null`, so offer a value or "skip"
-  per `init` Step 3 (a frontmatter token needs a real path — `null` isn't offered). Never re-ask a
+  per `init` Step 3 (a frontmatter token needs a real path — `null` isn't offered). Step 6 records a
+  skip as the `packDeclines` section of `../init/references/config-schema.md` says. Never re-ask a
   placeholder that has a recorded answer and renders to a glob that binds files.
 
   **For that last kind, read the stack's rule file before asking.** If the corresponding `paths:`
-  entry there binds files, offer the path it implies as the recommended default and say it's what the rule already uses; a different answer silently churns that
-  pack's `paths:` block on the next render.
+  entry there binds files, offer the path it implies as the recommended default and say it's what the rule already uses.
 
 **Don't offer available-but-not-installed packs here**. They are one line in Step 3's report; adopting one is
 a Step 5 request.
@@ -265,8 +252,8 @@ What the user *asks* for, as opposed to what Step 2 found.
 
 **A field they name.** Setting `docs.tasks` on a project that answered "we don't track tasks", filling
 in a `null` `commands.check`, switching `commitGate`, adopting a pack Step 3 listed as available,
-re-opening hunks Step 3 reported as previously declined (clear that stack's `packDeclines` entry, so
-Step 7 offers them again). Change exactly what they name, leave every other recorded answer alone, and
+re-opening hunks Step 3 reported as previously declined (clear that stack's `packDeclines` anchors,
+keeping its `stackConfig.` anchors, so Step 7 offers them again). Change exactly what they name, leave every other recorded answer alone, and
 let Step 6 write it. Two knock-ons:
 
 - **Field-specific rules still apply** — filling in `commands.check` means inspecting the candidate
@@ -274,11 +261,11 @@ let Step 6 write it. Two knock-ons:
 - **Dependants come with it.** Setting `docs.tasks` brings the nested filename fields Step 2's gate
   skipped into scope. Clearing a directory field to
   `null` does the reverse: clear its filename fields (`docs.tasksIndexFile`/`docs.tasksSequenceFile`;
-  `docs.featuresIndexFile`) in the same write — a filename under a directory the config no longer
-  names is unreachable and is never asked again.
+  `docs.featuresIndexFile`) in the same write.
 
 **A stack to add or drop.** Adding routes into that pack's placeholder questions (`init`'s per-stack
-placeholder step, same rules) and Step 7 renders it. Dropping removes it from
+placeholder step, same rules) and Step 7 renders it.
+Naming an active stack asks each value Step 2 found skipped, as Step 4 does. Dropping removes it from
 `stacks`/`stackConfig`/`packDeclines` and asks before deleting the stack's rule file — and says what keeping the file means, because it
 isn't "nothing": its rules still load by the changed file's path, so they
 keep binding implementation, while `review` iterates `stacks` and stops covering them.
@@ -292,8 +279,9 @@ it was adopted.
 Merge by default, show the diff, ask before overwriting — the same semantics `init` uses. Apply Step
 2's `packageManagerPolicy` migration as part of that diff. Set `configVersion` to the installed
 `version`, unless the recorded one is already newer (Step 0's last row) — never lower it. Carry
-`extensions` and `hooks` verbatim, and `packDeclines` minus each key Step 2 called stale. Write `checkMutationAck` when Step 4's keep-it answer set it;
-carry an existing one verbatim (it self-invalidates when `commands.check` changes).
+`extensions` and `hooks` verbatim, and `packDeclines` minus each key Step 2 called stale. Record each pack-value
+skip of Step 4 or 5 in `packDeclines` as Step 4 says, and drop the anchor of each key this run gave a value. Write `checkMutationAck` when Step 4's keep-it answer set it;
+carry an existing one verbatim.
 
 Write **every** field resolved this run, including ones resolved to a default or to `null`.
 
@@ -305,10 +293,10 @@ show and write it without asking.
 
 ## Step 7: Refresh the rendered packs
 
-Use the renders Step 2 already wrote, and only the packs Step 2 called drift. A pack Step 2 could
-not render (its exit 3 or 4) gets its render now — same command, its values answered at Step 4
-and written at Step 6. If the owner skipped one of its values, render nothing for that stack;
-Step 10 names the skipped values. Ask before writing each
+Use the renders Step 2 already wrote, and only the packs Step 2 called drift or whose values Step 5
+asked. A pack Step 2 could not render (its exit 3 or 4) gets its render now — same command and scratch folder, its values
+answered at Step 4 and written at Step 6. Act on that render's exit by Step 2's exit table: a value
+still missing writes nothing and Step 10 names it; Step 4 asks nothing again this run. Ask before writing each
 one — but when several drifted, **ask once**: one multi-select carrying every file and its per-file
 choice, not a question per pack.
 
@@ -324,8 +312,7 @@ name the overlap in the offer rather than presenting it as pure gain. Keep an ac
 **Record every declined hunk** under `packDeclines.<stack>` — a per-file "keep as-is" in the batched
 ask declines every gained hunk in that file, and each gets its own record: its anchor — the heading line, the literal
 `paths:` entry, or for a hunk under neither, the enclosing heading plus the hunk's first line — and a
-few words on why. The anchor is what Step 2 matches next run, so pick the form that will still name
-this hunk then. Write it back with Step 6's config semantics.
+few words on why. Pick the form Step 2 will still match next run. Write it back with Step 6's config semantics.
 
 ## Step 8: The text file
 
@@ -377,7 +364,7 @@ In both scopes: if the config records `docs.tasks` as `uncommitted`, run `../ini
 ```
 Scope:     {project|personal}
 Config:    {config} — configVersion {old|absent} → {new}; fields added: {list|none}{; changed on request: {list}}{; commands.check replaced — the recorded one mutated}
-Rules:     {rule file} — {merged|overwritten|unchanged|added|kept, user declined|not rendered — plugin damaged (exit {5|8})|not rendered — values missing: {names}}{; N hunk(s) declined, recorded}
+Rules:     {rule file} — {merged|overwritten|unchanged|added|kept, user declined|not rendered — plugin damaged (exit {5|8})|not rendered — values missing: {names}|not rendered — exit {1|2|6}: {its first line}}{; N hunk(s) declined, recorded}
 CLAUDE.md: {text file} — ## Workflow {created|appended|updated from v{old}|unchanged|converted, N sentence(s) dropped|not written — {the script's line}}{; ## Comments appended|; ## Comments declined, recorded in packDeclines.workflow|; ## Comments not offered}
 Hooks:     {personal scope: from your own install of the plugin, settings.json not read or written|enabledPlugins {added as {key}|already present|N duplicate entries resolved, kept {key}|dead key {old} → {key}|dead key {old} kept, user declined}{; removed N duplicate plugin hook entries}{; download reference {added|present|kept, differs from the known source}|; no download reference written — {reason}}}
 Extensions: {{N slot file(s) stale — {path} ({definition}), …; rewrite: `/pdex:help`}{; N missing — {path}, …}|current|none registered}

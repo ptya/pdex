@@ -18,6 +18,15 @@ described by its commit message.
   absolute rule-file paths, so a worktree whose branch changes the config or a rule file is
   reviewed by its own; in a linked worktree `lead` and
   `debug` find the verification kit under the main checkout when the worktree has none.
+- `update` asks a skipped pack value once per plugin version: `init` and `update` record the skip
+  in `packDeclines`, and until the version changes `update` shows `not rendered — values missing:
+  <names>` and asks nothing, so "already current" is reachable; naming the stack asks again. A pack
+  whose paths bind nothing is drift only when a saved value feeds them. `update` reports an invalid
+  `classifier` with the valid values (a new `classifier:` line from `validate-config.sh`, `unchecked` when the plugin's adapters folder is missing), renders
+  its scratch packs outside the project, and handles its second render's exits by Step 2's table,
+  which now also covers exits 1, 2 and 6 (a Step 3 line, never drift). Re-opening declined hunks
+  keeps the skip records.
+
 - `init` accepts a skip for any placeholder, `paths:` included, and leaves that stack's rule file
   unwritten, reporting `not rendered — values missing: <names>`; `update` asks every value of a
   stack with no saved values, reports a partly-bound pack as an information line instead of drift,

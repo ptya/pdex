@@ -236,7 +236,7 @@ Extensions are additive-only by contract: they may add criteria or hints to a sk
 skip, or override its built-in steps, gates, or verdicts.
 
 A second optional top-level key, `packDeclines`, is likewise **not shown in the example**. `init`
-writes it only for a declined `## Comments` offer. `/pdex:update` owns the rest: when a re-render offers a hunk the
+writes it for a declined `## Comments` offer and a skipped pack value. `/pdex:update` owns the rest: when a re-render offers a hunk the
 template gained and the user turns it down, update records the decline here so the same hunk isn't
 re-offered. Its shape:
 
@@ -250,10 +250,10 @@ re-offered. Its shape:
 ```
 
 Each key is a stack name; each entry's `anchor` names the declined hunk — its heading line, its literal
-`paths:` entry, or the enclosing heading plus its first line — and `why` is a short note. Absent means nothing has been declined. `init` ignores the stack keys: a
+`paths:` entry, or the enclosing heading plus its first line — and `why` is a short note. An `anchor` of the form `stackConfig.<stack>.<key>` records a pack value the owner skipped for a stack in `stacks`, with `why` `skipped`. `init` Step 6 and `update` Step 6 write it, and drop it when they write a value for that key. `update` asks a skipped value again only at a new plugin version, or when the owner names the stack. Absent means nothing has been declined. `init` ignores the hunk anchors: a
 re-interview re-renders every pack from the current template, so declining a hunk during `update` does
 not survive a deliberate full re-init. A recorded decline is suppressed and *reported*, never silently dropped, and clearing
-a stack's entry is how the user re-opens those hunks — the same report-don't-ask shape as an
+a stack's hunk anchors is how the user re-opens those hunks — the same report-don't-ask shape as an
 available-but-uninstalled pack. The key `workflow` names no stack: it holds only the decline of
 the comments-style section, an entry whose `anchor` is `## Comments`. `init` and `update` write it
 and never offer that section again (`claude-md-sections.md`). An entry of `packDeclines.workflow`
