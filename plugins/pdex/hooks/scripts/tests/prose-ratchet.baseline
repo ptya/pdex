@@ -26,7 +26,7 @@ long	skills/init/references/config-schema.md	13
 long	skills/init/references/plugin-enablement.md	6
 long	skills/init/references/slots/commit.message-convention.md	1
 long	skills/init/references/slots/finalize-plan.reuse-inventory.md	1
-long	skills/init/SKILL.md	21
+long	skills/init/SKILL.md	20
 long	skills/init/stacks/css-tokens.md	1
 long	skills/init/stacks/django.md	7
 long	skills/init/stacks/e2e.md	1
@@ -40,7 +40,7 @@ long	skills/plan/SKILL.md	8
 long	skills/review/references/comment-style.md	3
 long	skills/review/references/finding-format.md	3
 long	skills/review/SKILL.md	12
-long	skills/update/SKILL.md	21
+long	skills/update/SKILL.md	20
 shared	agents/reviewer-api.md	151
 shared	agents/reviewer-auth.md	162
 shared	agents/reviewer-database.md	152
@@ -73,6 +73,7 @@ shared	skills/lead/references/runtime-evidence.md	1
 shared	skills/lead/SKILL.md	36
 shared	skills/plan/SKILL.md	81
 shared	skills/review/SKILL.md	150
+shared	skills/update/SKILL.md	13
 shared	skills/verify-kit/SKILL.md	21
 synonym	agents/reviewer-api.md	1
 synonym	agents/reviewer-react.md	1
@@ -84,7 +85,7 @@ synonym	skills/finalize-plan/SKILL.md	4
 synonym	skills/handoff/SKILL.md	3
 synonym	skills/init/references/config-schema.md	6
 synonym	skills/init/references/plugin-enablement.md	2
-synonym	skills/init/SKILL.md	8
+synonym	skills/init/SKILL.md	7
 synonym	skills/init/stacks/auth.md	1
 synonym	skills/plan/references/story-interview.md	3
 synonym	skills/plan/SKILL.md	1
@@ -109,4 +110,4 @@ word	skills/init/stacks/react.md	1
 word	skills/init/stacks/svelte5.md	1
 word	skills/plan/SKILL.md	3
 word	skills/review/SKILL.md	3
-word	skills/update/SKILL.md	4
+word	skills/update/SKILL.md	3

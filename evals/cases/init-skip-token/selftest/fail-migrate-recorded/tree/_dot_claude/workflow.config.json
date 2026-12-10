@@ -1,0 +1,54 @@
+{
+	"configVersion": "0.58.2",
+	"packageManager": "npm",
+	"runner": "",
+	"packageManagerPolicy": [],
+	"commitGate": "off",
+	"classifier": "typesafe",
+	"commands": {
+		"check": "npm run check",
+		"test": "npm test",
+		"lintFile": null,
+		"lintExtensions": [],
+		"formatFile": null,
+		"formatExtensions": []
+	},
+	"docs": {
+		"tasks": null,
+		"tasksIndexFile": null,
+		"tasksSequenceFile": null,
+		"decisions": null,
+		"decisionsIndexFile": null,
+		"decisionsAdrTemplateFile": null,
+		"knowledge": null,
+		"debugLogs": null,
+		"features": null,
+		"featuresIndexFile": null
+	},
+	"stacks": [
+		"drizzle"
+	],
+	"stackConfig": {
+		"drizzle": {
+			"dbPackageDir": "src/db",
+			"pushCmd": "npm run db:push",
+			"migrateCmd": "the team's migration command (not yet decided)"
+		}
+	},
+	"hooks": {
+		"block-bulk-read": true,
+		"block-env-file-read": true,
+		"block-truncated-verify": true,
+		"check-before-commit": true,
+		"comment-style-reminder": true,
+		"enforce-package-manager": true,
+		"lead-gate": true,
+		"lint-format-file": true,
+		"no-workflow-messages": true,
+		"screenshot-cap": true,
+		"turn-cap": true,
+		"verify-summarize-gate": true,
+		"worktree-personal-files": true,
+		"capExemptAgentTypes": []
+	}
+}

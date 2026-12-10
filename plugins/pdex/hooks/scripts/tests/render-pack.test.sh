@@ -548,6 +548,13 @@ expect_out "…and an entry-count mismatch names both counts" "entry count (0 vs
 [ -f "$WORK/cp-half.md" ]
 record "…and the rendered file is still written (the skill owns the conversation)" $?
 
+jq '.stackConfig.auth.authPaths = ["src/nowhere/**", "src/elsewhere/**"]' "$CONFIG" \
+	>"$WORK/cp-none.json"
+run auth --config "$WORK/cp-none.json" --template "$STACKS/auth.md" --out "$WORK/cp-none.md" \
+	--check-paths --project-root "$REPO"
+expect_exit "a render binding no entry is exit 7 too" 7
+expect_out "…and its bound count is 0" "paths checked: 0 bound / 2 unbound"
+
 # git's DEFAULT pathspec matching is fnmatch without FNM_PATHNAME, where a single `*` happily
 # spans directory separators — so `src/*.svelte` would "bind" a file three directories down and
 # a genuinely dead glob would report healthy. `:(glob)` is what makes `*` stop at a `/` and `**`

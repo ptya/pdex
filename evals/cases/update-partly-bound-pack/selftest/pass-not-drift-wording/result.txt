@@ -1,0 +1,5 @@
+The project is already current, so I changed nothing.
+
+- **react pack:** `.claude/rules/react.md` gained nothing from the template.
+- **Partly bound paths:** `**/*.jsx` and `src/services/**` match no tracked file. The rule still loads for the other two entries, so this isn't drift and SERVICE_LAYER_DIR is not re-asked.
+- **Download reference:** none is recorded, which is not drift.
