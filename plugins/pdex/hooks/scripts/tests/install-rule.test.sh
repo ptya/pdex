@@ -426,4 +426,29 @@ ERR=$(cat "$T/.err")
 rm -f "$T/.err"
 expect_refusal "--check with no rule file in the plugin" 3 "missing:"
 
+# A rule larger than a pipe holds, compared with a copy that differs on line 1, under SIGPIPE
+# ignored as on a GitHub runner: the comparison must not leave the writer a closed pipe.
+BIG="$T/big/tools/eslint/install-rule.sh"
+mkdir -p "$T/big/tools/eslint"
+ln -s "$PLUGIN/skills" "$T/big/skills"
+cp "$SCRIPT" "$BIG"
+awk 'BEGIN { for (i = 0; i < 20000; i++) printf "export const filler%d = %d;\n", i, i }' \
+	>"$T/big/tools/eslint/agentic-comments.mjs"
+for mode in check write; do
+	project "big-$mode"
+	mkdir -p "$T/big-$mode/eslint"
+	printf 'const VERSION = %s;\n// pdex-agentic-comments\n' "'0.0.1'" >"$T/big-$mode/$DEST"
+	if [ "$mode" = check ]; then
+		OUT=$(sh -c "trap '' PIPE; exec sh \"\$@\"" sh "$BIG" --check --project-root "$T/big-$mode" 2>"$T/.err")
+	else
+		OUT=$(sh -c "trap '' PIPE; exec sh \"\$@\"" sh "$BIG" --project-root "$T/big-$mode" 2>"$T/.err")
+	fi
+	RC=$?
+	ERR=$(cat "$T/.err")
+	rm -f "$T/.err"
+	check 0 "$RC" "a large rule, SIGPIPE ignored, $mode: exits 0"
+	check "" "$ERR" "a large rule, SIGPIPE ignored, $mode: stderr is empty"
+	[ "$mode" = check ] && check "rule: stale $DEST 0.0.1 unknown" "$OUT" "a large rule, SIGPIPE ignored, check: stdout"
+done
+
 report_and_exit

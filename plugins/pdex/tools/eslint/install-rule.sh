@@ -145,6 +145,9 @@ case $root in
 esac
 
 strip() { sed '/^[ 	]*\/\//d' "$RULE"; }
+# is_copy <file> — the file's bytes are strip's output. cmp stops at the first difference, so the
+# rest is read too: with SIGPIPE ignored, sed would report a write to a closed pipe.
+is_copy() { strip | (cmp -s - "$1"; rc=$?; cat >/dev/null; exit "$rc"); }
 stamp_of() { sed -n "1s/^const VERSION = '\([0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*\)';\$/\1/p" "$1" 2>/dev/null; }
 
 # ── --check ──────────────────────────────────────────────────────────────────────────────
@@ -161,7 +164,7 @@ if [ "$check_only" -eq 1 ]; then
 		f="$root_at/$p"
 		{ [ -L "$f" ] || [ ! -f "$f" ]; } && continue
 		found=1
-		if strip | cmp -s - "$f"; then
+		if is_copy "$f"; then
 			printf 'rule: current %s\n' "$p"
 		else
 			copy_stamp=$(stamp_of "$f")
@@ -226,7 +229,7 @@ cleanup() { [ -z "$tmp_target" ] || rm -f "$tmp_target"; }
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 
-if [ -f "$target" ] && strip | cmp -s - "$target"; then
+if [ -f "$target" ] && is_copy "$target"; then
 	state=unchanged
 else
 	if [ -e "$target" ]; then

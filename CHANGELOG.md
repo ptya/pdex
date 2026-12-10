@@ -8,6 +8,8 @@ described by its commit message.
 - Under dash, a hook finds `node`, `jq` or the runner through an empty `PATH` entry (the
   working directory), and `hook-switches.sh check` prints only its own line for a broken config
   when `SIGPIPE` is ignored.
+- With `SIGPIPE` ignored, as on a GitHub runner, `install-rule.sh` no longer prints a `sed`
+  broken-pipe line when it compares a copy that differs from the rule.
 - `init` shares a marketplace's `http(s)` address without its `user:password@` part and says
   so; the citation and finding validators report a cited file reached through a link out of the
   project, or an env file, as unreadable and send none of it; the writers of the settings file,

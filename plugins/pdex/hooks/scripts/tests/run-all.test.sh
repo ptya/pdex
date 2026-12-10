@@ -13,6 +13,16 @@ cp run-all.sh "$T/run-all.sh" || exit 1
 printf '%s\n' '#!/bin/sh' 'echo "dies.test.sh: setting up"' 'exit 3' >"$T/dies.test.sh"
 printf '%s\n' '#!/bin/sh' 'echo "fails.test.sh: 1 passed, 1 failed"' 'exit 1' >"$T/fails.test.sh"
 printf '%s\n' '#!/bin/sh' 'echo "passes.test.sh: 2 passed, 0 failed"' >"$T/passes.test.sh"
+# Prints "sigpipe: ignored" when a writer whose reader exits early reports the closed pipe.
+cat >"$T/sigpipe.test.sh" <<'STUB'
+#!/bin/sh
+f=$(mktemp "${TMPDIR:-/tmp}/run-all-sigpipe.XXXXXX") || exit 1
+awk 'BEGIN { for (i = 0; i < 200000; i++) print i }' >"$f"
+{ sed p "$f" 2>"$f.err"; } | head -n 1 >/dev/null
+if [ -s "$f.err" ]; then echo "sigpipe: ignored"; else echo "sigpipe: default"; fi
+rm -f "$f" "$f.err"
+echo "sigpipe.test.sh: 1 passed, 0 failed"
+STUB
 
 # Both modes replay each file's output and must agree about what they add to it.
 for serial in 0 1; do
@@ -24,6 +34,7 @@ for serial in 0 1; do
 	check_contains "fails.test.sh: 1 passed, 1 failed" "$out" "serial=$serial: a file's own output is replayed"
 	check_absent "./fails.test.sh" "$out" "serial=$serial: a file that printed its count line gets no added line"
 	check_absent "./passes.test.sh" "$out" "serial=$serial: a passing file gets no added line"
+	check_contains "sigpipe: ignored" "$out" "serial=$serial: every file runs with SIGPIPE ignored"
 done
 
 require_min_assertions 10
