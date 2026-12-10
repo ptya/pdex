@@ -146,9 +146,10 @@ still runs. Return it once, as your last step, after every reviewer and Step 3.5
 Two checks, both read-only, both run before anything reaches the user. Read each `--help` first.
 Run each once, in the foreground, as the one command shown with nothing chained to it: the result
 carries its exit code. A run that exits 0, 1 or 2 is final. When a run exits 9, follow
-`references/agent-judge.md`, and name an `unverified` check in **Notes**. When a run exits 7, never
-run that validator again in this pass, and act on no row of its output or `--out` file. Name its
-check `unverified` in **Notes**, and name `--no-cache` as the owner's way to ask again.
+`references/agent-judge.md`, and name an `unverified` check in **Notes**. When a run exits 6 or 7,
+never run that validator again in this pass, and act on no row of its output or `--out` file. Name
+its check `unverified` in **Notes**. If it exited 7, name `--no-cache` as the owner's way to ask
+again. If it exited 6, put its message in **Notes** as a defect for the owner to report.
 
 **Every finding, against the code it accuses.** Write the returned findings to a temp file as a
 JSON array of `{headline, what, why, fix, severity, reviewer, file, line}` — never under the plugin root — then:
@@ -176,7 +177,7 @@ in **Notes**. These add to the reviewers' own comment-style findings; the same c
 one finding, per Step 4's combing.
 
 Exit 2 from `comments` means the diff added none. Either validator exiting nonzero other than 1, 2,
-7 or 9 is fixed and re-run. Neither may be skipped because it errored.
+6, 7 or 9 is fixed and re-run. Neither may be skipped because it errored.
 
 ## Step 4: Aggregate Results — Report, Never Act
 

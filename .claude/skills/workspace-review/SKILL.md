@@ -163,8 +163,9 @@ node plugins/core-workflow/tools/validate/cli.ts history {doc path}
 Every `FIX` row recounts an event: restate it as the rule, reason or limit it produced, and leave
 the event to the commit message. A `DECIDE` row you judge yourself. Report the counts.
 
-When either validator exits 7, never run it again in this pass, and change no sentence on its rows.
-Report that check not done, and name `--no-cache` as the owner's way to ask again.
+When either validator exits 6 or 7, never run it again in this pass, and change no sentence on its
+rows. Report that check not done. If it exited 7, name `--no-cache` as the owner's way to ask again;
+if 6, give the owner its message as a defect to report.
 
 ## Step 7: Stop
 

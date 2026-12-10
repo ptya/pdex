@@ -12,6 +12,11 @@ described by its commit message.
   `unverified`, and names `--no-cache` as the owner's way to ask again. Before, `review`, `plan`,
   `lead` and the `finalize-plan` specs and ownership checks fell under "fix and re-run" and could
   re-run it again and again.
+- The same skills handle a validator's exit 6 (a bad pack, or a classifier answer of the wrong
+  shape) the same way, except that in place of `--no-cache` they give the owner the run's message
+  as a plugin or classifier defect to report; `lead`'s task ledger and `update` Step 2, which run
+  validators only `--soft`, now have that rule too. Before, every caller but `finalize-plan`'s
+  citation check fell under "fix and re-run" for it.
 
 ## 0.58.2
 

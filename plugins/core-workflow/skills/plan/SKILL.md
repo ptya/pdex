@@ -114,8 +114,9 @@ node "${CLAUDE_PLUGIN_ROOT}/tools/validate/cli.ts" gaps {plan path}
 ```
 
 When any of the three exits 9, follow `../review/references/agent-judge.md`.
-When one exits 7, never run it again in this pass, and change no decision on its rows. Report it
-`unverified`, and name `--no-cache` as the owner's way to ask again.
+When one exits 6 or 7, never run it again in this pass, and change no decision on its rows. Report
+it `unverified`. For a 7, name `--no-cache` as the owner's way to ask again. For a 6, show the owner
+its message as a defect to report.
 Exit 1 means work was found, not failure. For each row:
 
 - `provenance` `FIX` labelled `extrapolated`: put the decision to the owner as a question, then
@@ -130,8 +131,8 @@ Exit 1 means work was found, not failure. For each row:
 - `gaps` `FIX`: ask the owner the candidate question; the answer becomes an `An` and a new `Dn`.
 - `UNVERIFIED` is never clean.
 
-Re-run all three, except one that exited 7, until no run has a `FIX` or `UNVERIFIED` row. Exit 2
-means nothing to check, and a `DECIDE` row you have judged does not hold Phase 3. Nor does a check reported `unverified`. Phase 3
+Re-run all three, except one that exited 6 or 7, until no run has a `FIX` or `UNVERIFIED` row.
+Exit 2 means nothing to check, and a `DECIDE` row you have judged does not hold Phase 3. Nor does a check reported `unverified`. Phase 3
 does not start with an open `FIX` row.
 
 Output: for each validator, the counts it printed or `unverified`, and how many rows the owner's

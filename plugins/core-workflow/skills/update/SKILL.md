@@ -8,8 +8,7 @@ description: |-
 
 # Update: Migrate a Project onto the Installed Plugin Version
 
-Migrate, don't re-interview. Answers already in the config stay answered; this skill closes the gap
-between what the installed plugin ships and what the project has on disk. The only recorded value it
+Migrate, don't re-interview. Answers already in the config stay answered. The only recorded value it
 re-opens on its own initiative is a `commands.check` that mutates (Step 2 finds it, Step 4 asks);
 anything else recorded changes only when the user names it (Step 5).
 
@@ -126,7 +125,8 @@ this list and nothing else.
 
   It judges the template's runs against the project's **whole** copy; exit 2 means only formatting
   differed. When it exits 9, follow `../review/references/agent-judge.md` (relative to this skill
-  file). A `FIX` row is **template-gained**, the drift this skill
+  file). When it exits 6, never run it again in this pass: treat every hunk as gained and give the
+  owner its message as a defect. A `FIX` row is **template-gained**, the drift this skill
   delivers. A clean row is a **restatement**: already required at equal or greater specificity, so
   not a gain — count them for Step 3. Treat `DECIDE` and `UNVERIFIED` rows and an `unverified` check
   as gained. A **project-only** hunk never
