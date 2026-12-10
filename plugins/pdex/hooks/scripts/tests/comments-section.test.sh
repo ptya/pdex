@@ -342,15 +342,18 @@ check "-rw-r-----" "$(ls -l "$T/p/hard/text.md" | cut -c1-10)" "a hard-linked fi
 check "other.md
 text.md" "$(ls -A "$T/p/hard")" "a hard-linked file: no temp file is left"
 
-# The temp file is a copy of the file, so the written file keeps its extended attributes.
-if command -v xattr >/dev/null 2>&1; then
-	mkdir "$T/p/xa"
-	compose "$T/p/xa/text.md" "$T/head.txt" "$T/def.slice"
-	if xattr -w com.example.probe kept "$T/p/xa/text.md" 2>/dev/null; then
-		run_script --write agentic xa/text.md
-		check "written: agentic" "$OUT" "a file with an extended attribute: written: agentic"
-		check "kept" "$(xattr -p com.example.probe "$T/p/xa/text.md" 2>/dev/null)" "a file with an extended attribute: it keeps the attribute"
-	fi
+# macOS cp -p copies extended attributes to the temp file, so the written file keeps them; GNU cp -p
+# copies none, and Linux has no xattr command.
+skipped=0
+mkdir "$T/p/xa"
+compose "$T/p/xa/text.md" "$T/head.txt" "$T/def.slice"
+if command -v xattr >/dev/null 2>&1 && xattr -w com.example.probe kept "$T/p/xa/text.md" 2>/dev/null; then
+	run_script --write agentic xa/text.md
+	check "written: agentic" "$OUT" "a file with an extended attribute: written: agentic"
+	check "kept" "$(xattr -p com.example.probe "$T/p/xa/text.md" 2>/dev/null)" "a file with an extended attribute: it keeps the attribute"
+else
+	echo "SKIP: a file with an extended attribute — xattr cannot set one on this system; 2 assertions did not run"
+	skipped=$((skipped + 2))
 fi
 
 # An unclosed fence in the section: the section runs to the end of the file, so a write is refused.
@@ -453,22 +456,24 @@ if [ ! -w "$T/p/ro/text.md" ]; then
 fi
 chmod 644 "$T/p/ro/text.md"
 
-# A file with the user-immutable flag: the same refusal.
-if command -v chflags >/dev/null 2>&1; then
-	mkdir "$T/p/imm"
-	compose "$T/p/imm/text.md" "$T/head.txt" "$T/def.slice"
-	cp "$T/p/imm/text.md" "$T/before"
-	if chflags uchg "$T/p/imm/text.md" 2>/dev/null; then
-		run_script --write agentic imm/text.md
-		chflags nouchg "$T/p/imm/text.md" "$T/p/imm/".comments-section.* 2>/dev/null
-		check 5 "$RC" "an immutable file: exits 5"
-		check "" "$OUT" "an immutable file: stdout is empty"
-		check 1 "$(printf '%s\n' "$ERR" | grep -c .)" "an immutable file: one stderr line"
-		check "comments-section.sh: cannot write: ./imm/text.md" "$ERR" "an immutable file: stderr says the file cannot be written"
-		check "text.md" "$(ls -A "$T/p/imm")" "an immutable file: no temp file is left"
-		cmp -s "$T/before" "$T/p/imm/text.md"
-		check 0 $? "an immutable file: the file is unchanged"
-	fi
+# A file with the user-immutable flag: the same refusal. Linux has no chflags, and its chattr +i
+# needs root.
+mkdir "$T/p/imm"
+compose "$T/p/imm/text.md" "$T/head.txt" "$T/def.slice"
+cp "$T/p/imm/text.md" "$T/before"
+if command -v chflags >/dev/null 2>&1 && chflags uchg "$T/p/imm/text.md" 2>/dev/null; then
+	run_script --write agentic imm/text.md
+	chflags nouchg "$T/p/imm/text.md" "$T/p/imm/".comments-section.* 2>/dev/null
+	check 5 "$RC" "an immutable file: exits 5"
+	check "" "$OUT" "an immutable file: stdout is empty"
+	check 1 "$(printf '%s\n' "$ERR" | grep -c .)" "an immutable file: one stderr line"
+	check "comments-section.sh: cannot write: ./imm/text.md" "$ERR" "an immutable file: stderr says the file cannot be written"
+	check "text.md" "$(ls -A "$T/p/imm")" "an immutable file: no temp file is left"
+	cmp -s "$T/before" "$T/p/imm/text.md"
+	check 0 $? "an immutable file: the file is unchanged"
+else
+	echo "SKIP: an immutable file — chflags cannot set the flag on this system; 6 assertions did not run"
+	skipped=$((skipped + 6))
 fi
 
 # ── exits 2 and 5, --help ───────────────────────────────────────────────────────────────
@@ -500,5 +505,5 @@ check "" "$ERR" "--help: stderr is empty"
 
 check "" "$(ls -A "$T/tmp")" "no run leaves a temp file behind"
 
-require_min_assertions 466
+require_min_assertions $((466 - skipped))
 report_and_exit

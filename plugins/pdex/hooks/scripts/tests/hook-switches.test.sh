@@ -457,6 +457,22 @@ for case_ in \
 	expect_refusal "a config $f" 2 "$needle"
 	check_contains "$f" "$HS_ERR" "a config $f: the stderr line names the file"
 done
+# More names than a pipe holds, with SIGPIPE ignored as some CI runners start it: jq stops on the
+# broken config before reading them, and the refusal is still the one line.
+BIG="$T/big-hooks"
+mkdir -p "$BIG"
+big_pad=$(printf '%0200d' 0)
+big_i=0
+while [ "$big_i" -lt 400 ]; do
+	printf '#!/bin/sh\n%s\n' "$SRC" >"$BIG/s$big_i-$big_pad.sh"
+	big_i=$((big_i + 1))
+done
+sh -c 'trap "" PIPE; exec sh "$@"' sh "$SCRIPT" check --config "$C/broken.json" --hooks-dir "$BIG" >"$T/.stdout" 2>"$T/.stderr"
+HS_STATUS=$?
+HS_OUT=$(cat "$T/.stdout")
+HS_ERR=$(cat "$T/.stderr")
+expect_refusal "a broken config with 400 long switch names and SIGPIPE ignored" 2 "one JSON value"
+
 watched_locked "$C/locked.json" "unreadable config" check --config "$C/locked.json" --hooks-dir "$H"
 expect_refusal "an unreadable config" 2 "unreadable"
 check_contains "locked.json" "$HS_ERR" "an unreadable config: the stderr line names the file"

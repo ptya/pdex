@@ -164,7 +164,8 @@ fi
 [ -r "$config" ] || { err "config is unreadable: $config"; exit $EX_CONFIG; }
 
 # The first output line is the verdict; the lines after "ok" are the result.
-result=$(printf '%s\n' "$names" | jq -R -r -s --slurpfile doc "$config" '
+# jq can exit on a bad config before it reads the names, so printf's write error is not reported.
+result=$(printf '%s\n' "$names" 2>/dev/null | jq -R -r -s --slurpfile doc "$config" '
 	(split("\n") | map(select(length > 0))) as $names
 	| if ($doc | length) != 1 then "not exactly one JSON value"
 	elif ($doc[0] | type) != "object" then "not a JSON object"

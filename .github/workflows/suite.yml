@@ -19,4 +19,6 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
+      # resolve-config.test.sh's locale cases need a UTF-8 locale the runner does not ship.
+      - run: sudo locale-gen en_US.UTF-8
       - run: sh tools/ci/run-suite.sh

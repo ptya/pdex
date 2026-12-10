@@ -583,7 +583,7 @@ false|the value is a boolean, not an object or null
 {"keyPattern":"none"}|keyPattern is none, which reads as no tracker
 {"keyPattern":"invalid","read":"r"}|keyPattern is invalid, which reads as an invalid tracker
 {"keyPattern":"a(","read":"r"}|keyPattern is not a pattern grep -E accepts
-{"keyPattern":"*a","read":"r"}|keyPattern is not a pattern grep -E accepts
+{"keyPattern":"[a","read":"r"}|keyPattern is not a pattern grep -E accepts
 {"keyPattern":"-x(","read":"r"}|keyPattern is not a pattern grep -E accepts
 {"keyPattern":"T"}|read is missing
 {"keyPattern":"T","read":["r"]}|read is not a string
@@ -707,7 +707,7 @@ done <<'CASES'
 {"docs":null}
 {}
 {"docs":{"tracker":{"keyPattern":"a(","read":"r"}}}
-{"docs":{"tracker":{"keyPattern":"*a","read":"r"}}}
+{"docs":{"tracker":{"keyPattern":"[a","read":"r"}}}
 {"docs":{"tracker":{"keyPattern":"a(\\n","read":"r"}}}
 {"docs":{"tracker":{"keyPattern":"none","read":"r"}}}
 {"docs":{"tracker":{"keyPattern":"invalid","read":"r"}}}
