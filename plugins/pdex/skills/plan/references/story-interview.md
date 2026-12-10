@@ -84,8 +84,5 @@ node "${CLAUDE_PLUGIN_ROOT}/tools/validate/cli.ts" dispositions {stories path}
 ```
 
 A `FIX` row is a disposition its statements do not support: put it to the person. Exit 2 means the
-document has no table to check. If this run, or a validator run of item 6, exits 9, follow
-`../../review/references/agent-judge.md` (relative to this file). If this run exits 6 or 7, never run
-the check again in this pass, and change no disposition on its rows. Report the check `unverified`.
-After a 7, the owner asks again with `--no-cache`; after a 6, hand the owner its message as a defect
-to report.
+document has no table to check. If this run, or a validator run of item 6, exits 6, 7, 8 or 9,
+follow `../../review/references/validator-exits.md`, a path relative to this file.

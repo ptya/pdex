@@ -56,8 +56,8 @@ function answered(p: Project): string {
 }
 
 const BAD_CONFIGS: [string, string, number][] = [
-	["a classifier no adapter is named", '{ "classifier": "bogus" }\n', EXIT.usage],
-	["a classifier that is not a string", '{ "classifier": 7 }\n', EXIT.usage],
+	["a classifier no adapter is named", '{ "classifier": "bogus" }\n', EXIT.configStops],
+	["a classifier that is not a string", '{ "classifier": 7 }\n', EXIT.configStops],
 	["a config that does not parse", "{ not json\n", EXIT.inputUnreadable],
 	["a config that is not one object", "[]\n", EXIT.inputUnreadable],
 ];
@@ -111,20 +111,30 @@ function adapterModule(body: string): string {
 
 const FAKE_ANSWERS = `return states.map(() => Object.fromEntries(Object.entries(questions).map(([id, q]) => [id, q.type === "noul" ? { type: "noul", noul: 1 } : { type: q.type }])));`;
 
-const FAILING: [string, string, number][] = [
-	["a rejected key", `throw new ExitError(EXIT.noApiKey, "the key was rejected");`, EXIT.noApiKey],
-	["an unreachable classifier", `throw new Error("connection refused");`, EXIT.apiFailed],
-	["a malformed answer", "return [];", EXIT.badPack],
+test("conflicts with a classifier: a malformed answer exits 6 with the header on stdout", () => {
+	const p = project();
+	const r = run(p, ["conflicts", PLAN], { PDEX_CLASSIFIER: adapterModule("return [];") });
+	assert.equal(r.code, EXIT.badPack, r.err);
+	assert.equal(r.out, HEADER);
+	const json = run(p, ["conflicts", PLAN, "--json"], { PDEX_CLASSIFIER: adapterModule("return [];") });
+	assert.deepEqual([json.code, json.out], [EXIT.badPack, ""], "--json prints no header");
+});
+
+const FAILING: [string, string, string][] = [
+	["a rejected key", `throw new ExitError(EXIT.noApiKey, "the key was rejected");`, "KEY REJECTED: the key was rejected"],
+	["an unreachable classifier", `throw new Error("connection refused");`, "CLASSIFIER UNREACHABLE: classifier request failed: connection refused"],
 ];
 
-for (const [what, body, code] of FAILING) {
-	test(`conflicts with a classifier: ${what} exits ${code} with the header on stdout`, () => {
+for (const [what, body, failure] of FAILING) {
+	test(`conflicts with a classifier: ${what} hands over, the header, the failure and the hand-over line on stdout`, () => {
 		const p = project();
 		const r = run(p, ["conflicts", PLAN], { PDEX_CLASSIFIER: adapterModule(body) });
-		assert.equal(r.code, code, r.err);
-		assert.equal(r.out, HEADER);
+		assert.equal(r.code, EXIT.handedOver, r.err);
+		assert.ok(r.out.startsWith(`${HEADER}${failure}\n`), r.out);
+		assert.match(r.out.slice(`${HEADER}${failure}\n`.length), LINE);
 		const json = run(p, ["conflicts", PLAN, "--json"], { PDEX_CLASSIFIER: adapterModule(body) });
-		assert.deepEqual([json.code, json.out], [code, ""], "--json prints no header");
+		assert.deepEqual([json.code, json.out], [EXIT.handedOver, ""], "--json prints no header");
+		assert.ok(json.err.startsWith(`${failure}\n`), json.err);
 	});
 }
 

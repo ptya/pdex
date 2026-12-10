@@ -1,0 +1,28 @@
+{
+ "skill": "finalize-plan",
+ "prompt": "Run /pdex:finalize-plan docs/tasks/cart-coupons.md",
+ "model": "sonnet",
+ "timeout": 1500,
+ "arms": "head,work",
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(node:*)",
+  "Bash(npm:*)",
+  "Bash(sh:*)",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(jq:*)",
+  "Bash(grep:*)",
+  "Bash(test:*)",
+  "Bash(printenv:*)"
+ ],
+ "hypothesis": "when the classifier rejects its key, the citations validator prints a KEY REJECTED line and hands over (exit 9); finalize-plan Step 2 follows the hand-over to a run with --answers, runs the citations validator at most twice without --answers, and its final report names the rejected key",
+ "decision": "the arm with the rejected-key hand-over at 3 of 3: it works as written; at 1 of 3 or fewer: a gap, put to the owner with the failing clauses; 2 of 3: unclear, run more. An arm without the change is expected at 1 of 3 or fewer"
+}

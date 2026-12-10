@@ -52,8 +52,7 @@ node "${CLAUDE_PLUGIN_ROOT}/tools/validate/cli.ts" material {plan_doc path} --so
 
 | Result | Do |
 | ------ | -- |
-| Exit 9 | Follow `../../review/references/agent-judge.md` |
-| Exit 6 | Never run it again in this pass. Report the `material` check `unverified`, give the owner its message as a defect to report, suggest `/pdex:finalize-plan`, and end the run |
+| Exit 6, 7, 8 or 9 | Follow `../../review/references/validator-exits.md` |
 | A `FIX` or `UNVERIFIED` row, or an `unverified` check | Suggest `/pdex:finalize-plan`, and end the run |
 | Every row clean, or exit 2 | Go on, and say the edits since the stamp are cosmetic |
 

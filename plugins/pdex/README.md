@@ -203,7 +203,8 @@ subagent of your own session that answers the questions a run hands over.** The 
 the path of a module that exports `adapter`. The config's `classifier` field names the adapter,
 `decider`, `typesafe` or `none`, and a validator reads it from the nearest config at or above its
 `--root` folder; a value the config sets wins over `PDEX_CLASSIFIER`, and with the field
-absent or `null` the variable applies, and with neither set, `decider`. `none` sends nothing,
+absent or `null` the variable applies, and with neither set, `decider`. A config `classifier`
+naming no adapter exits 8, and the skill reports the check not done. `none` sends nothing,
 whether or not a key is set, and gives the outcome of a missing key. Without the classifier's key a validator asks nothing and hands its questions to
 an agent: when an item needs the classifier, the run writes every question it would have sent to
 one JSON file under the temp folder, in `pdex-handover/`, named from the validator and its
@@ -213,7 +214,9 @@ file to write, the same path ending `.answers.json`, and says to run the same co
 file left at that path first, because a subagent cannot overwrite a file it may not read; a file it
 cannot remove stops the run with exit 3 and names it. Under `--json` the line goes to stderr and
 stdout stays empty. Nothing else is printed, except that `conflicts` with more than 40
-decisions also prints its "will be slow" warning to stderr; `--out` is not written. The agent rates
+decisions also prints its "will be slow" warning to stderr; `--out` is not written. A rejected key
+or an unreachable classifier hands over the same way, and the line before the hand-over line
+names the failure: `KEY REJECTED: …` or `CLASSIFIER UNREACHABLE: …`. The agent rates
 each answer `certain`, `probable` or `uncertain`, which the run reads as 0.99, 0.7 and 0.45. A run
 given `--answers` sends nothing and judges the answers as a classifier's: floors, `FIX` and
 `DECIDE`, the controls and exit 7, `--json`, `--out` and the exit codes. It reuses kept answers and
@@ -226,7 +229,7 @@ file, and runs the same command again with `--answers`; on exit 7 or 10 from tha
 command again without `--answers`, which hands over afresh, starts one fresh subagent with the same
 brief on the new files and runs once more. Answers belong to one hand-over: after the text the
 validator reads changes, the skill runs the command without `--answers` and starts over. A skill
-reports a check as `unverified` only when no subagent can be started or the answers failed twice;
+reports a handed-over check as `unverified` only when no subagent can be started or the answers failed twice;
 an `unverified` check is named in the skill's report, never called clean or `verified` — a
 verification step that quietly passes is worse than none.
 An adapter returns its answers in the order of the items it was given and owns its own timeouts; the

@@ -21,7 +21,7 @@ export interface RunOptions extends Transport {
 	 * the config is read first, so a config the run cannot act on stops it before any answer is read.
 	 */
 	answers?: () => Classifier;
-	/** Asked when the selected adapter has no classifier: `none`, or its key unset. */
+	/** Asked when the selected adapter has no classifier (`none`, or its key unset), or its classifier rejects the key or cannot be reached. */
 	fallback?: Classifier;
 	/** Called just before the selected adapter's classifier is asked; never before `answers` or `fallback`. */
 	beforeAsk?: () => void;
@@ -31,10 +31,10 @@ export interface RunOptions extends Transport {
 	root?: string;
 	concurrency?: number;
 	/**
-	 * Report every item `unverified` instead of failing when the classifier is unreachable or
-	 * rejects its key. Only for a check whose caller has a correct answer without it — `update`
-	 * puts an unjudged hunk to the user, which is what it did before this existed. A check
-	 * whose whole purpose is verification must never run soft.
+	 * Without a `fallback`, report every item `unverified` instead of failing when the classifier
+	 * is unreachable or rejects its key. Only for a check whose caller has a correct answer
+	 * without it — `update` puts an unjudged hunk to the user. A check whose whole purpose is
+	 * verification must never run soft.
 	 */
 	soft?: boolean;
 	/** Where answers are reused from and kept. The CLI passes one; unset, every item is asked. */
@@ -83,7 +83,9 @@ export async function runPack(pack: Pack, items: Item[], opts: RunOptions = {}):
 		if (adapter && classifier !== opts.fallback) opts.beforeAsk?.();
 		answers = await classifier.ask(pending.map((i) => i.state), pack.questions);
 	} catch (err) {
-		return softenOrThrow(err, pack, items, opts, cached);
+		const e = toExitError(err);
+		if (!adapter || !opts.fallback || classifier === opts.fallback || !isTransport(e)) return softenOrThrow(e, pack, items, opts, cached);
+		answers = await askAfterFailure(opts.fallback, e, pending.map((i) => i.state), pack.questions);
 	}
 	if (!Array.isArray(answers) || answers.length !== pending.length)
 		throw new ExitError(EXIT.badPack, `the classifier returned ${Array.isArray(answers) ? answers.length : "no"} answers for ${pending.length} items`);
@@ -122,8 +124,23 @@ function softenOrThrow(
 	cached: Map<string, Record<string, unknown>>,
 ): Judged[] {
 	const e = toExitError(err);
-	if (!opts.soft || (e.code !== EXIT.noApiKey && e.code !== EXIT.apiFailed)) throw e;
+	if (!opts.soft || !isTransport(e)) throw e;
 	return unasked(pack, items, cached, `not checked (${e.message}) — handle this one yourself`);
+}
+
+function isTransport(e: ExitError): boolean {
+	return e.code === EXIT.noApiKey || e.code === EXIT.apiFailed;
+}
+
+/** Asks `fallback` after the adapter's classifier failed; a hand-over names that failure on the line above its own. */
+async function askAfterFailure(fallback: Classifier, failure: ExitError, states: unknown[], questions: Pack["questions"]): Promise<Record<string, unknown>[]> {
+	try {
+		return await fallback.ask(states, questions);
+	} catch (err) {
+		const e = toExitError(err);
+		if (e.code !== EXIT.handedOver) throw e;
+		throw new ExitError(EXIT.handedOver, `${failure.code === EXIT.noApiKey ? "KEY REJECTED" : "CLASSIFIER UNREACHABLE"}: ${failure.message}\n${e.message}`);
+	}
 }
 
 /** Any throwable becomes a named exit; an adapter maps its own errors before they reach here. */

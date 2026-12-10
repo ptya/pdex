@@ -337,10 +337,9 @@ test("the hand-over path: under the temp folder, the same for the same run, anot
 	assert.notEqual(handOverPaths("citations", ["/x/other.md", "/x"]).file, a.file);
 });
 
-test("the two exit codes are 9 and 10, each its own, and 8 is gone", () => {
+test("the two exit codes are 9 and 10, each its own", () => {
 	assert.equal(EXIT.handedOver, 9);
 	assert.equal(EXIT.badAnswers, 10);
-	assert.ok(!Object.values(EXIT).includes(8 as never));
 	assert.equal(new Set(Object.values(EXIT)).size, Object.keys(EXIT).length);
 });
 

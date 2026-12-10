@@ -1,7 +1,7 @@
 /** Transport: the classifier port, the missing key, the stubbed round trip, and how failures are named. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { runPack, toExitError, type RunStats } from "../jev.ts";
@@ -9,6 +9,7 @@ import type { Classifier } from "../classifier.ts";
 import { adapter as typesafe } from "../adapters/typesafe.ts";
 import { cacheKey, readCached, writeCached } from "../cache.ts";
 import { EXIT, ExitError, type Item, type Pack } from "../types.ts";
+import { FAKE, runCli, unchangedProject } from "./fixtures/run-cli.ts";
 
 // These cases are typesafe's; the ones about the default adapter set the variable themselves.
 process.env.PDEX_CLASSIFIER = "typesafe";
@@ -424,4 +425,69 @@ test("a timeout is reported as a failed call (exit 5), never as a rejected key",
 		runPack(pack, items(1), { root, apiKey: "k", retry: { maxRetries: 0 }, fetch: hang as never }),
 		(e: ExitError) => e.code === EXIT.apiFailed && /timed out/.test(e.message),
 	);
+});
+
+const FAILING = join(import.meta.dirname, "fixtures", "failing-classifier.ts");
+const FAILURES = [
+	[EXIT.noApiKey, "KEY REJECTED: Stub rejected the API key in STUB_API_KEY."],
+	[EXIT.apiFailed, "CLASSIFIER UNREACHABLE: Stub request failed after 3 attempts: status 503"],
+] as const;
+const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+/** The failure line, then the hand-over line for `n` items, capturing the hand-over file. */
+const failedThenHanded = (failure: string, n: number) =>
+	new RegExp(`^${escaped(failure)}\\nHANDED OVER: ${n} items for an agent to answer are in (\\S+\\.json); write the answers to \\S+ and run the same command again with --answers \\S+\\n$`);
+
+/** A CLI run in `project` whose classifier fails with `code`; the hand-over goes under a fresh TMPDIR. */
+function failingRun(code: number, args: string[], project: string, cache?: string) {
+	const tmp = realpathSync(mkdtempSync(join(tmpdir(), "validate-failing-")));
+	const log = join(tmp, "asks.log");
+	const r = runCli(args, {
+		cwd: project,
+		env: { PDEX_CLASSIFIER: FAILING, FAILING_CLASSIFIER_EXIT: String(code), FAILING_CLASSIFIER_LOG: log, TMPDIR: tmp },
+		...(cache ? { cache } : {}),
+	});
+	return { ...r, tmp, asks: existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).length : 0, outFile: existsSync(join(project, "out.json")) };
+}
+
+for (const [code, failure] of FAILURES)
+	for (const extra of [[], ["--soft"], ["--json"], ["--soft", "--json"]]) {
+		const json = extra.includes("--json");
+		test(`a classifier failing with exit ${code} ${extra.join(" ")}: the failure line, then the hand-over line ${json ? "on stderr" : "on stdout"}, exit 9`, () => {
+			const r = failingRun(code, ["citations", "doc.md", ...extra, "--out", "out.json"], unchangedProject());
+			assert.equal(r.code, EXIT.handedOver, r.err + r.out);
+			const said = (json ? r.err : r.out).match(failedThenHanded(failure, 1 + 4));
+			assert.ok(said, json ? r.err : r.out);
+			assert.equal(json ? r.out : r.err, "");
+			const file = said[1]!;
+			assert.ok(file.startsWith(`${r.tmp}/`), file);
+			assert.equal((JSON.parse(readFileSync(file, "utf8")) as { items: unknown[] }).items.length, 1 + 4, "the unasked citation and the four controls");
+			assert.equal(r.asks, 1);
+			assert.equal(r.outFile, false);
+			assert.deepEqual(r.requests, []);
+			assert.deepEqual(r.cache, {});
+		});
+	}
+
+test("a rejected key is tried again on the next run, and answers kept earlier are not handed over", () => {
+	const p = unchangedProject();
+	writeFileSync(join(p, "doc2.md"), "Closed at `src/app.ts:3`.\nThe timeout is set at `src/app.ts:99`.\n");
+	const cache = mkdtempSync(join(tmpdir(), "validate-cache-"));
+	// The fake keeps the controls' answers under the pack's model, which the failing adapter asks too.
+	runCli(["citations", "doc.md"], { cwd: p, cache, env: { PDEX_CLASSIFIER: FAKE } });
+	for (const run of [1, 2]) {
+		const r = failingRun(EXIT.noApiKey, ["citations", "doc2.md"], p, cache);
+		assert.equal(r.code, EXIT.handedOver, `run ${run}: ${r.err}`);
+		assert.match(r.out, failedThenHanded(FAILURES[0][1], 1), `run ${run}`);
+		assert.equal(r.asks, 1, `run ${run} asks the classifier again`);
+	}
+});
+
+test("--help: a rejected key or an unreachable classifier hands over, and --soft softens neither", () => {
+	const help = runCli(["--help"], { cwd: tmpdir() }).out;
+	const soft = help.slice(help.indexOf("\n  --soft "), help.indexOf("\n  --concurrency "));
+	assert.doesNotMatch(soft, /rejects its key/);
+	assert.match(soft, /a rejected key or an unreachable classifier hands over under\s+--soft too/);
+	const handOver = help.slice(help.indexOf("\nHand-over\n"), help.indexOf("\nControls\n"));
+	assert.match(handOver, /KEY REJECTED: /);
+	assert.match(handOver, /CLASSIFIER UNREACHABLE: /);
 });

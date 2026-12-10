@@ -78,6 +78,7 @@ export const EXIT = {
 	apiFailed: 5,
 	badPack: 6,
 	controlsMissed: 7,
+	configStops: 8,
 	handedOver: 9,
 	badAnswers: 10,
 	usage: 64,

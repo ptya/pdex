@@ -1071,19 +1071,16 @@ A validator is a pack plus an extractor.
 - A control with another outcome means model drift or a moved floor, never a fault in the
   document under check. The run prints the controls that missed, withholds every verdict, lists
   the rows under `UNVERIFIED` and exits 7. Under `--soft` the real rows turn `unverified`.
-- Every step that runs a validator with controls has an exit 7 rule, the one `finalize-plan`
-  Step 2 holds: never run the validator again in that pass, change nothing the withheld verdicts
-  would have judged, report the check as not done (or `unverified`, where the step reports
-  checks that way) and name `--no-cache` as the owner's way to ask again (asserted for each
-  caller, the dev-only `workspace-review` included). Without it, the generic "fix and re-run" row
-  applies, and the pass runs the validator again and again: the document's author cannot fix a
-  missed control.
-- The same steps give exit 6 (a bad pack, or a classifier answer of the wrong shape) that rule,
-  except that the owner gets the run's message as a defect to report in place of `--no-cache`
-  (asserted beside exit 7). So does the `lead` task ledger's stamp check, which runs a validator
-  only `--soft` and so never meets exit 7. Exit 6 is a plugin or classifier defect, which the
-  document's author cannot fix and a cached answer never causes, since only an answer the gate
-  accepted is cached.
+- Exit 7 has one rule, `validator-exits.md`'s row, which every step that runs a validator points
+  to: never run the validator again in that pass, act on no row of its output, report the check
+  not done, as `unverified`, and name `--no-cache` as the owner's way to ask again (asserted; the
+  dev-only `workspace-review` carries the rule itself). Without it, the generic "fix and re-run"
+  row applies, and the pass runs the validator again and again: the document's author cannot fix
+  a missed control.
+- Exit 6 (a bad pack, or a classifier answer of the wrong shape) has that rule in the same file,
+  except that the owner gets the run's message as a defect to report in place of `--no-cache`.
+  Exit 6 is a plugin or classifier defect, which the document's author cannot fix and a cached
+  answer never causes, since only an answer the gate accepted is cached.
 - A `--soft` run never exits 7. On a run given `--answers`, exit 7 goes to a fresh subagent
   ("Hand-over"); that rule comes first. The behaviour cases are
   `evals/cases/finalize-controls-missed` and `evals/cases/review-controls-missed`.
@@ -1276,13 +1273,21 @@ A validator is a pack plus an extractor.
   folder and then each parent, and only when an item has no kept answer. A value the config sets
   wins over `PDEX_CLASSIFIER`; absent or `null`, the variable applies, then `decider`.
   A module path is accepted from the variable only: a path in a tracked config is one person's.
-- Any other value, a config that is not one JSON object, and a failed lookup stop the run before
-  anything is sent. `--soft` softens none of them.
+- A config `classifier` naming no adapter stops the run with exit 8, "the project config stops
+  this check": the skill reports the check not done and tells the owner to fix the value, never
+  re-runs it and never changes the config's `classifier` value; a skill whose job writes other
+  config fields, such as `update`, still writes them. A `PDEX_CLASSIFIER` naming no adapter stops it with 64,
+  as any usage fault. A config that is not one JSON object and a failed lookup stop it too. All of
+  them stop before anything is sent, and `--soft` softens none of them.
 - No config switches the checks off. A run with no classifier hands its questions over and
   exits 9, so every check is answered by a classifier or by an agent.
-- No skill stops on a missing key: it costs one subagent per check. A check is `unverified` only
-  when no subagent can start or the answers fail twice. The skill then names it in its report,
-  never calls it clean, and goes on.
+- A rejected key, or a classifier still unreachable after its retries, hands over the same way,
+  with or without `--soft`. The line above `HANDED OVER:` reads `KEY REJECTED: …` or
+  `CLASSIFIER UNREACHABLE: …`, and the skill quotes it in its report: the check is done and the
+  owner learns the key failed. Nothing remembers the failure; each run tries the key again.
+- No skill stops on a missing, rejected or unreachable key: it costs one subagent per check. A
+  check is `unverified` only when no subagent can start or the answers fail twice. The skill then
+  names it in its report, never calls it clean, and goes on.
 - Every skill that runs a validator says what exit 2 means (asserted). Empty input is the common
   case and is no failure.
 - A hook no-ops when it cannot run. A verification step that cannot verify exits nonzero and
@@ -1306,8 +1311,12 @@ A validator is a pack plus an extractor.
 - A skill answers exit 9 by one procedure,
   `plugins/pdex/skills/review/references/agent-judge.md`: one judgment-tier subagent
   reads the hand-over file, follows it, writes the answers file and reads nothing else; then the
-  same command runs with `--answers`. Every skill and reference that runs a validator points to
-  that file. None restates it.
+  same command runs with `--answers`.
+- Every skill and reference that runs a validator points to
+  `plugins/pdex/skills/review/references/validator-exits.md` for exits 6, 7, 8 and 9 (asserted),
+  from the section that runs it; that file's exit 9 row points to `agent-judge.md`. None
+  restates either. A caller keeps its own rows for its normal results (0, 1, 2, 3, 10), its "any
+  other nonzero: fix and re-run" row, and what an `unverified` check does in its own report.
 - The brief forbids reading anything but the hand-over file: the control items sit in it
   unmarked, and a subagent that reads the controls folder answers them by lookup.
 - The calling session reads neither file and changes no text the validator reads until the
@@ -1392,7 +1401,7 @@ absent, through the missing-field check)
 | ----- | ------------- |
 | absent | Step 2 reports `missing_field: classifier`. Step 4 offers `decider` (the default), `typesafe` or `none`. Until answered, `PDEX_CLASSIFIER` applies, then `decider` |
 | present & current | leaves it. `null` is a recorded answer and means `decider` to a validator. "No classifier" is the value `none` |
-| stale | never re-opened. A value that names no adapter stops each validator run with a line that names the config and the value. The owner fixes it |
+| stale | never re-opened. A value that names no adapter stops each validator run with exit 8 and a line that names the config and the value. The owner fixes it |
 | hand-edited since | leaves it: the config's value wins over the variable |
 | no longer backed | an adapter removed from the plugin: the stale case |
 
@@ -1990,7 +1999,9 @@ reviewer prompt. No agent carries a copy; the suite greps the labels out of the 
   fork's children in the foreground.
 - `review` launches only the reviewers Step 2.5 kept: no helper reviewers, no `fork` agents, no
   re-review rounds, no judge agents for validator rows. A reviewer's file list is split only past
-  40 files.
+  40 files. The only exception is each subagent `agent-judge.md` starts for a handed-over check,
+  the fresh one after failed answers included (asserted): a review without a classifier key would
+  otherwise lose both machine checks.
 - Each validator runs once, in the foreground, as one plain command with `--out`. A run that
   exits 0, 1 or 2 is final. A re-run is a second, different answer, and a redirect or a chained
   command is refused by permission checks.
