@@ -14,6 +14,8 @@ model: opus
 
 ## Step 0: Load Project Config
 
+If ARGUMENTS carry a flag or free text that `references/arguments.md` names, read that file first.
+
 Run, `--help` first:
 
 ```
@@ -24,8 +26,6 @@ Read the file its `config:` line names. Wherever this skill says `docs.tasks`, u
 line: a folder, or `none` for `null`. `scope: none` is **not** a stopping condition here: say in one
 line that the project has no config, and treat every field as `null`. Step 2 then infers the stacks.
 Keep the lookup's `comments:` line.
-
-If ARGUMENTS carry a flag or free text that `references/arguments.md` names, read that file now.
 
 ## Step 0.5: Load Project Slot Extensions
 

@@ -9,6 +9,12 @@ report counts as the matching flag.
 | `--range <base>..<head>` | The change is `git diff <base>...<head>`, not the working tree. Step 1 lists its files with `--name-only`. |
 | `--report [<dir>]` | Every report this skill returns, Step 2.5's included, goes to files, and only the summary below comes back. |
 
+## `--worktree`
+
+- Run Step 0's lookup with `--project-root <dir>` in place of `--project-root .`. Step 2's
+  `--path rule` runs add to that command.
+- Give each `Rule file:` line an absolute path: put `<dir>/` before a path the lookup prints relative.
+
 ## `--range`
 
 - If `<head>` is not the commit the root has checked out, stop and ask for a worktree at `<head>`.

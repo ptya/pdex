@@ -2015,6 +2015,11 @@ reviewer prompt. No agent carries a copy; the suite greps the labels out of the 
 - `--range`, `--worktree` and `--report` are read from
   `plugins/pdex/skills/review/references/arguments.md` only when the arguments carry
   one. Free text that names a range or a worktree counts as the flag.
+- `--worktree <dir>` reroots the whole review. Step 0 reads `arguments.md` before the lookup, so
+  the lookup and each `--path rule` run take `--project-root <dir>`, and each `Rule file:` path is
+  absolute (asserted). Reviewers need no extra diff line: the `--worktree` row's `git -C <dir>`
+  rule reaches them, and `evals/cases/review-worktree` (a SessionStart hook builds the worktree,
+  as no fixture can hold one) passes on both arms.
 - `--report` is opt-in, and its folder is never inside the work tree. The summary carries each
   Critical whole and one line per Warning.
 - `context: fork` does not inherit the caller's conversation. The Agent tool's
@@ -2056,6 +2061,10 @@ gate that uses a kit is `plugins/pdex/skills/lead/references/runtime-evidence.md
   nobody present it reports the patch and does not write it.
 - In a linked worktree on the main checkout's personal config, the drive patches the kit under
   the `main:` folder. A project-scope worktree patches its own tracked kit.
+- A run finds kits at the root first. With none there and a `main:` line from the lookup, it
+  globs under that folder: a personal kit is gitignored, so a linked worktree never checks it out.
+  The glob supplies each `<app>`, and `resolve-config.sh --path kit --name <app>` the kit's path
+  (asserted).
 - `update` never reads or writes a kit. Its Step 10 offers `verify-kit` when none exists. Every
   skill that `init`'s close offers, `update` Step 10 offers too (asserted by name; a skill
   `update` must not offer gets a named exemption).
