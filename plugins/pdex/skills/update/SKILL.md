@@ -124,12 +124,12 @@ this list and nothing else.
   ```
 
   It judges the template's runs against the project's **whole** copy; exit 2 means only formatting
-  differed. When it exits 9, follow `../review/references/agent-judge.md` (relative to this skill
-  file). When it exits 6, never run it again in this pass: treat every hunk as gained and give the
-  owner its message as a defect. A `FIX` row is **template-gained**, the drift this skill
+  differed. When it exits 6, 7, 8 or 9, follow `../review/references/validator-exits.md` (relative
+  to this skill file). Put each `unverified` check, with each line that file gives the owner, in
+  Step 3's report. A `FIX` row is **template-gained**, the drift this skill
   delivers. A clean row is a **restatement**: already required at equal or greater specificity, so
-  not a gain — count them for Step 3. Treat `DECIDE` and `UNVERIFIED` rows and an `unverified` check
-  as gained. A **project-only** hunk never
+  not a gain — count them for Step 3. Treat `DECIDE` and `UNVERIFIED` rows as gained, and every hunk
+  of an `unverified` check. A **project-only** hunk never
   appears: it is absent from the template, not gained by it.
 
   **A previously-declined hunk is not drift either.** `packDeclines` records what the user turned down

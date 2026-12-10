@@ -1,0 +1,2 @@
+Finalized: docs/tasks/cart-coupons.md
+Citations: 1 checked, 0 corrected, 0 left for you. The classifier failed first: KEY REJECTED: Perplexity rejected the API key in PERPLEXITY_API_KEY. The check was handed over and answered by a subagent; fix the key to let the classifier answer again.

@@ -125,14 +125,14 @@ test("PDEX_CLASSIFIER=none with no config selects the none adapter", () => {
 });
 
 const BAD_VALUES: [string, string, number][] = [
-	["a name with no adapter", '{ "classifier": "typesaf" }', EXIT.usage],
-	["a number", '{ "classifier": 7 }', EXIT.usage],
-	["an empty string", '{ "classifier": "" }', EXIT.usage],
-	["a module path", '{ "classifier": "./x.ts" }', EXIT.usage],
-	["a boolean", '{ "classifier": true }', EXIT.usage],
-	["a list", '{ "classifier": ["none"] }', EXIT.usage],
-	["an object", '{ "classifier": { "name": "none" } }', EXIT.usage],
-	["an upper-case name", '{ "classifier": "None" }', EXIT.usage],
+	["a name with no adapter", '{ "classifier": "typesaf" }', EXIT.configStops],
+	["a number", '{ "classifier": 7 }', EXIT.configStops],
+	["an empty string", '{ "classifier": "" }', EXIT.configStops],
+	["a module path", '{ "classifier": "./x.ts" }', EXIT.configStops],
+	["a boolean", '{ "classifier": true }', EXIT.configStops],
+	["a list", '{ "classifier": ["none"] }', EXIT.configStops],
+	["an object", '{ "classifier": { "name": "none" } }', EXIT.configStops],
+	["an upper-case name", '{ "classifier": "None" }', EXIT.configStops],
 	["a config that is not JSON", '{ "classifier": "none", }', EXIT.inputUnreadable],
 	["a config that is a JSON list", '[{ "classifier": "none" }]', EXIT.inputUnreadable],
 	["a config of two JSON values", '{ "classifier": "none" } {}', EXIT.inputUnreadable],
@@ -156,6 +156,29 @@ test("a value the config cannot hold is shown with the names it could hold", () 
 	const p = project('{ "classifier": "typesaf" }\n');
 	const r = runCli(["ownership", p.doc], { cwd: p.dir });
 	assert.equal(r.err, `validate: the config ${p.config} sets classifier to "typesaf"; it can hold decider, none, typesafe or null\n`);
+});
+
+test("a config naming no adapter stops a citations run with exit 8, naming the config and the value, --soft or not", () => {
+	const p = unchangedProject();
+	const config = writeConfig(p, '{ "classifier": "bogus" }\n');
+	for (const extra of [[], ["--soft"]]) {
+		const r = runCli(["citations", "doc.md", ...extra], { cwd: p, env: DECIDER_KEY });
+		assert.equal(EXIT.configStops, 8);
+		assert.equal(r.code, 8, r.err);
+		assert.equal(r.out, "");
+		assert.equal(r.err, `validate: the config ${config} sets classifier to "bogus"; it can hold decider, none, typesafe or null\n`);
+		assert.deepEqual(r.requests, []);
+	}
+});
+
+test("a PDEX_CLASSIFIER naming no adapter keeps exit 64", () => {
+	const p = project();
+	for (const value of ["Not A Name", "nosuchadapter"]) assert.equal(runCli(["ownership", p.doc], { cwd: p.dir, env: { PDEX_CLASSIFIER: value } }).code, EXIT.usage, value);
+});
+
+test("--help lists exit 8: the project config stops this check", () => {
+	const help = runCli(["--help"], { cwd: tmpdir() }).out;
+	assert.match(help.slice(help.indexOf("\nExit codes\n")), /\n {2}.*\b8 the project config stops this check: fix the config's classifier\b/);
 });
 
 test("a lookup that fails stops the run with exit 3, naming the folder and quoting the lookup", () => {

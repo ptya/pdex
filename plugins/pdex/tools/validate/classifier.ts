@@ -100,7 +100,7 @@ function readClassifier(config: string): string | null {
 		.filter((n) => ADAPTER_NAME.test(n))
 		.sort();
 	if (typeof value === "string" && names.includes(value)) return value;
-	throw new ExitError(EXIT.usage, `the config ${config} sets classifier to ${JSON.stringify(value)}; it can hold ${names.join(", ")} or null`);
+	throw new ExitError(EXIT.configStops, `the config ${config} sets classifier to ${JSON.stringify(value)}; it can hold ${names.join(", ")} or null`);
 }
 
 /**

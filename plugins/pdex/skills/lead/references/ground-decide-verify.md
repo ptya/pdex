@@ -38,9 +38,7 @@ node "${CLAUDE_PLUGIN_ROOT}/tools/validate/cli.ts" ownership {temp path}
 | An `owner` row under `FIX` | It is the owner's call, however small it reads. Settle it from the sources if they answer it. Interview the owner only if they do not |
 | A `DECIDE` row | Judge it yourself, and say so in the report |
 | Exit 2 | The list was empty |
-| Exit 9 | Follow `../../review/references/agent-judge.md`. Name an `unverified` check on the report's Conventional defaults line |
-| Exit 6 | Never run it again in this pass, and act on none of its rows. Name an `unverified` check on the report's Conventional defaults line, and give the owner its message as a defect to report |
-| Exit 7 | Never run it again in this pass, and act on none of its rows. Name an `unverified` check on the report's Conventional defaults line, and `--no-cache` as the owner's way to ask again |
+| Exit 6, 7, 8 or 9 | Follow `../../review/references/validator-exits.md`. Name an `unverified` check on the report's Conventional defaults line |
 | Any other nonzero exit | Fix it and re-run |
 
 Run each default that arises while implementing through the same check before the item being

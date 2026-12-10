@@ -53,11 +53,9 @@ Every candidate question, whichever step raised it, goes through these in order:
    of `{choice, where}`, and run `node "${CLAUDE_PLUGIN_ROOT}/tools/validate/cli.ts" ownership {temp
    path}` after reading `--help`. A clean row, and a `DECIDE` row you judge an engineer's, is decided
    by you and written into the task with its reason. An executing skill reports it instead. Never
-   ask it. Exit 2 means the list was empty. When it exits 9, follow
-   `../../review/references/agent-judge.md` (relative to this file). When it exits 6 or 7, report the
-   check `unverified` and never run it again in this pass. After a 7, name `--no-cache` as the
-   owner's way to ask again; after a 6, quote its message to the owner as a defect to report.
-   Treat each candidate of an `unverified` check as a `DECIDE` row.
+   ask it. Exit 2 means the list was empty. When it exits 6, 7, 8 or 9, follow
+   `../../review/references/validator-exits.md` (relative to this file). Treat each candidate of an
+   `unverified` check as a `DECIDE` row.
 2. **Already answered.** An owner's-call row is not yet a question. Search the sources for its
    answer: the stories and their interview record, each mock's drawn text, order and states, the
    spec, the ADRs, the rules, the plan's Requirements and Decision log. Found means settled: quote

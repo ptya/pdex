@@ -43,6 +43,17 @@ described by its commit message.
   runs `commands.check` from the project root, and blocks when it cannot enter it; the
   test-output guard blocks a verification run followed by a command on a later line, as it does
   after `;`. The plugin README says `block` needs a check that finishes within the hook time limit.
+- A validator whose classifier rejects its key, or whose request still fails after its retries,
+  hands its questions over and exits 9, `--soft` or not, as a run with no key does; above the
+  `HANDED OVER:` line it prints `KEY REJECTED: …` or `CLASSIFIER UNREACHABLE: …`. Each run tries
+  the key again. A config `classifier` naming no adapter now exits 8 ("the project config stops
+  this check") instead of 64; a `PDEX_CLASSIFIER` naming no adapter keeps 64. Every skill that
+  runs a validator now follows one table, `skills/review/references/validator-exits.md`, for exits
+  6, 7, 8 and 9: on exit 8 it reports the check not done and tells the owner to fix the config's
+  `classifier`, and never re-runs the check or changes that value; after a hand-over it quotes a
+  `KEY REJECTED:` or `CLASSIFIER UNREACHABLE:` line, as printed, after its report. `review`'s ban on extra agents
+  now names its only exception, each subagent that answers a handed-over check;
+  before, the ban and the hand-over contradicted each other.
 
 ## 0.58.2
 

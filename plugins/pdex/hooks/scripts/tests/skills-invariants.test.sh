@@ -848,6 +848,12 @@ printf '%s' "$review_step3_flat" | grep -qF 'Launch no other agent' \
 	&& printf '%s' "$review_step3_flat" | grep -qF 'stop every task you started' \
 	&& printf '%s' "$review_step3_flat" | grep -qF 'Return it once'
 record "review Step 3 bounds the fan-out, waits on reports not timers, and returns once" $?
+# The agents Step 3's ban allows: each subagent agent-judge.md starts, its retry included. A ban
+# without the exception leaves every keyless review choosing between the ban and agent-judge.md.
+printf '%s' "$review_step3_flat" \
+	| grep -qE 'Launch no other agent[^|]{0,120}only exception is each subagent that `references/agent-judge\.md` starts for a handed-over check' \
+	&& ! printf '%s' "$review_step3_flat" | grep -qF 'at most one per check'
+record "review Step 3's agent ban names each subagent agent-judge.md starts as its only exception" $?
 review_step35=$(awk '/^## Step 3.5:/ { grab = 1; next } grab && /^## Step / { exit } grab { print }' \
 	"$SKILLS/review/SKILL.md" | tr -s '[:space:]' ' ')
 printf '%s' "$review_step35" | grep -qF 'Run each once, in the foreground' \
@@ -1563,6 +1569,7 @@ reference_cap() {
 		comment-audit/audit-brief.md) echo 369 ;;   # the brief of one comment-audit batch, pasted whole by its Step 3: the agent judges and changes no file; the six rules that test each comment's truth before its form, rule 3 counting what the language and its standard library do as shown by the code and rule 5 naming the outside systems a project's files do not hold; a comment in a form takes the same rules; the return: one row per comment with outcome and cause, the new comment fenced under a rewrite row, and a line per unverified claim
 		review/finding-format.md)   echo  906 ;;   # +310: the ## Layout rules and one full example — the second live run was a wall of text; a pre-existing finding keeps its place and sets no verdict
 		review/agent-judge.md)      echo  384 ;;   # what a skill does when a validator run exits 9: the judgment-tier subagent and its brief, the --answers re-run, one fresh retry on exit 7 or 10, then an unverified check, which ends a wait for a clean run — read by every skill and reference that runs a validator; +50: the retry hands over afresh before the fresh subagent, the table comes before the calling step's own, and answers belong to one hand-over; +30: the session reads neither file and changes no validated text until the answered run ends; +34: the subagent call sets run_in_background to false, and an item about another text is a check item, no reason to report unverified
+		review/validator-exits.md)  echo  240 ;;   # the rows every validator caller shares: exit 6 a defect to report, 7 --no-cache, 8 the config's classifier, 9 agent-judge.md and the key-failure line; each not-done check unverified — read by every skill and reference that runs a validator
 		review/arguments.md)        echo  422 ;;   # +25: the --report summary carries every Critical in full; --worktree, --range and --report: what each changes, the report files and the summary an orchestrator gets — read only when ARGUMENTS carry one; findings.json carries scope
 		finalize-plan/sources-of-truth.md) echo 885 ;;   # a mock settles only what its story confirmed it for; precedence, the block, the trace, the question order, where an answer goes, the Owner questions table — read by finalize-plan Step 2.5 and ground-decide-verify.md § Decision points; +10: the ownership run's exit 9 points to review/references/agent-judge.md; +11: each candidate of an unverified ownership check is a DECIDE row; +25: the question order reports an ownership run that exits 7 unverified and never re-runs it; +19: the same for an ownership run that exits 6, quoting its message to the owner as a defect to report
 		plan/sequence-order.md)     echo  269 ;;   # the sequence file's bullet format, never-number, by-name rule, and the numbered-list conversion — read by plan's Output and update Step 3
@@ -3023,42 +3030,97 @@ record "Already answered searches the Decision log that answers are written to" 
 awk '/^## Step 5:/{on=1; next} /^## /{on=0} on' "$SKILLS/finalize-plan/SKILL.md" | tr '\n' ' ' \
 	| grep -q "owner's call.*## Owner questions"
 record "finalize-plan Step 5 routes an unsettled owner's call to ## Owner questions" $?
-# Exit 7 from a validator withholds every verdict, and exit 6 is a bad pack or classifier answer:
-# a plugin or classifier defect. The document's author can fix neither; under the generic "fix and
-# re-run" row a pass runs the validator again and again. So every step that runs a validator with
-# calibration controls says, for exit 7: never run it again in this pass, and name --no-cache as the
-# owner's way to ask again; for exit 6: never run it again in this pass, and give the owner its
-# message as a defect to report. A step that runs validators only --soft gets the exit 6 rule
-# alone: a --soft run never exits 7. Each entry is exits|file|section heading.
-awk '/^## Step 2:/{on=1; next} /^## /{on=0} on' "$SKILLS/finalize-plan/SKILL.md" \
-	| grep -E '^\|[[:space:]]*7[[:space:]]*\|' | grep -F -- '--no-cache' | grep -qF 'not done'
-record "finalize-plan Step 2 has an exit 7 row that reports the check not done and names --no-cache" $?
+# Exit 7 from a validator withholds every verdict, exit 6 is a bad pack or classifier answer, and
+# exit 8 is a config `classifier` that names no adapter. The document's author can fix none of them;
+# under the generic "fix and re-run" row a pass runs the validator again and again. One reference,
+# review/references/validator-exits.md, holds the rows for exits 6, 7, 8 and 9 that every caller
+# shares, and each section that runs a validator points to it there. The dev-only workspace-review
+# ships nothing a project loads, so it keeps the 6 and 7 rules inline.
+VEXITS="$SKILLS/review/references/validator-exits.md"
+[ -f "$VEXITS" ] && [ "$(reference_cap review/validator-exits.md)" -gt 0 ]
+record "review/references/validator-exits.md exists and has a word cap" $?
+ve_row() {
+	grep -E "^\|[[:space:]]*$1[[:space:]]*\|" "$VEXITS" 2>/dev/null
+}
+ve_row 6 | grep -qE '[Nn]ever run [a-z ]{0,20} again in this pass[^|]{0,250}message[^|]{0,80}defect'
+record "validator-exits.md's exit 6 row never re-runs and gives the owner the message as a defect" $?
+ve_row 7 | grep -qE '[Nn]ever run [a-z ]{0,20} again in this pass[^|]{0,250}--no-cache'
+record "validator-exits.md's exit 7 row never re-runs and names --no-cache" $?
+ve_row 8 | grep -qE '[Nn]ever run [a-z ]{0,20} again in this pass' \
+	&& ve_row 8 | grep -qF "never change the config's \`classifier\` value" \
+	&& ! ve_row 8 | grep -qiF 'never edit the config' \
+	&& ve_row 8 | grep -qF "tell the owner to fix the config's \`classifier\` value"
+record "validator-exits.md's exit 8 row never re-runs, never changes the config's classifier (a skill that writes the config still writes its other fields), and has the owner fix it" $?
+# update writes the config at Step 6, reports at Step 3, and judges a pack's hunks by the restatement
+# rows; a check that printed no rows has no row to call gained.
+update_vex=$(grep -A4 'When it exits 6, 7, 8 or 9, follow `../review/references/validator-exits.md`' "$SKILLS/update/SKILL.md")
+printf '%s\n' "$update_vex" | tr '\n' ' ' | grep -qE "in +Step 3's report" \
+	&& grep -qE 'every hunk$' "$SKILLS/update/SKILL.md" && grep -qF 'of an `unverified` check.' "$SKILLS/update/SKILL.md"
+record "update's restatement run names where an unverified check goes (Step 3's report) and counts its every hunk as gained" $?
+for ve_exit in 6 7 8; do
+	ve_row "$ve_exit" | grep -qF 'not done' && ve_row "$ve_exit" | grep -qF '`unverified`'
+	record "validator-exits.md's exit $ve_exit row reports the check not done, as unverified" $?
+done
+ve_row 9 | grep -qF '`agent-judge.md`' \
+	&& ve_row 9 | grep -qF '`KEY REJECTED:`' && ve_row 9 | grep -qF '`CLASSIFIER UNREACHABLE:`'
+record "validator-exits.md's exit 9 row follows agent-judge.md and relays a key-failure line" $?
+ve_row 9 | grep -qF "as printed on one line after the skill's report block"
+record "validator-exits.md's exit 9 row puts the key-failure line after the skill's report block" $?
+plugin_readme_validators=$(awk '/^## Validators/ { grab = 1; next } grab && /^## / { exit } grab { print }' "$PLUGIN/README.md")
+printf '%s' "$plugin_readme_validators" | grep -qF 'KEY REJECTED:' \
+	&& printf '%s' "$plugin_readme_validators" | grep -qF 'CLASSIFIER UNREACHABLE:' \
+	&& printf '%s' "$plugin_readme_validators" | grep -qF 'exits 8'
+record "plugin README's Validators section names the key-failure lines and exit 8" $?
+! grep -qE -- '--answers|run_in_background|subagent' "$VEXITS" 2>/dev/null
+record "validator-exits.md restates nothing of agent-judge.md's procedure" $?
 for exitrule_caller in \
-	"67|$SKILLS/finalize-plan/SKILL.md|## Step 2:" \
-	"67|$SKILLS/finalize-plan/SKILL.md|## Step 7:" \
-	"67|$SKILLS/review/SKILL.md|## Step 3.5:" \
-	"67|$SKILLS/plan/SKILL.md|## Phase 2.5:" \
-	"67|$SKILLS/plan/references/story-interview.md|## Re-specifying shipped behavior" \
-	"67|$SOT|## Before a question reaches the owner" \
-	"67|$GDV|## Decision points" \
-	"67|$ROOT/.claude/skills/workspace-review/SKILL.md|## Step 6:" \
-	"6|$TASK_LEDGER|## The stamp check" \
-	"6|$SKILLS/update/SKILL.md|## Step 2:"; do
-	exitrule_exits=${exitrule_caller%%|*}
-	exitrule_caller=${exitrule_caller#*|}
+	"$SKILLS/finalize-plan/SKILL.md|## Step 2:" \
+	"$SKILLS/finalize-plan/SKILL.md|## Step 7:" \
+	"$SKILLS/review/SKILL.md|## Step 3.5:" \
+	"$SKILLS/plan/SKILL.md|## Phase 2.5:" \
+	"$SKILLS/plan/references/story-interview.md|## Re-specifying shipped behavior" \
+	"$SOT|## Before a question reaches the owner" \
+	"$GDV|## Decision points" \
+	"$TASK_LEDGER|## The stamp check" \
+	"$SKILLS/update/SKILL.md|## Step 2:"; do
 	exitrule_file=${exitrule_caller%%|*}
 	exitrule_heading=${exitrule_caller#*|}
-	exitrule_text=$(awk -v h="$exitrule_heading" 'index($0, h) == 1 {on=1; next} /^## /{on=0} on' "$exitrule_file" \
-		| tr '\n' ' ' | tr -s ' ')
-	if [ "$exitrule_exits" = 67 ]; then
-		printf '%s\n' "$exitrule_text" \
-			| grep -qE '(exits (6 or )?7|exited (6 or )?7|\| *(Exit )?7 *\|)[^|]{0,200}[Nn]ever run [a-z ]{0,20} again in this pass[^|]{0,250}--no-cache'
-		record "${exitrule_file#"$ROOT"/} $exitrule_heading never re-runs a validator that exits 7 and names --no-cache" $?
-	fi
-	printf '%s\n' "$exitrule_text" \
-		| grep -qE '(exits 6|exited 6|\| *(Exit )?6 *\|)[^|]{0,200}[Nn]ever run [a-z ]{0,20} again in this pass[^|]{0,250}message[^|]{0,80}defect'
-	record "${exitrule_file#"$ROOT"/} $exitrule_heading never re-runs a validator that exits 6 and gives the owner its message as a defect" $?
+	exitrule_text=$(awk -v h="$exitrule_heading" 'index($0, h) == 1 {on=1; next} /^## /{on=0} on' "$exitrule_file")
+	printf '%s\n' "$exitrule_text" | grep -qF 'validator-exits.md`' \
+		&& ! printf '%s\n' "$exitrule_text" | grep -qF 'agent-judge.md'
+	record "${exitrule_file#"$ROOT"/} $exitrule_heading points to validator-exits.md, not agent-judge.md" $?
 done
+ws_text=$(awk '/^## Step 6:/{on=1; next} /^## /{on=0} on' "$ROOT/.claude/skills/workspace-review/SKILL.md" \
+	| tr '\n' ' ' | tr -s ' ')
+printf '%s\n' "$ws_text" \
+	| grep -qE '(exits (6 or )?7|exited (6 or )?7|\| *(Exit )?7 *\|)[^|]{0,200}[Nn]ever run [a-z ]{0,20} again in this pass[^|]{0,250}--no-cache'
+record "workspace-review Step 6 never re-runs a validator that exits 7 and names --no-cache" $?
+printf '%s\n' "$ws_text" \
+	| grep -qE '(exits 6|exited 6|\| *(Exit )?6 *\|)[^|]{0,200}[Nn]ever run [a-z ]{0,20} again in this pass[^|]{0,250}message[^|]{0,80}defect'
+record "workspace-review Step 6 never re-runs a validator that exits 6 and gives the owner its message as a defect" $?
+# Each file that runs a validator names the reference by a path that resolves from its own folder.
+ve_callers=0
+ve_unpointed=""
+grep -rlF 'tools/validate/cli.ts' "$SKILLS" > "$WORK/ve-callers"
+while IFS= read -r ve_file; do
+	ve_callers=$((ve_callers + 1))
+	ve_ok=1
+	for ve_path in $(grep -oE '`[^` ]*validator-exits\.md`' "$ve_file" | tr -d '`' | sort -u); do
+		[ -f "$(dirname "$ve_file")/$ve_path" ] && ve_ok=0
+	done
+	[ "$ve_ok" -eq 0 ] || ve_unpointed="$ve_unpointed ${ve_file#"$SKILLS"/}"
+done < "$WORK/ve-callers"
+[ "$ve_callers" -ge 8 ] && [ -z "$ve_unpointed" ]
+record "every file under skills/ that names tools/validate/cli.ts names validator-exits.md by a resolving path" $? \
+	"callers=$ve_callers unpointed:$ve_unpointed"
+# The callers' own "any other nonzero" lists name exit 8 beside 6 and 7: a list without it sends a
+# bad config to "fix and re-run".
+awk '/^## Step 3\.5:/{on=1; next} /^## /{on=0} on' "$SKILLS/review/SKILL.md" | tr '\n' ' ' | tr -s ' ' \
+	| grep -qF 'nonzero other than 1, 2, 6, 7, 8 or 9'
+record "review Step 3.5's fix-and-re-run sentence excludes exit 8" $?
+awk '/^## Phase 2\.5:/{on=1; next} /^## /{on=0} on' "$SKILLS/plan/SKILL.md" | tr '\n' ' ' | tr -s ' ' \
+	| grep -qF 'except one that exited 6, 7 or 8'
+record "plan Phase 2.5 re-runs no validator that exited 6, 7 or 8" $?
 
 # --- Every skill that judges a section complete reads its criteria too ---
 # count-tasks keeps a Success criteria box out of every task count, so a skill reading only
@@ -3595,7 +3657,8 @@ record "no test's case glob matches a bare token of six or fewer letters and dig
 
 # --- A validator with no classifier hands over: one reference holds what a skill does then ---
 # A run with no key exits 9 and hands its questions to an agent, so no skill stops for the key.
-# The procedure lives in review/references/agent-judge.md alone; every caller points to it.
+# The procedure lives in review/references/agent-judge.md alone. A caller reaches it through
+# validator-exits.md's exit 9 row; review's Step 3 and lead name it beside the agent rules.
 aj_file="$SKILLS/review/references/agent-judge.md"
 aj_sep=$(printf '\001')
 key_stop=""
@@ -3608,17 +3671,12 @@ record "no SKILL.md stops in a sentence that names a classifier key" $? "stops:$
 
 aj_missing=""
 for pair in review/SKILL.md:references/agent-judge.md \
-	plan/SKILL.md:../review/references/agent-judge.md \
-	finalize-plan/SKILL.md:../review/references/agent-judge.md \
 	lead/SKILL.md:../review/references/agent-judge.md \
-	update/SKILL.md:../review/references/agent-judge.md \
-	lead/references/ground-decide-verify.md:../../review/references/agent-judge.md \
-	finalize-plan/references/sources-of-truth.md:../../review/references/agent-judge.md \
-	plan/references/story-interview.md:../../review/references/agent-judge.md; do
-	grep -qF "\`${pair#*:}\`" "$SKILLS/${pair%%:*}" || aj_missing="$aj_missing ${pair%%:*}"
+	review/references/validator-exits.md:agent-judge.md; do
+	grep -qF "\`${pair#*:}\`" "$SKILLS/${pair%%:*}" 2>/dev/null || aj_missing="$aj_missing ${pair%%:*}"
 done
 [ -z "$aj_missing" ]
-record "every skill and reference that runs a validator points to agent-judge.md by its relative path" $? \
+record "review, lead and validator-exits.md point to agent-judge.md by its relative path" $? \
 	"missing:$aj_missing"
 
 [ -f "$aj_file" ] && [ "$(reference_cap review/agent-judge.md)" -gt 0 ]

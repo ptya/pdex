@@ -113,10 +113,11 @@ Options
   --diff <file>       read a unified diff from a file instead of running git diff HEAD
   --range <a>..<b>    comments and findings: read git diff <a>...<b> instead of the working tree
   --rendered <file>   freshly rendered template to compare the project's pack against
-  --soft              report every item unverified instead of failing when the classifier is
-                      unreachable or rejects its key, and exit 1. Only for a check whose caller
-                      has a correct answer without it. A run with no classifier hands over
-                      under --soft too
+  --soft              when a control misses, report each item not settled by code or a kept
+                      answer unverified instead of withholding every verdict with exit 7. Only
+                      for a check whose caller has a correct answer without it. A run with no
+                      classifier, a rejected key or an unreachable classifier hands over under
+                      --soft too
   --concurrency <n>   requests in flight (default 8)
   --json              emit the report as JSON instead of text
   --out <file>        also write the report as JSON to <file>; stdout keeps the text report
@@ -144,7 +145,14 @@ Hand-over
   cannot be removed stops the run with exit 3. The line goes to stdout, or to
   stderr under --json, where stdout stays empty. Nothing else is printed but the conflicts
   warning on stderr that a run past 40 decisions will be slow, and --out is not written. A pack
-  question the file cannot carry stops the run with exit 6
+  question the file cannot carry stops the run with exit 6.
+  A classifier that rejects its key, or whose request still fails after its retries, hands over
+  the same way, --soft or not: an item code or a kept answer settles keeps its answer. Above the
+  HANDED OVER line, on the same stream, the run prints one line naming the failure, and a
+  conflicts run its header before that:
+    KEY REJECTED: <the service's message, naming the key variable>
+    CLASSIFIER UNREACHABLE: <the last failure>
+  Nothing records the failure: the next run asks the classifier again
 
 Controls
   A control is a known item whose verdict the pack is calibrated to give. Every run judges the
@@ -162,22 +170,23 @@ Environment
                       for the --root folder, or else for the nearest folder above it up to the
                       filesystem root. A value the config sets wins over PDEX_CLASSIFIER,
                       which is then not read; absent or null, the variable applies. Any other
-                      value (exit 64), a config that is not one JSON object or a lookup that
+                      value (exit 8), a config that is not one JSON object or a lookup that
                       fails (exit 3) stops the run before anything is sent, --soft or not.
                       none sends nothing and hands over, whether or not the key is set
   PDEX_CLASSIFIER  the classifier that answers when the config sets none: an adapter
                       name under adapters/ (default decider), or the path of a module that
                       exports \`adapter\`
   PERPLEXITY_API_KEY  the decider adapter's key
-  TYPESAFE_API_KEY    the typesafe adapter's key. Without the classifier's key the run hands
-                      over, as under Hand-over above
+  TYPESAFE_API_KEY    the typesafe adapter's key. Without the classifier's key, or with a key
+                      it rejects, the run hands over, as under Hand-over above
   XDG_CACHE_HOME      answers are kept under $XDG_CACHE_HOME/pdex/validate (~/.cache
                       without it), outside the project; --no-cache neither reads nor writes there
 
 Exit codes
-  0 clean   1 findings   2 nothing to check   3 input unreadable
-  4 API key rejected   5 classifier unreachable   6 bad pack or answer   7 controls missed
-  9 questions handed over   10 answers file missing, incomplete or misshaped   64 usage`;
+  0 clean   1 findings   2 nothing to check   3 input unreadable   6 bad pack or answer
+  7 controls missed   8 the project config stops this check: fix the config's classifier
+  9 questions handed over, also after a rejected key or an unreachable classifier
+  10 answers file missing, incomplete or misshaped   64 usage`;
 
 interface Args {
 	validator: string;
