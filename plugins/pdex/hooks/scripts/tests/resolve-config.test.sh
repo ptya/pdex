@@ -1185,7 +1185,8 @@ for good in svelte5 sveltekit-api review.additional-criteria my_app; do
 done
 
 # The allow-list does not follow the locale.
-if locale -a 2>/dev/null | grep -qx 'en_US.UTF-8'; then
+# glibc lists the locale as en_US.utf8, macOS as en_US.UTF-8.
+if locale -a 2>/dev/null | grep -qix 'en_US\.utf-\{0,1\}8'; then
 	lc_was_set=${LC_ALL+1}
 	lc_saved=${LC_ALL-}
 	LC_ALL=en_US.UTF-8
