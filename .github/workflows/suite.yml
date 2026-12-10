@@ -12,13 +12,13 @@ jobs:
   # A branch rule requires a check named suite.
   suite:
     name: suite
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci
-      # The eval runner's tests need coreutils timeout, which macOS lacks.
-      - run: brew install coreutils
+      # resolve-config.test.sh's locale cases need a UTF-8 locale the runner does not ship.
+      - run: sudo locale-gen en_US.UTF-8
       - run: sh tools/ci/run-suite.sh

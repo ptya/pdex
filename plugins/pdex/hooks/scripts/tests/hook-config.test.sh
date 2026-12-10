@@ -318,6 +318,8 @@ cd "$T/cwd-node" || exit 1
 for sh_path in /bin/sh $DASH; do
 	run_case "$T/proj" "$T/bin-nx-first::$T/bin-nonode" "$sh_path"
 	expect_acts "node without the execute bit before an empty PATH entry, an executable node in the working directory, under $sh_path"
+	run_case "$T/proj" ":$T/bin-nonode" "$sh_path"
+	expect_acts "a leading empty PATH entry, an executable node in the working directory, under $sh_path"
 done
 cd "$SCRIPTS/tests" || exit 1
 

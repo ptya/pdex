@@ -82,7 +82,8 @@ _hook_installed() {
 	esac
 	case $_hi_path in
 	*/*) [ -f "$_hi_path" ] && [ -x "$_hi_path" ] && return 0 ;;
-	*) return 1 ;;
+	*) # dash names a file found through an empty PATH entry without a slash, as it does a builtin.
+		(PATH=/dev/null && command -v "$1") >/dev/null 2>&1 && return 1 ;;
 	esac
 	case $1 in
 	*/*) return 1 ;;

@@ -583,7 +583,7 @@ false|the value is a boolean, not an object or null
 {"keyPattern":"none"}|keyPattern is none, which reads as no tracker
 {"keyPattern":"invalid","read":"r"}|keyPattern is invalid, which reads as an invalid tracker
 {"keyPattern":"a(","read":"r"}|keyPattern is not a pattern grep -E accepts
-{"keyPattern":"*a","read":"r"}|keyPattern is not a pattern grep -E accepts
+{"keyPattern":"[a","read":"r"}|keyPattern is not a pattern grep -E accepts
 {"keyPattern":"-x(","read":"r"}|keyPattern is not a pattern grep -E accepts
 {"keyPattern":"T"}|read is missing
 {"keyPattern":"T","read":["r"]}|read is not a string
@@ -707,7 +707,7 @@ done <<'CASES'
 {"docs":null}
 {}
 {"docs":{"tracker":{"keyPattern":"a(","read":"r"}}}
-{"docs":{"tracker":{"keyPattern":"*a","read":"r"}}}
+{"docs":{"tracker":{"keyPattern":"[a","read":"r"}}}
 {"docs":{"tracker":{"keyPattern":"a(\\n","read":"r"}}}
 {"docs":{"tracker":{"keyPattern":"none","read":"r"}}}
 {"docs":{"tracker":{"keyPattern":"invalid","read":"r"}}}
@@ -1185,7 +1185,8 @@ for good in svelte5 sveltekit-api review.additional-criteria my_app; do
 done
 
 # The allow-list does not follow the locale.
-if locale -a 2>/dev/null | grep -qx 'en_US.UTF-8'; then
+# glibc lists the locale as en_US.utf8, macOS as en_US.UTF-8.
+if locale -a 2>/dev/null | grep -qix 'en_US\.utf-\{0,1\}8'; then
 	lc_was_set=${LC_ALL+1}
 	lc_saved=${LC_ALL-}
 	LC_ALL=en_US.UTF-8
