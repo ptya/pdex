@@ -305,8 +305,9 @@ convert it to absolute.
 ## Migrations
 
 Migration modules are generated. Change the model and regenerate — never hand-write or hand-edit a
-migration to change behavior, and never edit one that has already been applied elsewhere. They are
-out of review scope; a model import inside one is an allowed import site (svc 05).
+migration to change behavior, and never edit one that has already been applied elsewhere. Only
+`reviewer-database` reviews a migration, for data loss and existing data. A model import inside one
+is an allowed import site (svc 05).
 
 ## Verification
 

@@ -689,9 +689,11 @@ Each of these is settled. Do not file it as a defect.
 - `django` calls services in instance form (`FooService().method(...)`), in the pack and in the
   reviewer alike. Its tenant-scope rule says "the tenant key (`company_id`, or whatever this
   project's tenant column is)" and pins no column name: a Django project need not be
-  multi-tenant. Migrations are excluded in prose, not by a glob: `paths:` claims every `.py`
-  under the backend package, and the rule file's "out of review scope" note is what `review`'s
-  generated-file exclusion reads.
+  multi-tenant. Migrations are routed in prose, not by a glob: `paths:` claims every `.py` under
+  the backend package. The Migrations section says they are generated, never hand-edited, and
+  reviewed by `reviewer-database` only; `reviewer-django` drops them. The pack never calls them
+  out of review scope: `review` drops a file a rule file puts there, and then no reviewer runs the
+  data-loss checks (asserted).
 
 ## Adding a new slot (skill-extension point)
 

@@ -185,5 +185,48 @@ run
 check 0 "$RC" "default path: exit 0"
 check "created $T/config/CLAUDE.md" "$OUT" "default path: resolved under CLAUDE_CONFIG_DIR"
 
-require_min_assertions 14
+# ─── a link at the target: the file at the end of the links takes the block, every link stays ───
+mkdir -p "$T/dot" "$T/la"
+printf 'dot notes\n' >"$T/dot/abs.md"
+ln -s "$T/dot/abs.md" "$T/la/CLAUDE.md"
+run --file "$T/la/CLAUDE.md"
+check 0 "$RC" "absolute link: exit 0"
+check yes "$([ -L "$T/la/CLAUDE.md" ] && echo yes || echo no)" "absolute link: stays a link"
+{ printf 'dot notes\n\n'; cat "$T/block"; } >"$T/want"
+check same "$(same "$T/dot/abs.md" "$T/want")" "absolute link: its target holds the block"
+
+mkdir -p "$T/rel/home/.claude" "$T/rel/home/dotfiles"
+printf 'rel notes\n' >"$T/rel/home/dotfiles/CLAUDE.md"
+ln -s ../dotfiles/CLAUDE.md "$T/rel/home/.claude/CLAUDE.md"
+run --file "$T/rel/home/.claude/CLAUDE.md"
+check 0 "$RC" "relative link: exit 0"
+check yes "$([ -L "$T/rel/home/.claude/CLAUDE.md" ] && echo yes || echo no)" "relative link: stays a link"
+{ printf 'rel notes\n\n'; cat "$T/block"; } >"$T/want"
+check same "$(same "$T/rel/home/dotfiles/CLAUDE.md" "$T/want")" "relative link: its target holds the block"
+
+mkdir -p "$T/chain/a" "$T/chain/b"
+printf 'chain notes\n' >"$T/chain/b/end.md"
+ln -s "$T/chain/b/end.md" "$T/chain/a/mid.md"
+ln -s mid.md "$T/chain/a/CLAUDE.md"
+run --file "$T/chain/a/CLAUDE.md"
+check 0 "$RC" "two-link chain: exit 0"
+check yes "$([ -L "$T/chain/a/CLAUDE.md" ] && [ -L "$T/chain/a/mid.md" ] && echo yes || echo no)" \
+	"two-link chain: both links stay links"
+{ printf 'chain notes\n\n'; cat "$T/block"; } >"$T/want"
+check same "$(same "$T/chain/b/end.md" "$T/want")" "two-link chain: the last target holds the block"
+
+mkdir -p "$T/dang/home" "$T/dang/dot"
+ln -s "$T/dang/dot/CLAUDE.md" "$T/dang/home/CLAUDE.md"
+run --file "$T/dang/home/CLAUDE.md"
+check 0 "$RC" "dangling link, folder exists: exit 0"
+check yes "$([ -L "$T/dang/home/CLAUDE.md" ] && echo yes || echo no)" "dangling link: stays a link"
+check same "$(same "$T/dang/dot/CLAUDE.md" "$T/block")" "dangling link: the target is created with the block"
+
+ln -s "$T/dang/gone/CLAUDE.md" "$T/dang/home/other.md"
+run --file "$T/dang/home/other.md"
+check 4 "$RC" "dangling link, folder missing: exit 4"
+check no "$([ -e "$T/dang/gone" ] && echo yes || echo no)" "dangling link, folder missing: no folder created"
+check yes "$([ -L "$T/dang/home/other.md" ] && echo yes || echo no)" "dangling link, folder missing: stays a link"
+
+require_min_assertions 30
 report_and_exit

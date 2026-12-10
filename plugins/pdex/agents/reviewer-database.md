@@ -19,7 +19,8 @@ judgment: schema definitions, migrations, and query functions, plus any server f
 the DB directly.
 
 Skip any file this project's rules mark as auto-generated/never-review (e.g. a sync-layer's
-generated schema file).
+generated schema file). Django migrations are in your scope: the `django` rule file calls them
+generated and routes them to you for the Migrations checks.
 
 ## Checklist
 
