@@ -12,7 +12,7 @@ concurrency: release
 jobs:
   release:
     name: release
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       # main's rule lets only deploy keys write it; the push goes out over this key.
       - uses: actions/checkout@v4
