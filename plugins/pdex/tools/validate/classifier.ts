@@ -8,8 +8,11 @@ import { EXIT, ExitError, type Pack } from "./types.ts";
 export type Questions = Pack["questions"];
 
 export interface Classifier {
-	/** One answer object per state, keyed by question id, in input order. */
-	ask(states: readonly unknown[], questions: Questions): Promise<Record<string, unknown>[]>;
+	/**
+	 * One answer object per state, keyed by question id, in input order. `onAnswer`, when given, is
+	 * called with each answer and its state's position as it arrives, so a later failure loses none.
+	 */
+	ask(states: readonly unknown[], questions: Questions, onAnswer?: (index: number, answer: Record<string, unknown>) => void): Promise<Record<string, unknown>[]>;
 }
 
 /** Transport settings an adapter may honour; the tests inject `fetch` and a short `retry`. */
@@ -125,14 +128,14 @@ export async function loadAdapter(name: string): Promise<Adapter> {
 }
 
 /** Run `fn` over `items` with at most `limit` in flight, preserving input order. */
-export async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapLimit<T, R>(items: readonly T[], limit: number, fn: (item: T, index: number) => Promise<R>): Promise<R[]> {
 	const out = new Array<R>(items.length);
 	let next = 0;
 	const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
 		for (;;) {
 			const i = next++;
 			if (i >= items.length) return;
-			out[i] = await fn(items[i]!);
+			out[i] = await fn(items[i]!, i);
 		}
 	});
 	await Promise.all(workers);

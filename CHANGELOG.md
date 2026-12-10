@@ -86,6 +86,13 @@ described by its commit message.
   `KEY REJECTED:` or `CLASSIFIER UNREACHABLE:` line, as printed, after its report. `review`'s ban on extra agents
   now names its only exception, each subagent that answers a handed-over check;
   before, the ban and the hand-over contradicted each other.
+- A validator keeps each answer its classifier returned before the run failed, on exit 9 or on
+  exit 6 for a malformed answer, and hands over only the items still unanswered, so the next run
+  does not ask them again. A failure that is
+  neither a rejected key nor a classifier that gave no answer after its retries hands over under
+  its own line, `CLASSIFIER ERROR: …`: an error the classifier throws, an HTTP 4xx other than 401,
+  408 and 429, or a 200 whose body is not JSON, each labelled `CLASSIFIER UNREACHABLE:` before;
+  `review/references/validator-exits.md` quotes it on exit 9 like the other two. The plugin README says a `conflicts` run prints its header line above a failure line.
 
 ## 0.58.2
 
@@ -109,7 +116,7 @@ Perplexity's key its validators hand their questions to an agent, as they do wit
 project that wants Jev sets `typesafe`. `init` offers Decider as the default, Jev, or no classifier,
 and `update` asks a config that lacks the field the same. Saved answers are keyed on the model
 asked, so Decider's never mix with Jev's and Jev's stay valid. The packs and their floors do not
-change. The measurement behind the choice is in `CONTRIBUTING.md`'s validators section.
+change.
 
 ## 0.57.4
 
@@ -119,7 +126,7 @@ The commit gate in block mode, met with a `runner` whose first word is no progra
 `cd app &&`), says that `runner` is a program and its arguments, no shell syntax, and that a
 variable goes through `env`. The plugin `README.md` names the text file of each scope at its first
 use, gives the real path of the finalize stamp script, says who runs the rule installer's command,
-and points to the repository for the root `README.md`, `CONTRIBUTING.md` and a calibration report.
+and points to the repository for the root `README.md`, [`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md) and a calibration report.
 
 ## 0.57.3
 

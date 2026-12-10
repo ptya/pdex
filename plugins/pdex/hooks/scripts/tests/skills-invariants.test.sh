@@ -3234,6 +3234,16 @@ printf '%s' "$plugin_readme_validators" | grep -qF 'KEY REJECTED:' \
 	&& printf '%s' "$plugin_readme_validators" | grep -qF 'CLASSIFIER UNREACHABLE:' \
 	&& printf '%s' "$plugin_readme_validators" | grep -qF 'exits 8'
 record "plugin README's Validators section names the key-failure lines and exit 8" $?
+ve_labels=$(grep '^export const FAILURE_LABELS' "$PLUGIN/tools/validate/jev.ts" | grep -oE '"[A-Z][A-Z ]*"' | tr -d '"')
+ve_missing=$(printf '%s\n' "$ve_labels" | while IFS= read -r ve_label; do
+	ve_row 9 | grep -qF "\`$ve_label:\`" || echo "validator-exits.md row 9: $ve_label"
+	printf '%s' "$plugin_readme_validators" | grep -qF "\`$ve_label: …\`" || echo "plugin README: $ve_label"
+	grep -qF "\`$ve_label: …\`" "$ROOT/CONTRIBUTING.md" || echo "CONTRIBUTING.md: $ve_label"
+	grep -qE "^    $ve_label: <" "$PLUGIN/tools/validate/cli.ts" || echo "--help: $ve_label"
+done)
+[ "$(printf '%s\n' "$ve_labels" | grep -c .)" -ge 3 ] && [ -z "$ve_missing" ]
+record "every failure label in jev.ts's FAILURE_LABELS is quoted in validator-exits.md's exit 9 row, the plugin README, CONTRIBUTING.md and --help" $?
+[ -z "$ve_missing" ] || printf '  missing: %s\n' "$ve_missing"
 ! grep -qE -- '--answers|run_in_background|subagent' "$VEXITS" 2>/dev/null
 record "validator-exits.md restates nothing of agent-judge.md's procedure" $?
 for exitrule_caller in \

@@ -1,7 +1,7 @@
 /** Transport: the classifier port, the missing key, the stubbed round trip, and how failures are named. */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { runPack, toExitError, type RunStats } from "../jev.ts";
@@ -92,7 +92,7 @@ test("PDEX_CLASSIFIER names the adapter: a path loads that module", async () => 
 	});
 });
 
-test("an answer that is not an object is a defect naming its position, and nothing is kept", async () => {
+test("an answer that is not an object is a defect naming its position, and only the valid answer is kept", async () => {
 	const valid = { verdict: { type: "choice", choice: "good", confidence: 0.9, probabilities: {} } };
 	for (const bad of [null, undefined, true]) {
 		const cacheDir = mkdtempSync(join(tmpdir(), "validate-cache-"));
@@ -102,7 +102,8 @@ test("an answer that is not an object is a defect naming its position, and nothi
 			(e: ExitError) => e.code === EXIT.badPack && /answer 2 of 2/.test(e.message),
 			String(bad),
 		);
-		assert.deepEqual(readdirSync(cacheDir, { recursive: true }), [], `${String(bad)}: nothing is written to the cache`);
+		assert.deepEqual(readCached(cacheDir, pack, cacheKey(pack, { i: 0 }, pack.model)), valid, `${String(bad)}: the valid answer is kept`);
+		assert.equal(readCached(cacheDir, pack, cacheKey(pack, { i: 1 }, pack.model)), null, `${String(bad)}: the bad answer is not`);
 	}
 });
 
@@ -290,6 +291,21 @@ test("an answer the gate rejects is never kept, so it cannot fail every later ru
 	assert.equal(calls, 1);
 });
 
+const WRONG_SHAPES = [
+	["no answers field", { result: [1, 2] }, /answer 3 of 4 \(item i2\) is not an object/],
+	["an answer of no type", { answers: { verdict: "yes" } }, /did not return a choice/],
+] as const;
+for (const [what, body, error] of WRONG_SHAPES)
+	test(`a 200 with ${what} exits 6 and keeps the answers received before it, so the next run asks only the rest`, async () => {
+		const cacheDir = freshCache();
+		let calls = 0;
+		const fetch = async () => (++calls <= 2 ? ok("good") : new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" } }));
+		await assert.rejects(runPack(pack, items(4), { root, apiKey: "k", cacheDir, concurrency: 1, fetch }), (e: ExitError) => e.code === EXIT.badPack && error.test(e.message));
+		const stats: RunStats = { reused: 0, asked: 0 };
+		await runPack(pack, items(4), { root, apiKey: "k", cacheDir, fetch: async () => ok("good"), stats });
+		assert.deepEqual(stats, { reused: 2, asked: 2, kept: ["i0", "i1"] });
+	});
+
 test("with every answer cached, no key is needed and no request is made", async () => {
 	const cacheDir = freshCache();
 	await runPack(pack, items(2), { root, apiKey: "k", cacheDir, fetch: async () => ok("good") });
@@ -429,21 +445,22 @@ test("a timeout is reported as a failed call (exit 5), never as a rejected key",
 
 const FAILING = join(import.meta.dirname, "fixtures", "failing-classifier.ts");
 const FAILURES = [
-	[EXIT.noApiKey, "KEY REJECTED: Stub rejected the API key in STUB_API_KEY."],
-	[EXIT.apiFailed, "CLASSIFIER UNREACHABLE: Stub request failed after 3 attempts: status 503"],
+	[String(EXIT.noApiKey), "KEY REJECTED: Stub rejected the API key in STUB_API_KEY."],
+	[String(EXIT.apiFailed), "CLASSIFIER UNREACHABLE: Stub request failed after 3 attempts: status 503"],
+	["throw", "CLASSIFIER ERROR: Stub crashed"],
 ] as const;
 const escaped = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** The failure line, then the hand-over line for `n` items, capturing the hand-over file. */
 const failedThenHanded = (failure: string, n: number) =>
 	new RegExp(`^${escaped(failure)}\\nHANDED OVER: ${n} items for an agent to answer are in (\\S+\\.json); write the answers to \\S+ and run the same command again with --answers \\S+\\n$`);
 
-/** A CLI run in `project` whose classifier fails with `code`; the hand-over goes under a fresh TMPDIR. */
-function failingRun(code: number, args: string[], project: string, cache?: string) {
+/** A CLI run in `project` whose classifier fails with `code`, an exit or `throw`; the hand-over goes under a fresh TMPDIR. */
+function failingRun(code: string, args: string[], project: string, cache?: string) {
 	const tmp = realpathSync(mkdtempSync(join(tmpdir(), "validate-failing-")));
 	const log = join(tmp, "asks.log");
 	const r = runCli(args, {
 		cwd: project,
-		env: { PDEX_CLASSIFIER: FAILING, FAILING_CLASSIFIER_EXIT: String(code), FAILING_CLASSIFIER_LOG: log, TMPDIR: tmp },
+		env: { PDEX_CLASSIFIER: FAILING, FAILING_CLASSIFIER_EXIT: code, FAILING_CLASSIFIER_LOG: log, TMPDIR: tmp },
 		...(cache ? { cache } : {}),
 	});
 	return { ...r, tmp, asks: existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).length : 0, outFile: existsSync(join(project, "out.json")) };
@@ -452,7 +469,7 @@ function failingRun(code: number, args: string[], project: string, cache?: strin
 for (const [code, failure] of FAILURES)
 	for (const extra of [[], ["--soft"], ["--json"], ["--soft", "--json"]]) {
 		const json = extra.includes("--json");
-		test(`a classifier failing with exit ${code} ${extra.join(" ")}: the failure line, then the hand-over line ${json ? "on stderr" : "on stdout"}, exit 9`, () => {
+		test(`a classifier failing with ${code} ${extra.join(" ")}: the failure line, then the hand-over line ${json ? "on stderr" : "on stdout"}, exit 9`, () => {
 			const r = failingRun(code, ["citations", "doc.md", ...extra, "--out", "out.json"], unchangedProject());
 			assert.equal(r.code, EXIT.handedOver, r.err + r.out);
 			const said = (json ? r.err : r.out).match(failedThenHanded(failure, 1 + 4));
@@ -475,19 +492,82 @@ test("a rejected key is tried again on the next run, and answers kept earlier ar
 	// The fake keeps the controls' answers under the pack's model, which the failing adapter asks too.
 	runCli(["citations", "doc.md"], { cwd: p, cache, env: { PDEX_CLASSIFIER: FAKE } });
 	for (const run of [1, 2]) {
-		const r = failingRun(EXIT.noApiKey, ["citations", "doc2.md"], p, cache);
+		const r = failingRun(String(EXIT.noApiKey), ["citations", "doc2.md"], p, cache);
 		assert.equal(r.code, EXIT.handedOver, `run ${run}: ${r.err}`);
 		assert.match(r.out, failedThenHanded(FAILURES[0][1], 1), `run ${run}`);
 		assert.equal(r.asks, 1, `run ${run} asks the classifier again`);
 	}
 });
 
-test("--help: a rejected key or an unreachable classifier hands over, and --soft softens neither", () => {
+test("answers received before a rejected key are kept: the hand-over leaves them out, and the next run does not ask them", () => {
+	const p = unchangedProject();
+	const cache = mkdtempSync(join(tmpdir(), "validate-cache-"));
+	const tmp = realpathSync(mkdtempSync(join(tmpdir(), "validate-partial-")));
+	const typesafeRun = (args: string[], env: Record<string, string> = {}) =>
+		runCli(["citations", "doc.md", "--concurrency", "1", ...args], { cwd: p, cache, env: { PDEX_CLASSIFIER: "typesafe", TYPESAFE_API_KEY: "k", TMPDIR: tmp, ...env } });
+	const failed = typesafeRun([], { FETCH_STUB_REJECT_AFTER: "1" });
+	assert.equal(failed.code, EXIT.handedOver, failed.err + failed.out);
+	assert.equal(failed.requests.length, 2, "one answered, then the rejected key");
+	assert.equal(Object.keys(failed.cache).length, 1, "the answer received before the failure is kept");
+	const said = failed.out.match(failedThenHanded("KEY REJECTED: TypeSafe rejected the API key in TYPESAFE_API_KEY.", 4));
+	assert.ok(said, failed.out);
+	const doc = JSON.parse(readFileSync(said[1]!, "utf8")) as { items: { id: string }[] };
+	const answers = said[1]!.replace(/\.json$/, ".answers.json");
+	const one = { verdict: { choice: "verified", certainty: "certain" } };
+	writeFileSync(answers, JSON.stringify({ answers: Object.fromEntries(doc.items.map(({ id }) => [id, one])) }));
+	const answered = typesafeRun(["--answers", answers]);
+	assert.notEqual(answered.code, EXIT.badAnswers, `an answers file holding the handed-over items is the whole set: ${answered.err}`);
+	assert.deepEqual(answered.requests, []);
+	const next = typesafeRun([]);
+	assert.equal(next.requests.length, 4, "the next run asks only what the failed run left unanswered");
+});
+
+test("a fallback after a failure is asked only the items the classifier had not answered", async () => {
+	const cacheDir = freshCache();
+	const seen: unknown[][] = [];
+	const answer = { verdict: { type: "choice", choice: "bad", confidence: 0.95, probabilities: {} } };
+	const fallback: Classifier = { ask: async (states) => { seen.push([...states]); return states.map(() => answer); } };
+	let calls = 0;
+	const fetch = async () => (++calls <= 2 ? ok("good") : new Response("{}", { status: 401 }));
+	const judged = await runPack(pack, items(4), { root, apiKey: "k", cacheDir, fallback, concurrency: 1, fetch });
+	assert.deepEqual(seen, [[{ i: 2 }, { i: 3 }]]);
+	assert.deepEqual(judged.map((j) => j.outcome), ["pass", "pass", "fail", "fail"]);
+	assert.ok(readCached(cacheDir, pack, cacheKey(pack, { i: 1 }, pack.model)), "an answer received before the failure is kept");
+});
+
+test("an error the classifier throws that is no ExitError hands over labelled CLASSIFIER ERROR, never CLASSIFIER UNREACHABLE", async () => {
+	const fallback: Classifier = { ask: async () => { throw new ExitError(EXIT.handedOver, "HANDED OVER: 1 items"); } };
+	const dir = mkdtempSync(join(tmpdir(), "validate-adapter-"));
+	const throwing = join(dir, "throwing.mjs");
+	writeFileSync(throwing, `export const adapter = { missing: "nothing", create: () => ({ ask: async () => { throw new TypeError("x is not a function"); } }) };\n`);
+	await withEnv({ PDEX_CLASSIFIER: throwing }, async () => {
+		await assert.rejects(runPack(pack, items(1), { root, fallback }), (e: ExitError) => e.code === EXIT.handedOver && e.message === "CLASSIFIER ERROR: x is not a function\nHANDED OVER: 1 items");
+	});
+});
+
+const handedOver: Classifier = { ask: async () => { throw new ExitError(EXIT.handedOver, "HANDED OVER: 1 items"); } };
+const LABELLED_REPLIES = [
+	["a 401", () => new Response("{}", { status: 401 }), "KEY REJECTED: TypeSafe rejected the API key in TYPESAFE_API_KEY."],
+	["a 503 after the retries", () => new Response("{}", { status: 503 }), "CLASSIFIER UNREACHABLE: TypeSafe request failed after 1 attempt: status 503"],
+	["a 400", () => new Response(JSON.stringify({ error: { message: "bad questions" } }), { status: 400 }), "CLASSIFIER ERROR: TypeSafe request failed with status 400: bad questions"],
+	["a 200 whose body is not JSON", () => new Response("<html>", { status: 200 }), "CLASSIFIER ERROR: TypeSafe returned a body that is not JSON"],
+] as const;
+for (const [what, reply, line] of LABELLED_REPLIES)
+	test(`${what} hands over under the line ${line.slice(0, line.indexOf(":"))}`, async () => {
+		await assert.rejects(
+			runPack(pack, items(1), { root, apiKey: "k", retry: { maxRetries: 0 }, fallback: handedOver, fetch: async () => reply() }),
+			(e: ExitError) => e.code === EXIT.handedOver && e.message === `${line}\nHANDED OVER: 1 items`,
+		);
+	});
+
+test("--help: every classifier failure hands over, and --soft softens none", () => {
 	const help = runCli(["--help"], { cwd: tmpdir() }).out;
 	const soft = help.slice(help.indexOf("\n  --soft "), help.indexOf("\n  --concurrency "));
 	assert.doesNotMatch(soft, /rejects its key/);
-	assert.match(soft, /a rejected key or an unreachable classifier hands over under\s+--soft too/);
+	assert.match(soft, /a rejected key,\s+an\s+unreachable\s+classifier\s+or\s+a\s+classifier\s+error\s+hands\s+over\s+under\s+--soft\s+too/);
 	const handOver = help.slice(help.indexOf("\nHand-over\n"), help.indexOf("\nControls\n"));
 	assert.match(handOver, /KEY REJECTED: /);
 	assert.match(handOver, /CLASSIFIER UNREACHABLE: /);
+	assert.match(handOver, /CLASSIFIER ERROR: /);
+	assert.match(handOver, /an answer the classifier gave before it failed is kept/);
 });

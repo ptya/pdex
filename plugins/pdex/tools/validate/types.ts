@@ -88,9 +88,12 @@ export class ExitError extends Error {
 	// A plain field, not a parameter property: node strips types, and strip-only mode
 	// cannot rewrite `constructor(readonly code: number)` into an assignment.
 	code: number;
+	/** Set when the service answered with a reply that cannot be used, so the failure is no lost connection. */
+	answered: boolean;
 
-	constructor(code: number, message: string) {
+	constructor(code: number, message: string, opts: { answered?: boolean } = {}) {
 		super(message);
 		this.code = code;
+		this.answered = opts.answered ?? false;
 	}
 }

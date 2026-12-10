@@ -1321,10 +1321,21 @@ A validator is a pack plus an extractor.
   them stop before anything is sent, and `--soft` softens none of them.
 - No config switches the checks off. A run with no classifier hands its questions over and
   exits 9, so every check is answered by a classifier or by an agent.
-- A rejected key, or a classifier still unreachable after its retries, hands over the same way,
-  with or without `--soft`. The line above `HANDED OVER:` reads `KEY REJECTED: …` or
-  `CLASSIFIER UNREACHABLE: …`, and the skill quotes it in its report: the check is done and the
-  owner learns the key failed. Nothing remembers the failure; each run tries the key again.
+- A rejected key, a classifier still unreachable after its retries, an HTTP error other than
+  401, 408, 429 and 5xx, a 200 whose body is not JSON, or an error the classifier throws that is
+  no `ExitError` hands over the same way, with or without `--soft`. The line above
+  `HANDED OVER:` names what happened (`FAILURE_LABELS` in `jev.ts`): `KEY REJECTED: …` when the
+  service refused the key (401); `CLASSIFIER UNREACHABLE: …` when no answer came after the
+  retries (no connection, a time-out, 408, 429 or 5xx); `CLASSIFIER ERROR: …` for the other HTTP
+  errors, a body that is not JSON, and a thrown error. The skill quotes the line in its report:
+  the check is done and the owner learns the classifier failed. Nothing remembers the failure;
+  each run tries the key again.
+- A 200 whose JSON has the wrong shape is a broken answer: the run exits 6, with no label and no
+  hand-over.
+- An answer the classifier returned before a run fails, with exit 9 or exit 6, is kept once the
+  gate accepts it, so the next run does not ask it. On exit 9 its item is left out of the
+  hand-over: the `--answers` run reuses kept answers, so its answers file must hold exactly the
+  items handed over. An answer that could not be kept is handed over.
 - No skill stops on a missing, rejected or unreachable key: it costs one subagent per check. A
   check is `unverified` only when no subagent can start or the answers fail twice. The skill then
   names it in its report, never calls it clean, and goes on.
