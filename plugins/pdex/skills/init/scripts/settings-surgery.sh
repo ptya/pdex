@@ -158,7 +158,9 @@ Subcommands:
                         marketplace. It copies from that name's entry in the known marketplaces
                         file only {"source": {"source", "repo"}} for a github source or
                         {"source": {"source", "url"}} for a git one, plus "ref" when the entry has
-                        a non-empty string ref. Every other key and every other
+                        a non-empty string ref. An http:// or https:// url loses its
+                        user[:password]@ part; an ssh:// or user@host:path url is copied as it
+                        is. Every other key and every other
                         extraKnownMarketplaces entry is kept in its order. An entry already there
                         is never changed. The rules above are checked first; an address that
                         cannot be shared is exit $EX_SHARE. Reports one more line:
@@ -166,6 +168,8 @@ Subcommands:
                           share: present                  the entry's source already equals it
                           share: kept (differs from the known source)
                                                           the entry differs and is left as it is
+                        and, after 'share: added', 'credentials left out of the shared address' when
+                        the url lost a user[:password]@ part.
                         When the key needs no change and the entry is present or kept, it is
                         exit $EX_OK and no write.
                         Without --share the known marketplaces file is never read.
@@ -460,6 +464,7 @@ write_settings() {
 	mkdir -p "$ws_dir" || { err "cannot create directory: $ws_dir"; exit $EX_USAGE; }
 	[ -w "$ws_dir" ] || { err "cannot write in the folder of: $TARGET$VIA"; exit $EX_USAGE; }
 	ws_tmp="$ws_dir/.settings-surgery.$$.json"
+	{ [ ! -e "$ws_tmp" ] && [ ! -L "$ws_tmp" ] && (set -C; : >"$ws_tmp") 2>/dev/null; } || { ws_tmp=""; err "cannot create the temp file for: $TARGET$VIA"; exit $EX_USAGE; }
 	if [ -f "$TARGET" ] && ! cp -p "$TARGET" "$ws_tmp" 2>/dev/null; then
 		err "cannot write the temp file for: $TARGET$VIA"
 		exit $EX_USAGE
@@ -536,10 +541,12 @@ count_lines() {
 
 # known_source <marketplaces-file> <marketplace> -> KS_KIND, the entry's source kind when it is a
 # non-empty string; KS_SOURCE, the compact source object a teammate can use; on failure KS_WHY, the
-# reason word of --help's exit-7 table, and KS_MSG. Returns 0 only when KS_SOURCE is set.
+# reason word of --help's exit-7 table, and KS_MSG; KS_STRIPPED=yes when credentials were cut from
+# an http(s) url. Returns 0 only when KS_SOURCE is set.
 known_source() {
 	KS_KIND=""
 	KS_SOURCE=""
+	KS_STRIPPED=""
 	KS_WHY=""
 	KS_MSG=""
 	if [ ! -f "$1" ] || [ ! -r "$1" ]; then
@@ -585,13 +592,18 @@ known_source() {
 	esac
 	KS_SOURCE=$(jq -c --arg m "$2" --arg f "$ks_field" '.[$m].source
 		| if (.[$f] | type) == "string" and .[$f] != ""
-		  then {source: .source, ($f): .[$f]}
+		  then {source: .source,
+			($f): (if $f == "url" then .[$f] | sub("^(?<s>https?://)[^/?#]*@"; "\(.s)"; "i") else .[$f] end)}
 			+ (if (.ref | type) == "string" and .ref != "" then {ref: .ref} else {} end)
 		  else empty end' "$1")
 	if [ -z "$KS_SOURCE" ]; then
 		KS_WHY=incomplete
 		KS_MSG="the known marketplace $2 is a $KS_KIND source whose $ks_field is missing, not a string, or empty"
 		return 1
+	fi
+	if [ "$ks_field" = url ] &&
+		[ "$(jq -r --arg m "$2" '.[$m].source.url' "$1")" != "$(printf '%s' "$KS_SOURCE" | jq -r .url)" ]; then
+		KS_STRIPPED=yes
 	fi
 	return 0
 }
@@ -877,6 +889,7 @@ EOF
 	# true: enabling is what this subcommand is for.
 	share_state=""
 	share_add=false
+	KS_STRIPPED=""
 	if [ -n "$share" ]; then
 		if ! ekm_shape_ok "$cur"; then
 			err "cannot merge: .extraKnownMarketplaces in $settings is a $EKM_TYPE, not an object"
@@ -895,6 +908,7 @@ EOF
 			added|present) printf 'share: %s\n' "$share_state" ;;
 			kept) printf 'share: kept (differs from the known source)\n' ;;
 		esac
+		[ -z "$KS_STRIPPED" ] || [ "$share_state" != added ] || printf 'credentials left out of the shared address\n'
 	}
 
 	already=$(jq -r --arg k "$key" '(.enabledPlugins // {})[$k] == true' "$cur")

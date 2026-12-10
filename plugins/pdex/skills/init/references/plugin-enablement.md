@@ -31,9 +31,7 @@ looking correct — hooks never fire, and a later `/pdex:update` sees a `pdex@�
 entry and reports enablement healthy. So decide the marketplace name in this order:
 
 1. **Exactly one existing `pdex@…` entry** (`enabled_keys: 1`) — keep the name already
-   recorded. This matters most on a re-init, which is exactly when a second, differently-named
-   entry would be created — and adding one beside the first enables the plugin twice,
-   double-registering every hook. One proviso: `inspect`'s `dead_key:` line compares that recorded
+   recorded. One proviso: `inspect`'s `dead_key:` line compares that recorded
    name against the one it resolved. **`dead_key: yes` means the recorded entry enables a plugin
    this project doesn't have installed — a dead key, not a preference.** Report both names and
    ask; don't silently keep the recorded one, and don't silently replace it either, since the user
@@ -57,7 +55,8 @@ adding `--replace <key>` once per entry the user decided to drop, and `--share` 
 Claude Code downloads the plugin from. For any other source, or when `--share` refuses the
 address, run `enable` without `--share`. Report that no download reference was written, and why:
 a local folder (`directory`, `file`) gives a teammate no address; else name the source kind or the
-refusal line. Never ask about it. `enable` creates the file if absent, merges the key in without clobbering other `enabledPlugins` entries or unrelated settings,
+refusal line. Never ask about it. Report the `credentials left out of the shared address` line
+when `enable` prints it. `enable` creates the file if absent, merges the key in, keeps every other entry and setting,
 and adds no `"hooks"` key. Its exit 4 means two or more entries would remain — that is the ask
 above, unanswered; make it, then re-run with `--replace`.
 

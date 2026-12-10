@@ -2,9 +2,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
-import { readFileSync, writeFileSync, mkdtempSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { extractCitations } from "../extract/citations.ts";
+import { ENV_TEMPLATE_SUFFIXES, isProtectedEnvName } from "../extract/source.ts";
 import { extractSpecs, whyNoSpecs } from "../extract/specs.ts";
 import { extractFindings } from "../extract/findings.ts";
 import { addedLines, extractComments } from "../extract/comments.ts";
@@ -36,6 +37,56 @@ test("a citation into a missing file or a missing line is settled without the mo
 test("a citation cannot escape the project root", () => {
 	const items = extractCitations(write("d.md", "See `../../../etc/hosts.txt:1`."), ROOT);
 	assert.equal(items[0]!.decided?.outcome, "fail");
+});
+
+const linkedProject = () => {
+	const base = tmp();
+	const root = join(base, "proj");
+	mkdirSync(join(root, "src"), { recursive: true });
+	mkdirSync(join(base, "outside"));
+	writeFileSync(join(base, "outside", "secret.txt"), "OUTSIDE_SECRET=1\n");
+	symlinkSync(join("..", "..", "outside", "secret.txt"), join(root, "src", "leak.ts"));
+	writeFileSync(join(root, ".env.local"), "LOCAL_SECRET=1\n");
+	symlinkSync(join("..", ".env.local"), join(root, "src", "config.ts"));
+	writeFileSync(join(root, ".env.example"), "EXAMPLE_KEY=\n");
+	return root;
+};
+const unread = (item: { state: unknown; decided?: { outcome: string; label: string } }, why: string) => {
+	assert.equal(item.state, null, `${why}: nothing is sent`);
+	assert.equal(item.decided?.outcome, "fail", why);
+	assert.match(item.decided!.label, /unreadable/, why);
+	assert.doesNotMatch(JSON.stringify(item), /SECRET/, why);
+};
+
+test("a citation through a link out of the project, or of an env file, is unreadable and sends nothing", () => {
+	const root = linkedProject();
+	const doc = "Loads `src/leak.ts:1`.\nReads `.env.local:1`.\nAlso `src/config.ts:1`.\nTemplate `.env.example:1`.";
+	const [leak, env, linked, example] = extractCitations(write("d.md", doc), root);
+	unread(leak!, "a link out of the root");
+	unread(env!, "an env file");
+	unread(linked!, "a link to an env file");
+	assert.match((example!.state as { code: string }).code, /EXAMPLE_KEY/, "an env template still reads");
+});
+
+test("a finding through a link out of the project is unreadable; a second location there is not sent", () => {
+	const root = linkedProject();
+	writeFileSync(join(root, "src", "ok.ts"), "export const OK = 1;\n");
+	const p = write("f.json", JSON.stringify([
+		{ headline: "h", what: "src/leak.ts:1 leaks", why: "w" },
+		{ headline: "h", what: "src/ok.ts:1 and src/leak.ts:1 and src/config.ts:1", why: "w" },
+	]));
+	const [leak, ok] = extractFindings(p, root);
+	unread(leak!, "a finding through a link out of the root");
+	assert.match((ok!.state as { code: string }).code, /OK = 1/);
+	assert.doesNotMatch((ok!.state as { code: string }).code, /SECRET/);
+});
+
+test("the env-file names refused match the env-file guard's rule", () => {
+	const hook = readFileSync(join(import.meta.dirname, "..", "..", "..", "hooks", "scripts", "block-env-file-read.sh"), "utf8");
+	const kept = hook.match(/^\s*(\w+(?: \| \w+)*)\) return 1 ;;$/m)![1]!.split(" | ");
+	assert.deepEqual([...ENV_TEMPLATE_SUFFIXES].sort(), kept.sort());
+	for (const name of [".env", ".envrc", ".env.local", ".env.production"]) assert.ok(isProtectedEnvName(name), name);
+	for (const name of [".env.example", ".env.templates", ".envy", "env"]) assert.ok(!isProtectedEnvName(name), name);
 });
 
 test("prose that is not a file reference is not a citation", () => {

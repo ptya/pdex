@@ -843,7 +843,7 @@ done <<EOF
 $missing
 EOF
 tmp_target="$target.workflow-block.$$"
-(set -C; : >"$tmp_target") 2>/dev/null || { tmp_target=""; err "cannot create a temp file beside: $target_rel"; exit $EX_TARGET; }
+{ [ ! -e "$tmp_target" ] && [ ! -L "$tmp_target" ] && (set -C; : >"$tmp_target") 2>/dev/null; } || { tmp_target=""; err "cannot create a temp file beside: $target_rel"; exit $EX_TARGET; }
 if [ "$present" -eq 1 ]; then
 	cp -p "$target" "$tmp_target" 2>/dev/null || { err "cannot copy the mode of: $target_rel"; exit $EX_TARGET; }
 fi

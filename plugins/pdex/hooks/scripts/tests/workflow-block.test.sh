@@ -457,6 +457,22 @@ check 6 "$RC" "symbolic link target: exit 6 when a write is due"
 check yes "$([ -L "$P/CLAUDE.md" ] && echo yes || echo no)" "symbolic link target: the link stays"
 rm -f "$P/CLAUDE.md"
 
+# A link to /dev/null planted at the temp name is refused; exec keeps the pid it names.
+for state in present absent; do
+	proj "plant-$state" '{ "stacks": ["zero"] }'
+	[ "$state" = absent ] || { printf '%s\nold\n%s\n' "$OLDBEGIN" "$END" >"$P/CLAUDE.md"; cp "$P/CLAUDE.md" "$T/before"; }
+	sh -c 'ln -s /dev/null "$1/CLAUDE.md.workflow-block.$$"; exec sh "$0" apply --project-root "$1" --plugin-root "$2"' \
+		"$SCRIPT" "$P" "$PLUG" >/dev/null 2>"$T/err"
+	check 6 "$?" "a link at the temp name ($state): exit 6"
+	check_contains 'cannot create a temp file' "$(cat "$T/err")" "a link at the temp name ($state): the temp file is the refusal"
+	check no "$([ -L "$P/CLAUDE.md" ] && echo yes || echo no)" "a link at the temp name ($state): CLAUDE.md is not a link"
+	if [ "$state" = absent ]; then
+		check no "$([ -e "$P/CLAUDE.md" ] && echo yes || echo no)" "a link at the temp name ($state): no CLAUDE.md is created"
+	else
+		check same "$(same "$P/CLAUDE.md" "$T/before")" "a link at the temp name ($state): unchanged"
+	fi
+done
+
 # ── the target's mode: a read-only target is refused before any text is built ──
 mode() { ls -l "$1" | cut -c1-10; }
 proj modes '{ "stacks": ["zero"] }'

@@ -191,16 +191,18 @@ export function extractCitations(docPath: string, root: string): Item[] {
 
 					// A citation into a file that is not there needs no model, and neither does one
 					// past the end of the file. Both are settled by reading the tree.
-					const abs = resolveInRoot(root, file);
-					if (!abs) {
+					const at = resolveInRoot(root, file);
+					if (!at || "refused" in at) {
 						items.push({
 							...base,
 							state: null,
-							decided: { outcome: "fail", label: "no such file", detail: `${file} does not exist under the project root` },
+							decided: at
+								? { outcome: "fail", label: "unreadable", detail: at.refused }
+								: { outcome: "fail", label: "no such file", detail: `${file} does not exist under the project root` },
 						});
 						continue;
 					}
-					const win = readWindow(abs, from, to);
+					const win = readWindow(at.abs, from, to);
 					if (!win) {
 						items.push({
 							...base,

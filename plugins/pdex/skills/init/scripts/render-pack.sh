@@ -73,7 +73,8 @@ Arguments:
   <stack>, --stack <name>   Stack name — the stackConfig key and the mapping-table row set.
   --config <path>           The project's .claude/workflow.config.json.
   --template <path>         The pack template (skills/init/stacks/<stack>.md).
-  --out <path>              Where to write the rendered rule. Parent dirs are created.
+  --out <path>              Where to write the rendered rule. Parent dirs are created. A
+                            symbolic link there, dangling or not, is refused with exit $EX_USAGE.
                             Point it at a scratch path for update Step 2's diff render —
                             same render, different destination, no special mode.
   --check-paths             After rendering, check each frontmatter 'paths:' entry with
@@ -229,6 +230,10 @@ if [ "$format" -eq 1 ] && [ -z "$project_root" ]; then
 fi
 if [ -n "$project_root" ] && [ ! -d "$project_root" ]; then
 	err "--project-root is not a directory: $project_root"
+	exit $EX_USAGE
+fi
+if [ -L "$out" ]; then
+	err "cannot write the output file: $out is a symbolic link"
 	exit $EX_USAGE
 fi
 

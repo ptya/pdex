@@ -312,6 +312,8 @@ switch, `hooks.<file name without .sh>`, and set to `false` it switches that hoo
 adds the switch of a hook shipped since, so the config's `hooks` block lists what can be switched off.
 A limit: a repository adopted in project scope has no per-person hook switch. Its committed config
 wins over a personal one, so it decides each hook for everyone who works in it.
+A project's config names commands the hooks run without asking; the repository README's
+[Security](../../README.md#security) section says what that means for a cloned repository.
 A hook no-ops when a field it needs is absent. In a project with a config, the lookup and the switch
 read add about 10 to 15 ms to each hook call that reaches them; in a project without one a hook
 starts one `sh` and stops. A hook that prefixes a command with `runner` first checks that the

@@ -1624,7 +1624,8 @@ neither skill writes the file or the entry)
 - **`## Workflow` is replaced whole; a pack is merged.** Both skills run the same
   `workflow-block.sh apply` and neither asks. No `packDeclines` entry exists for the block.
 - **Keep two easy-to-miss cells filled**: the orphaned rule file, and the prefix-versus-literal
-  `enabledPlugins` key (a fork's marketplace name enables the plugin twice; or the canonical key
+  `enabledPlugins` key (a fork's marketplace name enables the plugin twice and registers every hook
+  twice, most often on a re-init, so init keeps a name already recorded; or the canonical key
   is written for a marketplace nobody installed).
 - **A re-asked path token offers the answer on disk.** Step 4 reads the rendered rule first and
   offers the glob it uses: the project has usually fixed the rule by hand and left the config
