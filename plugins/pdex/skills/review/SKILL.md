@@ -89,7 +89,7 @@ auto-generated-file notes before including a file.
 
 ## Step 2.5: Decide Fan-Out
 
-- If **no** reviewer applies (empty diff, empty `stacks`, or no changed file matched) → read
+- If Step 2 picked **no** reviewer, its whole-diff and `reviewer-api` rules included → read
   `references/finding-format.md`, apply Step 3's comment-style pass, with its `Comments:` and
   `Public entries:` values, to the changed files yourself, report what you find in that shape
   alongside the files nothing covers, and STOP — never report a reviewer verdict over nothing.

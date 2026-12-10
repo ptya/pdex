@@ -27,7 +27,10 @@ sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/resolve-config.sh" --project-root 
 ```
 
 Read the file its `config:` line names. Wherever this skill says `docs.tasks`, use its `plans:`
-line: a folder, or `none` for `null`. `scope: none` is **not** a stopping condition here: say in one
+line: a folder, or `none` for `null`. If the lookup's stderr line says jq cannot parse that file,
+show the owner that line, and treat every field as `null` and the `comments:` line as `default`.
+Run Step 1's counter anyway: its message gives jq's parse error, and this session's findings are the
+whole list. `scope: none` is **not** a stopping condition here: say in one
 line that the project has no config, and treat every field as `null`. Let Step 2's ask-once rule
 locate the homes. Take from the config everything the brief needs, and never hardcode a substitute:
 
