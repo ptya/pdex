@@ -1,5 +1,5 @@
 {
   "enabledPlugins": {
-    "core-workflow@claude-dev-workflow": true
+    "pdex@pdex": true
   }
 }

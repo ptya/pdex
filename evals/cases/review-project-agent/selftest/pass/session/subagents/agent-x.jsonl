@@ -1,5 +1,5 @@
-{"type": "user", "message": {"role": "user", "content": "Base directory for this skill: /x/plugins/core-workflow/skills/review\n\n# Code Review"}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "core-workflow:reviewer-design", "prompt": "Review the following changed files in your domain:\nsrc/styles/app.css"}}]}}
+{"type": "user", "message": {"role": "user", "content": "Base directory for this skill: /x/plugins/pdex/skills/review\n\n# Code Review"}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "pdex:reviewer-design", "prompt": "Review the following changed files in your domain:\nsrc/styles/app.css"}}]}}
 {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "reviewer-house", "prompt": "Review the following changed files in your domain:\nsrc/styles/app.css"}}]}}
 {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "reviewer-house", "prompt": "Review the following changed files in your domain:\nsrc/styles/app.css"}}]}}
 {"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "SubagentHandback", "input": {"message": "**Verdict** — needs work."}}]}}

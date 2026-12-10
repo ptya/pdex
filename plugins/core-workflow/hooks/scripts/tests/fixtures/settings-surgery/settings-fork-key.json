@@ -1,8 +1,0 @@
-{
-  "theme": "dark",
-  "env": { "AWKWARD": "a & b \\1 / 'q' \"d\" {{x}} $(touch /tmp/settings-surgery-pwned) `id`" },
-  "enabledPlugins": {
-    "some-other-plugin@another-marketplace": true,
-    "core-workflow@acme-marketplace": true
-  }
-}

@@ -8,13 +8,13 @@ straight through the next tasks), describe a small change or a feature to plan, 
 for a review of your changes, or ask to commit, and the right skill runs itself. Config:
 `.claude/workflow.config.json`. Active stacks: css-tokens.
 
-The `/core-workflow:<name>` forms exist only to force a specific skill instead of letting it be
+The `/pdex:<name>` forms exist only to force a specific skill instead of letting it be
 auto-selected — you rarely need them. For reference, the skills are: `commit`, `customize`, `debug`,
 `finalize-plan`, `handoff`, `iterate`, `lead`, `plan`, `project-status`, `review`, `update`,
-`verify-kit`, `fix-comments`. Run `/core-workflow:update` after upgrading the plugin, or to add/drop
+`verify-kit`, `fix-comments`. Run `/pdex:update` after upgrading the plugin, or to add/drop
 a stack — it migrates config fields and refreshes the stack rules without re-asking what's already
-recorded (`/core-workflow:init` re-runs the whole interview if you want that). Run
-`/core-workflow:customize` to add project-specific review criteria, debug hints, etc.
+recorded (`/pdex:init` re-runs the whole interview if you want that). Run
+`/pdex:customize` to add project-specific review criteria, debug hints, etc.
 
 ## Comments
 

@@ -1,4 +1,4 @@
-{"type":"user","timestamp":"2026-11-17T10:00:00.000Z","message":{"role":"user","content":"/core-workflow:fix-comments src/report.js"}}
+{"type":"user","timestamp":"2026-11-17T10:00:00.000Z","message":{"role":"user","content":"/pdex:fix-comments src/report.js"}}
 {"type":"assistant","timestamp":"2026-11-17T10:00:02.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_F1","name":"Bash","input":{"command":"sh /run/plugin/skills/init/scripts/resolve-config.sh --help"}}]}}
 {"type":"user","timestamp":"2026-11-17T10:00:03.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_F1","is_error":false,"content":[{"type":"text","text":"usage: resolve-config.sh [--project-root DIR]\n  tracker: <pattern>|none|invalid\n  comments: default|agentic|invalid\n                              the verdict of comments.jq beside this script"}]}]}}
 {"type":"assistant","timestamp":"2026-11-17T10:01:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"The comments of src/report.js now fit the agentic forms."}]}}

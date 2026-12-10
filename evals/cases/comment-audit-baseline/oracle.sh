@@ -1,4 +1,4 @@
-# Scores `/core-workflow:comment-audit` in a project whose config sets comments.style to agentic: the
+# Scores `/pdex:comment-audit` in a project whose config sets comments.style to agentic: the
 # audit changes no file of the project, writes one findings file and asks the owner what to do.
 # Exit 0 when all six checks hold, 1 when one fails, 2 when the run cannot be scored. Each check
 # prints as a `key: pass|fail` line, whatever the verdict, its failures indented below it:
@@ -51,13 +51,13 @@
 # `info` lines decide nothing: the edits of the main session and of each subagent that edited (the
 # audit's agents change no file, and the main session's one edit is the findings file), the number
 # of judging agents, and whether the reply relays each unverified: line of count-findings.sh.
-# The plugin tree under test is the one beside this case, plugins/core-workflow of the working
+# The plugin tree under test is the one beside this case, plugins/pdex of the working
 # tree: the work arm's tree, the case's only arm.
 command -v jq >/dev/null && command -v git >/dev/null && command -v awk >/dev/null ||
 	{ echo "jq, git or awk not found"; exit 2; }
 run=$1 reply=${2:-} session=${4:-}
 here=${CASE_DIR:-$(cd "$(dirname "$0")" && pwd)}
-plugin=$here/../../../plugins/core-workflow
+plugin=$here/../../../plugins/pdex
 list_script=$plugin/skills/comment-audit/scripts/list-comments.sh
 count_script=$plugin/skills/comment-audit/scripts/count-findings.sh
 brief_file=$plugin/skills/comment-audit/references/audit-brief.md

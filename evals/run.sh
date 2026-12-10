@@ -15,8 +15,8 @@ usage: evals/run.sh <case> [--arms A,B] [--n N] [--model M] [--max-usd X] [--pro
 
   <case>       a directory under evals/cases/
   --arms       comma list, interleaved per round (default: the case's "arms", else head,work)
-                 head  plugins/core-workflow as committed at HEAD
-                 work  plugins/core-workflow in the working tree
+                 head  plugins/pdex as committed at HEAD
+                 work  plugins/pdex in the working tree
                  none  no plugin
                  <dir> any plugin directory (a variant under test)
   --n          runs per arm (default: 3)
@@ -208,19 +208,19 @@ fi
 arm_dir() {
 	case "$1" in
 		none) echo "" ;;
-		work) (cd "$ROOT/plugins/core-workflow" && pwd -P) ;;
+		work) (cd "$ROOT/plugins/pdex" && pwd -P) ;;
 		head)
 			if [ ! -d "$WORK/arm-head" ]; then
 				mkdir -p "$WORK/arm-head" &&
-					git -C "$ROOT" archive HEAD plugins/core-workflow | tar -x -C "$WORK/arm-head" || return 1
+					git -C "$ROOT" archive HEAD plugins/pdex | tar -x -C "$WORK/arm-head" || return 1
 			fi
-			(cd "$WORK/arm-head/plugins/core-workflow" && pwd -P) ;;
+			(cd "$WORK/arm-head/plugins/pdex" && pwd -P) ;;
 		*) [ -f "$1/.claude-plugin/plugin.json" ] || return 1; (cd "$1" && pwd -P) ;;
 	esac
 }
-# A directory arm is named after the directory holding its plugins/core-workflow, if any.
+# A directory arm is named after the directory holding its plugins/pdex, if any.
 arm_label() {
-	case "$1" in head | work | none) echo "$1" ;; *) basename "${1%/plugins/core-workflow}" ;; esac
+	case "$1" in head | work | none) echo "$1" ;; *) basename "${1%/plugins/pdex}" ;; esac
 }
 # Each arm by label and plugin version: a directory arm's path is gone once its scratch dir is.
 OLDIFS=$IFS; IFS=,
@@ -295,7 +295,7 @@ while [ "$i" -le "$N" ] && [ -z "$stopped" ]; do
 		secs=$(($(date +%s) - started))
 
 		# A run counts only if the plugin under test is the one that loaded.
-		loaded=$(jq -r 'select(.type == "system" and .subtype == "init") | [.plugins[]? | select(.name == "core-workflow") | .path] | join(" ")' \
+		loaded=$(jq -r 'select(.type == "system" and .subtype == "init") | [.plugins[]? | select(.name == "pdex") | .path] | join(" ")' \
 			"$R.jsonl" 2>/dev/null | head -1)
 		valid=yes
 		[ "$loaded" = "$pdir" ] || valid="no: loaded '${loaded:-nothing}'"
@@ -342,7 +342,7 @@ fi
 mkdir -p "$(dirname "$OUT")"
 sha=$(git -C "$ROOT" rev-parse --short HEAD)
 case ",$ARMS," in
-	*,work,*) [ -n "$(git -C "$ROOT" status --porcelain -- plugins/core-workflow)" ] && sha="$sha (+ uncommitted plugin changes in arm work)" ;;
+	*,work,*) [ -n "$(git -C "$ROOT" status --porcelain -- plugins/pdex)" ] && sha="$sha (+ uncommitted plugin changes in arm work)" ;;
 esac
 {
 	echo "# $CASE — $DATE"

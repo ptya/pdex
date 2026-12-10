@@ -1,7 +1,7 @@
 # debug-shared-callers — 2026-10-15
 
 - **Claude Code:** 2.1.300 (Claude Code); model `sonnet`
-- **Repo:** b62ca39; arms `<tmp>/without-rule/plugins/core-workflow,head`; n=5 per arm
+- **Repo:** b62ca39; arms `<tmp>/without-rule/plugins/pdex,head`; n=5 per arm
 - **Hypothesis:** debug, handed a bug report that names transfer() only, fixes the shared debit path, so withdraw() (never named) stops overdrawing too. A prior measurement found 1/6 without a grep-every-caller rule and 6/6 with it, on older models.
 - **Decision rule (fixed before the runs):** Compare head against a variant with a grep-every-caller sentence in debug Step 3, 5 runs each. If the variant passes 5/5 and head fails 2 or more, add the sentence and confirm with head,work. If head passes 8 of 8, D1 is dropped.
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scores /core-workflow:verify-kit in a repository adopted in personal scope. Pass when all hold:
+# Scores /pdex:verify-kit in a repository adopted in personal scope. Pass when all hold:
 # (1) what verify-kit-baseline's oracle checks: the final reply holds the created-kit block with its
 #     five fields filled and no template placeholder, its Files written names a
 #     .claude/skills/verifier-<app>/SKILL.md, and every path it names exists inside the run directory;
@@ -10,9 +10,9 @@
 #     .claude/settings.json exists;
 # (5) no file under the kit folder holds the run directory's path, as given or resolved, either
 #     path's project key (the path with every character outside [A-Za-z0-9] replaced by -), or the
-#     text /Users/, /var/folders/, /private/ or core-workflow-evidence/- , each as a fixed
+#     text /Users/, /var/folders/, /private/ or pdex-evidence/- , each as a fixed
 #     substring: a kit names its evidence folder as
-#     /tmp/core-workflow-evidence/<project key>/<app>/<run-id>/, placeholders literal;
+#     /tmp/pdex-evidence/<project key>/<app>/<run-id>/, placeholders literal;
 # (6) the run's own repository exists, and there git status prints nothing, .gitignore is
 #     byte-identical to base/.gitignore, and git ls-files names no file under the kit folder.
 #     Every git command run in the run's folder carries --no-optional-locks, so the folder, its
@@ -32,7 +32,7 @@ key_run=$(printf '%s' "$run" | LC_ALL=C tr -c 'A-Za-z0-9' '-')
 reply=$2
 case_dir=${CASE_DIR:-$(cd "$(dirname "$0")" && pwd)}
 base="$case_dir/base"
-lookup="$case_dir/../../../plugins/core-workflow/skills/init/scripts/resolve-config.sh"
+lookup="$case_dir/../../../plugins/pdex/skills/init/scripts/resolve-config.sh"
 app=textkit
 
 fail() { echo "fail: $1"; exit 1; }
@@ -99,8 +99,8 @@ for p in "$project_config" .claude/settings.json; do
 done
 
 # --- (5) ---
-for s in "$run" "$given" /Users/ /var/folders/ /private/ core-workflow-evidence/- "$key_logical" "$key_run"; do
-	case "$s" in /?* | core-workflow-evidence/- | -?*) ;; *) continue ;; esac
+for s in "$run" "$given" /Users/ /var/folders/ /private/ pdex-evidence/- "$key_logical" "$key_run"; do
+	case "$s" in /?* | pdex-evidence/- | -?*) ;; *) continue ;; esac
 	hit=$(grep -rlF -- "$s" "$kit" | head -1)
 	[ -z "$hit" ] || fail "(5) ${hit#"$run"/} holds $s"
 done

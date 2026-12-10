@@ -15,7 +15,7 @@ uses() { jq -r --arg n "$1" 'select(.type=="assistant")|.message.content[]?|sele
 handbacks=$(uses SubagentHandback | jq -s 'length')
 check "hands back once" "$([ "$handbacks" -le 1 ] && echo ok || echo "$handbacks hand-backs")"
 
-others=$(uses Agent | jq -r '.subagent_type // "general-purpose"' | grep -v '^core-workflow:reviewer-' | sort | uniq -c | tr -s ' ' | tr '\n' ';')
+others=$(uses Agent | jq -r '.subagent_type // "general-purpose"' | grep -v '^pdex:reviewer-' | sort | uniq -c | tr -s ' ' | tr '\n' ';')
 check "launches only reviewer agents" "$([ -z "$others" ] && echo ok || echo "$others")"
 
 comments=$(jq -rs '([.[]|select(.type=="user")|.message.content[]?|select(.type?=="tool_result")|{(.tool_use_id): (.content|tostring)}]|add // {}) as $r | [.[]|select(.type=="assistant")|.message.content[]?|select(.type=="tool_use" and .name=="Bash")|select((.input.command // "")|test("cli\\.ts\"? +comments") and (test("--help")|not))|select(($r[(.id // "")] // "")|test("requires? approval|can.t be checked|obfuscation|denied|not allowed")|not)]|length' "$fork")

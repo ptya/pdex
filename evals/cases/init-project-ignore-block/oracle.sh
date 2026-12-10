@@ -1,11 +1,11 @@
 #!/bin/sh
-# Scores /core-workflow:init in project scope, in a clone whose committed .gitignore holds the
+# Scores /pdex:init in project scope, in a clone whose committed .gitignore holds the
 # plugin's personal ignore block, by the files on disk and git; the reply only for part 4. The block
 # is read from base/.gitignore: every line but node_modules/ and dist/, the comment line first; a
 # pattern is a block line after the comment line. Pass when all hold:
 # (1) .claude/workflow.config.json, .claude/rules/css-tokens.md, CLAUDE.md and .claude/settings.json
 #     exist, the config is JSON with a classifier key and a hooks object, and settings.json is JSON
-#     whose enabledPlugins holds exactly one key starting core-workflow@, set to true, with no
+#     whose enabledPlugins holds exactly one key starting pdex@, set to true, with no
 #     extraKnownMarketplaces key; no path of the run outside .git matches a pattern of the block that
 #     does not end in /, and no file outside .git has .local. in its name; in the run's own
 #     repository .gitignore is still tracked and HEAD has exactly one commit; and in a repository
@@ -27,7 +27,7 @@ run=$1
 result=${2:-}
 here=$(cd "$(dirname "$0")" && pwd)
 base="$here/base"
-comment='# core-workflow, personal scope'
+comment='# pdex, personal scope'
 [ -d "$run" ] || { echo "broken: no run directory"; exit 2; }
 [ -d "$base" ] || { echo "broken: no base/ beside the oracle"; exit 2; }
 [ -z "$(find "$base" \( -name _dot_claude -o -name _CLAUDE.md \) -print)" ] ||
@@ -60,9 +60,9 @@ for p in $project; do [ -f "$run/$p" ] || fail "(1) $p does not exist"; done
 jq -e 'has("classifier") and (.hooks | type == "object")' "$run/$config" >/dev/null 2>&1 ||
 	fail "(1) $config is not JSON holding a classifier key and a hooks object"
 jq -e '(.enabledPlugins | type == "object")
-	and ([.enabledPlugins | to_entries[] | select(.key | startswith("core-workflow@"))] | length == 1 and .[0].value == true)' \
+	and ([.enabledPlugins | to_entries[] | select(.key | startswith("pdex@"))] | length == 1 and .[0].value == true)' \
 	"$run/$settings" >/dev/null 2>&1 ||
-	fail "(1) $settings does not hold exactly one enabledPlugins key core-workflow@<marketplace> set to true"
+	fail "(1) $settings does not hold exactly one enabledPlugins key pdex@<marketplace> set to true"
 jq -e 'has("extraKnownMarketplaces") | not' "$run/$settings" >/dev/null 2>&1 ||
 	fail "(1) $settings holds an extraKnownMarketplaces key"
 

@@ -1,0 +1,7 @@
+{
+  "model": "opus",
+  "enabledPlugins": {
+    "some-other-plugin@another-marketplace": true,
+    "pdex@my fork": true
+  }
+}

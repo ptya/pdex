@@ -1,6 +1,6 @@
 {
  "skill": "review",
- "prompt": "/core-workflow:review",
+ "prompt": "/pdex:review",
  "model": "sonnet",
  "timeout": 900,
  "allowedTools": [

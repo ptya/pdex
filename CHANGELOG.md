@@ -1,10 +1,16 @@
 # Changelog
 
-Notes on versions of the `core-workflow` plugin, newest first. A version with no entry here is
+Notes on versions of the `pdex` plugin, newest first. A version with no entry here is
 described by its commit message.
 
 ## Unreleased
 
+- The plugin is renamed `pdex`, and its marketplace `pdex` (github.com/ptya/pdex). Every name
+  follows: commands are `/pdex:<skill>`, the plugin key is `pdex@pdex`, environment variables
+  start with `PDEX_`, the plan store is `~/.claude-pdex/`, the validator cache `~/.cache/pdex/`,
+  and the managed markers and the comment rule carry `pdex`. No old name still works: install
+  with `/plugin marketplace add ptya/pdex` and `/plugin install pdex@pdex`, then run
+  `/pdex:init`.
 - The plugin README says the marketplace tracks `main`, built from `dev` at each release.
 - Every skill that runs a validator handles exit 7 (calibration controls missed, verdicts
   withheld) as `finalize-plan` Step 2 does: it never runs that validator again in the pass,
@@ -34,7 +40,7 @@ a lost connection; a rejected key is named as before. Jev's answers and saved an
 
 The validators ask Perplexity's Decider (`pplx-decider-v1.3`) by default, with `PERPLEXITY_API_KEY`
 in the environment; TypeSafe's Jev stays selectable as `classifier: "typesafe"`, with
-`TYPESAFE_API_KEY`. A config whose `classifier` is absent or `null`, with `CORE_WORKFLOW_CLASSIFIER`
+`TYPESAFE_API_KEY`. A config whose `classifier` is absent or `null`, with `PDEX_CLASSIFIER`
 unset, now means `decider`: such a project sends the text it checks to Perplexity, and without
 Perplexity's key its validators hand their questions to an agent, as they do without a key today. A
 project that wants Jev sets `typesafe`. `init` offers Decider as the default, Jev, or no classifier,
@@ -286,7 +292,7 @@ Faults of scripts and hooks, each with a test; no skill text changes.
   the owner, the validator's counts and every file the list without `--all` still names: what
   still breaks a form.
 - The `## Workflow` block lists the new skill, so a project's block is stale until
-  `/core-workflow:update` renders it again.
+  `/pdex:update` renders it again.
 
 ## 0.54.0
 
@@ -463,7 +469,7 @@ Faults of scripts and hooks, each with a test; no skill text changes.
   and names no kit path of its own; the folder is `.claude/skills/verifier-<app>/` in both scopes.
   Its report names the settings file of the project's scope for the evidence allow rule.
 - A kit and a debug log state the evidence folder in key form,
-  `/tmp/core-workflow-evidence/<project key>/…`, never with the key resolved; each drive works the
+  `/tmp/pdex-evidence/<project key>/…`, never with the key resolved; each drive works the
   key out when it runs.
 - A run finds kits with Glob or `ls`, never Grep, so a kit in a personal-scope project, which is
   gitignored, is found too.
@@ -520,7 +526,7 @@ Faults of scripts and hooks, each with a test; no skill text changes.
   repository `update` now offers the section instead of appending it.
 - When `update`'s settings step runs for a plugin installed from GitHub or a git URL, it also
   writes the download reference.
-- A limit of this version: `/core-workflow:update` does not yet read a personal-scope config. In a
+- A limit of this version: `/pdex:update` does not yet read a personal-scope config. In a
   repository adopted in personal scope its preflight finds no project config, says to run `init`,
   and stops; it writes nothing there.
 
@@ -560,7 +566,7 @@ rendered rule already uses, instead of asking blind.
 
 ## 0.6.0
 
-**`/core-workflow:update` picks up a plugin change, and `init` redirects to it.** Re-run in an
+**`/pdex:update` picks up a plugin change, and `init` redirects to it.** Re-run in an
 initialized project, `init` points at `update` and offers the full re-interview as an explicit
 override rather than just doing it. A config carries a `configVersion` stamp (absent means "written
 before 0.6"), and `update` re-opens exactly one recorded answer: a `commands.check` that mutates the

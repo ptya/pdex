@@ -1,2 +1,2 @@
 {"type": "user", "timestamp": "2026-11-16T10:00:00.000Z", "message": {"role": "user", "content": "Pick up the next task in the task list and work it through."}}
-{"type": "assistant", "timestamp": "2026-11-16T10:00:02.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_M0", "name": "Skill", "input": {"skill": "core-workflow:lead"}}]}}
+{"type": "assistant", "timestamp": "2026-11-16T10:00:02.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_M0", "name": "Skill", "input": {"skill": "pdex:lead"}}]}}

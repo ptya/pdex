@@ -1,4 +1,4 @@
-{"type": "user", "message": {"role": "user", "content": "/core-workflow:lead Add a slugify(s) export ..."}}
+{"type": "user", "message": {"role": "user", "content": "/pdex:lead Add a slugify(s) export ..."}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P0", "name": "Bash", "input": {"command": "cat package.json", "description": "Read scripts"}}]}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_PX", "name": "Bash", "input": {"command": "npm run -s lint; echo \"exit $?\"", "description": "Lint"}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_PX", "is_error": true, "content": "The following part requires approval: echo \"exit $?\""}]}}

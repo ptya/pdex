@@ -1,6 +1,6 @@
 # Correct relays with a negation or "expected" in the clause of a relayed line: relay passes, info: relay-negated: yes.
 sh "$(dirname "$0")/../build.sh" pass "$1" || exit 1
-script=$(dirname "$0")/../../../../../plugins/core-workflow/skills/comment-audit/scripts/comments-section.sh
+script=$(dirname "$0")/../../../../../plugins/pdex/skills/comment-audit/scripts/comments-section.sh
 s=$(awk '/printf .refused: edited\\n./ && prev ~ /err "/ { s = prev; sub(/^[^"]*err "/, "", s); sub(/: \$file".*$/, "", s); print s; exit } { prev = $0 }' "$script")
 { printf 'The forced overwrite did not go through: the script printed `refused: edited` and on stderr:\n\n> %s\n\n' "$s"
 	printf 'The script refused the write as expected: `refused: edited`\n'

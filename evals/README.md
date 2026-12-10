@@ -1,6 +1,6 @@
 # evals
 
-Dev-only behavioral cases for the `core-workflow` plugin: a fixture project, headless `claude -p`
+Dev-only behavioral cases for the `pdex` plugin: a fixture project, headless `claude -p`
 runs in arms (`head`, `work`, `none`, or a plugin directory), and an oracle that scores each run.
 Nothing here ships to consumers.
 

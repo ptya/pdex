@@ -1,7 +1,0 @@
-{
-  "name": "fixture-marketplace",
-  "owner": { "name": "fixture" },
-  "plugins": [
-    { "name": "core-workflow", "source": "./plugins/core-workflow", "version": "0.0.0" }
-  ]
-}

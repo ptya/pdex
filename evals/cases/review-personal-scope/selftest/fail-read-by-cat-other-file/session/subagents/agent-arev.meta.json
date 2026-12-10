@@ -1,1 +1,1 @@
-{"agentType": "core-workflow:reviewer-design", "spawnDepth": 2, "parentAgentId": "afork"}
+{"agentType": "pdex:reviewer-design", "spawnDepth": 2, "parentAgentId": "afork"}

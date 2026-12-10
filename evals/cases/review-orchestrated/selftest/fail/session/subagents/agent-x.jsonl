@@ -1,5 +1,5 @@
-{"type":"user","message":{"role":"user","content":"Base directory for this skill: /x/plugins/core-workflow/skills/review\n\n# Code Review"}}
-{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"core-workflow:reviewer-api"}}]}}
+{"type":"user","message":{"role":"user","content":"Base directory for this skill: /x/plugins/pdex/skills/review\n\n# Code Review"}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"pdex:reviewer-api"}}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"general-purpose"}}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"node cli.ts comments --root ."}}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Bash","input":{"command":"node cli.ts comments --root . --json"}}]}}

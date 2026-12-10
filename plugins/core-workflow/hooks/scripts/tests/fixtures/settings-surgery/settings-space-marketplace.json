@@ -1,7 +1,0 @@
-{
-  "model": "opus",
-  "enabledPlugins": {
-    "some-other-plugin@another-marketplace": true,
-    "core-workflow@my fork": true
-  }
-}

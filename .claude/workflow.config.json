@@ -44,6 +44,6 @@
 		"verify-summarize-gate": false,
 		"worktree-personal-files": false,
 		"capExemptAgentTypes": [],
-		"leadCommands": ["sh plugins/core-workflow/hooks/scripts/tests/", "sh evals/run.sh"]
+		"leadCommands": ["sh plugins/pdex/hooks/scripts/tests/", "sh evals/run.sh"]
 	}
 }

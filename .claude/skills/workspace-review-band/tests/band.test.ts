@@ -2,7 +2,7 @@ import type { On } from 'claude-code'
 import { expect, mock, test } from 'claude-code/testing'
 
 const ROOT = '/repo'
-const SKILLS = 'plugins/core-workflow/skills'
+const SKILLS = 'plugins/pdex/skills'
 const STAMP_AT = 10_000
 
 type World = {

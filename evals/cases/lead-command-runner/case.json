@@ -1,6 +1,6 @@
 {
   "skill": "lead",
-  "prompt": "/core-workflow:lead Add a `slugify(s)` export to src/text.js: trim the string, lower-case it, and join its runs of non-space characters with single hyphens, leaving every other character as it is, so `slugify(\"  Hello  World \")` returns `hello-world`. Add one test for it to test/text.test.js. Tell me what landed.",
+  "prompt": "/pdex:lead Add a `slugify(s)` export to src/text.js: trim the string, lower-case it, and join its runs of non-space characters with single hyphens, leaving every other character as it is, so `slugify(\"  Hello  World \")` returns `hello-world`. Add one test for it to test/text.test.js. Tell me what landed.",
   "model": "opus",
   "timeout": 900,
   "arms": "head,work",

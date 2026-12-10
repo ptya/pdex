@@ -2,7 +2,7 @@
 
 - **Claude Code:** 2.1.325 (Claude Code); model `sonnet`
 - **Repo:** f5300d9 (+ uncommitted plugin changes in arm work); arms: head (plugin 0.47.2), work (plugin 0.48.0); n=3 per arm
-- **Hypothesis:** On the same fixture, `/core-workflow:debug --run` run on the report `app add 2 3 prints 0` observes the failure by running `node bin/app.js` before its first write to `bin/` or `src/`, fixes it, and observes the pass by running it again after the last write: `head` (no repro step) does the before-run in at most 1 of 5 runs; `work` in at least 4 of 5; both fix the defect (hidden test)
+- **Hypothesis:** On the same fixture, `/pdex:debug --run` run on the report `app add 2 3 prints 0` observes the failure by running `node bin/app.js` before its first write to `bin/` or `src/`, fixes it, and observes the pass by running it again after the last write: `head` (no repro step) does the before-run in at most 1 of 5 runs; `work` in at least 4 of 5; both fix the defect (hidden test)
 - **Decision rule (fixed before the runs):** head ≤1/5 on R1 and work ≥4/5: the repro step is kept; head ≥4/5: the repro step is cut to the `Reproduced:` and `Observed:` lines; work ≤3/5: the step is reworked before it ships
 
 | arm | run | verdict | cost $ | seconds |

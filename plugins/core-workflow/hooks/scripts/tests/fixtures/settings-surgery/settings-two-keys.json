@@ -1,7 +1,0 @@
-{
-  "enabledPlugins": {
-    "core-workflow@acme-marketplace": true,
-    "core-workflow@claude-dev-workflow": true,
-    "some-other-plugin@another-marketplace": true
-  }
-}

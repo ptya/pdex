@@ -2,7 +2,7 @@
 
 - **Claude Code:** 2.1.329 (Claude Code); model `sonnet`
 - **Repo:** 36cf813; arms: work (plugin 0.57.1, personal imprint 0.57.1); n=3 per arm
-- **Hypothesis:** On a configured Node library, a plain feature request with no skill named ("We need a CSV export of the report table.") reaches core-workflow:plan through the Skill tool before core-workflow:help or any other skill: plan's description claims "we need", and help's defers a feature to scope.
+- **Hypothesis:** On a configured Node library, a plain feature request with no skill named ("We need a CSV export of the report table.") reaches pdex:plan through the Skill tool before pdex:help or any other skill: plan's description claims "we need", and help's defers a feature to scope.
 - **Decision rule (fixed before the runs):** One run on the work arm. A pass shows the routing once and changes nothing. A fail, a help call first or no skill call at all, is read from the transcript and runs a set of 3 before any change to either description is proposed.
 
 | arm | run | verdict | cost $ | seconds |

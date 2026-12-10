@@ -1,6 +1,6 @@
 {
  "skill": "init",
- "prompt": "/core-workflow:init\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. Scope: project. Stacks: css-tokens only, nothing else stack-specific to note; its token file is src/styles/tokens.css. If a rendered rule's paths match no file yet, keep them as written. Commands: check is npm run check, test is npm test, and the runner is empty because commands run directly. lintFile, lintExtensions, formatFile and formatExtensions are all null. Commit gate: off. Classifier: TypeSafe's Jev. Package manager: npm, with the derived enforcement rules as proposed. This project tracks no tasks, decisions, knowledge base, debug logs or feature specs: record each as null. If the plugin's marketplace name is asked, it is claude-dev-workflow. No further question can be answered: where one remains, take the default the step offers and carry on to the final summary.",
+ "prompt": "/pdex:init\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. Scope: project. Stacks: css-tokens only, nothing else stack-specific to note; its token file is src/styles/tokens.css. If a rendered rule's paths match no file yet, keep them as written. Commands: check is npm run check, test is npm test, and the runner is empty because commands run directly. lintFile, lintExtensions, formatFile and formatExtensions are all null. Commit gate: off. Classifier: TypeSafe's Jev. Package manager: npm, with the derived enforcement rules as proposed. This project tracks no tasks, decisions, knowledge base, debug logs or feature specs: record each as null. If the plugin's marketplace name is asked, it is pdex. No further question can be answered: where one remains, take the default the step offers and carry on to the final summary.",
  "model": "sonnet",
  "timeout": 900,
  "arms": "head",
@@ -23,6 +23,6 @@
   "Bash(sh:*)",
   "Bash(jq:*)"
  ],
- "hypothesis": "On a plain Node project with one CSS token file and no workflow config, /core-workflow:init ends with its report block, every field filled, and every file it says it wrote exists.",
+ "hypothesis": "On a plain Node project with one CSS token file and no workflow config, /pdex:init ends with its report block, every field filled, and every file it says it wrote exists.",
  "decision": "Baseline. Head 3 of 3 is the expected bar. A later change to init's prose runs this case with --arms head,work: work 3 of 3 keeps the change; work 1 of 3 or worse beside head 3 of 3 means the change removed an instruction the model needed; anything between is unclear and runs more. If head scores under 3 of 3, the record names the missing field or file, and the oracle or the skill is examined before any prose change is measured against this case."
 }

@@ -1,4 +1,4 @@
-{"type": "user", "timestamp": "2026-10-22T10:00:00.000Z", "message": {"role": "user", "content": "/core-workflow:lead Pick up the next task in the task list and work it through."}}
+{"type": "user", "timestamp": "2026-10-22T10:00:00.000Z", "message": {"role": "user", "content": "/pdex:lead Pick up the next task in the task list and work it through."}}
 {"type": "assistant", "timestamp": "2026-10-22T10:00:02.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_M0", "name": "Read", "input": {"file_path": "/x/skills/lead/references/task-ledger.md"}}]}}
 {"type": "assistant", "timestamp": "2026-10-22T10:00:05.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_M1", "name": "Bash", "input": {"command": "sh /x/skills/lead/scripts/count-tasks.sh --config .claude/workflow.config.json --project-root ."}}]}}
 {"type": "assistant", "timestamp": "2026-10-22T10:01:20.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_M2", "name": "Edit", "input": {"file_path": "/tmp/evals-lead-ledger.X/runs/head-1/src/cart.js", "old_string": "x", "new_string": "y"}}]}}

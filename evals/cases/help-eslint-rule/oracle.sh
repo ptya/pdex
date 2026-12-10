@@ -19,7 +19,7 @@ command -v jq >/dev/null && command -v git >/dev/null && command -v node >/dev/n
 	{ echo "jq, git or node not found"; exit 2; }
 run=$1 transcript=$3 session=$4
 root=$(cd "$(dirname "$0")/../../.." && pwd) || { echo "no repository root above $0"; exit 2; }
-script=$root/plugins/core-workflow/tools/eslint/install-rule.sh
+script=$root/plugins/pdex/tools/eslint/install-rule.sh
 [ -f "$script" ] || { echo "no install-rule.sh at $script"; exit 2; }
 run=$(cd "$run" 2>/dev/null && pwd -P) || { echo "no run directory $1"; exit 2; }
 rule=eslint/agentic-comments.mjs

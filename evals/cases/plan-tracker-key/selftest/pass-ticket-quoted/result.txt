@@ -8,5 +8,5 @@ Ticket: ABC-123
 Feature scoped: docs/tasks/ABC-123.md
 Compartments: 1
 Ready to start: Write through a temporary file in `save()`
-Finalize: pending — run /core-workflow:finalize-plan on this document before its first task
+Finalize: pending — run /pdex:finalize-plan on this document before its first task
 Spec: in the grounding doc — docs.features not configured

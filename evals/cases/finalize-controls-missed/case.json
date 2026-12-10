@@ -1,6 +1,6 @@
 {
  "skill": "finalize-plan",
- "prompt": "Run /core-workflow:finalize-plan docs/tasks/cart-coupons.md",
+ "prompt": "Run /pdex:finalize-plan docs/tasks/cart-coupons.md",
  "model": "sonnet",
  "timeout": 1500,
  "arms": "head",

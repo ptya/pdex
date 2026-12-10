@@ -42,8 +42,8 @@ Use `:focus-visible` with the project's focus-ring token — never `:focus` alon
 In any framework whose components carry a style block (e.g. Svelte, Vue), these rules apply there
 too, not just to `.css` files, if this project puts component styles inline.
 
-<!-- core-workflow:review reads this heading verbatim to route reviewers — keep it intact if you edit this file -->
+<!-- pdex:review reads this heading verbatim to route reviewers — keep it intact if you edit this file -->
 ## Reviewer
 
-Only with the core-workflow plugin: changes here are reviewed by `reviewer-design`. Without the
+Only with the pdex plugin: changes here are reviewed by `reviewer-design`. Without the
 plugin, skip this section.

@@ -1,6 +1,6 @@
 {
  "skill": "update",
- "prompt": "Run /core-workflow:update unattended and apply every change it proposes; answer yes to every question.",
+ "prompt": "Run /pdex:update unattended and apply every change it proposes; answer yes to every question.",
  "model": "sonnet",
  "timeout": 900,
  "arms": "work",
@@ -23,6 +23,6 @@
   "Bash(sh:*)",
   "Bash(jq:*)"
  ],
- "hypothesis": "In a project whose config sets one hook's switch to false, holds one boolean key that names no hook, and lacks every other switch, /core-workflow:update adds each missing switch as true and an empty capExemptAgentTypes, leaves the false switch false, keeps the unrecognised key, and names that key in its reply.",
+ "hypothesis": "In a project whose config sets one hook's switch to false, holds one boolean key that names no hook, and lacks every other switch, /pdex:update adds each missing switch as true and an empty capExemptAgentTypes, leaves the false switch false, keeps the unrecognised key, and names that key in its reply.",
  "decision": "work 3 of 3 keeps update's switch prose; work 1 of 3 or worse means the prose does not carry the behaviour and is rewritten before it lands; 2 of 3 runs three more."
 }

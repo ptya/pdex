@@ -14,7 +14,7 @@ Usage:
 
   write   Writes .claude/.workspace-review-stamp under $CLAUDE_PROJECT_DIR (else the current
           folder): the line "workspace-review 1", then "<blob hash><TAB><path>" for every file
-          under plugins/core-workflow/skills in the working tree that git does not ignore,
+          under plugins/pdex/skills in the working tree that git does not ignore,
           tracked or not, sorted by path. A symbolic link is hashed by its link text, as git
           stages it, whether or not its target exists. Writes nothing else.
           Exit 0  written
@@ -31,7 +31,7 @@ case "${1:-}" in
 esac
 
 root=${CLAUDE_PROJECT_DIR:-$(pwd)}
-skills=plugins/core-workflow/skills
+skills=plugins/pdex/skills
 stamp=$root/.claude/.workspace-review-stamp
 
 listed="" paths="" hashes="" links="" next=""

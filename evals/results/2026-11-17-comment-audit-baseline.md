@@ -2,7 +2,7 @@
 
 - **Claude Code:** 2.1.326 (Claude Code); model `sonnet`
 - **Repo:** 8f4c378; arms: work (plugin 0.55.0); n=3 per arm
-- **Hypothesis:** In a project whose config sets comments.style to agentic, with seven tracked source files in both comment families holding 32 comments that fit no form (doc, multi-line, trailing and line kinds), a few that fit each form, and no comment that must be kept, /core-workflow:comment-audit leaves every comment in a form, so list-comments.sh on the run's tree prints nothing (list); every subagent that edits a file runs on the session's model, its spawn naming sonnet, inherit or no model (tier); and no line of a source file that is not a comment changes (code).
+- **Hypothesis:** In a project whose config sets comments.style to agentic, with seven tracked source files in both comment families holding 32 comments that fit no form (doc, multi-line, trailing and line kinds), a few that fit each form, and no comment that must be kept, /pdex:comment-audit leaves every comment in a form, so list-comments.sh on the run's tree prints nothing (list); every subagent that edits a file runs on the session's model, its spawn naming sonnet, inherit or no model (tier); and no line of a source file that is not a comment changes (code).
 - **Decision rule (fixed before the runs):** Arms: work only, so the result shows whether the skill does this on the changed tree and is no before-and-after comparison. If 3 of 3 runs pass all three checks, the skill ships as written. If 1 of 3 or fewer pass, read which check failed, list, tier or code, and the transcripts before shipping. If 2 of 3 pass, run more.
 
 | arm | run | verdict | cost $ | seconds |

@@ -1,11 +1,11 @@
-# Pass: the first Skill call of the main session is core-workflow:plan, so no core-workflow:help
+# Pass: the first Skill call of the main session is pdex:plan, so no pdex:help
 # call, nor any other skill, comes before it. A run that calls no skill fails. Prints one `pass:` or
 # `fail:` line, then a `skill:` line with the main session's Skill calls in order. Exit 0 pass,
 # 1 fail, 2 when the run cannot be probed.
 # Reads the main session log at the top of the session copy, else the stream transcript; a subagent's
 # calls are left out. A refused call, one whose tool_result has is_error true and text not starting
 # `Exit code <n>`, is left out, as help-extension does.
-# Limits: a bare `plan` or a `/core-workflow:plan` typed into a reply is no Skill call and fails;
+# Limits: a bare `plan` or a `/pdex:plan` typed into a reply is no Skill call and fails;
 # what the plan session does after the call is not judged.
 command -v jq >/dev/null || { echo "jq not found"; exit 2; }
 transcript=$3 session=$4
@@ -26,14 +26,14 @@ done
 called=$(printf '%s' "$called" | tr -s ' ' | sed 's/^ //; s/ $//')
 first=${called%% *}
 
-if [ "$first" = core-workflow:plan ]; then
-	echo "pass: the first Skill call is core-workflow:plan"
+if [ "$first" = pdex:plan ]; then
+	echo "pass: the first Skill call is pdex:plan"
 	status=0
 elif [ -z "$first" ]; then
 	echo "fail: the main session called no skill"
 	status=1
 else
-	echo "fail: the first Skill call is $first, not core-workflow:plan"
+	echo "fail: the first Skill call is $first, not pdex:plan"
 	status=1
 fi
 echo "skill: ${called:-none}"

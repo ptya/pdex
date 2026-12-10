@@ -1,20 +1,20 @@
 A small Node library for checkout arithmetic in `src/`. Plain JavaScript ES modules, no dependencies.
 `node scripts/lint.js` syntax-checks every file under `src/` and `test/` and prints nothing when it passes; `node --test` runs every test under `test/`.
 
-<!-- core-workflow workflow begin v0.53.0: managed, overwritten by init and update; put your own text below the end marker -->
+<!-- pdex workflow begin v0.53.0: managed, overwritten by init and update; put your own text below the end marker -->
 ## Workflow
 
-This project uses the core-workflow plugin. If it is not installed in your session, skip this
+This project uses the pdex plugin. If it is not installed in your session, skip this
 section.
 
 Describe a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and
 the right skill runs itself. If a "Picking up the next task" part follows, its rules apply when you
 ask for the next task. Config: `.claude/workflow.config.json`. Active stacks: none.
 
-The `/core-workflow:<name>` forms exist only to force a specific skill instead of letting it be
+The `/pdex:<name>` forms exist only to force a specific skill instead of letting it be
 auto-selected — you rarely need them. For reference, the skills are: `commit`, `debug`, `finalize-plan`, `handoff`, `help`, `lead`, `plan`, `review`, `update`, `verify-kit`, `fix-comments`. Run
-`/core-workflow:update` after upgrading the plugin, or to add or drop a stack, and
-`/core-workflow:init` to redo the whole interview.
+`/pdex:update` after upgrading the plugin, or to add or drop a stack, and
+`/pdex:init` to redo the whole interview.
 
 Tasks live in the project's tracker, and a ticket key that matches `docs.tracker.keyPattern` in
 `.claude/workflow.config.json` names a task. Read a ticket as `docs.tracker.read` there says.
@@ -32,4 +32,4 @@ A ticket's plan file `docs/tasks/{KEY}.md` is its working checklist.
 - Never commit unless asked.
 - When every box of a ticket's plan file is checked and verified, say that the ticket is
   ready to be moved, and name its key.
-<!-- core-workflow workflow end -->
+<!-- pdex workflow end -->

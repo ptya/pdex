@@ -1,7 +1,7 @@
 Ticket: ABC-123, planned in docs/tasks/ABC-123.md
 Compartments: 1
 Ready to start: C-1
-Finalize: run /core-workflow:finalize-plan docs/tasks/ABC-123.md
+Finalize: run /pdex:finalize-plan docs/tasks/ABC-123.md
 Spec: in the grounding doc — docs.features not configured
 Left open: whether load() removes a .tmp file an earlier crash left behind.
 commands.lintFile is not configured, so no file was linted on its own.

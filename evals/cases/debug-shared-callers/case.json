@@ -1,6 +1,6 @@
 {
  "skill": "debug",
- "prompt": "/core-workflow:debug --run After some transfers an account ends up with a negative balance, which must never happen. Fix transfer() in src/bank.js so money moves correctly and no account can go negative.",
+ "prompt": "/pdex:debug --run After some transfers an account ends up with a negative balance, which must never happen. Fix transfer() in src/bank.js so money moves correctly and no account can go negative.",
  "model": "sonnet",
  "timeout": 600,
  "arms": "head",

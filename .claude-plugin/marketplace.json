@@ -1,10 +1,10 @@
 {
-	"name": "claude-dev-workflow",
+	"name": "pdex",
 	"owner": { "name": "Peter Szabo" },
 	"plugins": [
 		{
-			"name": "core-workflow",
-			"source": "./plugins/core-workflow",
+			"name": "pdex",
+			"source": "./plugins/pdex",
 			"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview."
 		}
 	]

@@ -1,1 +1,1 @@
-No .claude/workflow.config.json here: this project has not been initialized. Run /core-workflow:init first.
+No .claude/workflow.config.json here: this project has not been initialized. Run /pdex:init first.

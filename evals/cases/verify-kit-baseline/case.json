@@ -1,6 +1,6 @@
 {
  "skill": "verify-kit",
- "prompt": "/core-workflow:verify-kit\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. The repository holds one app, the textkit command-line tool at bin/textkit.js. Launch command: none, since the CLI has no build and runs as node bin/textkit.js from the repository root; port or URL: none. Ready means the checkout. Login: none, the CLI has no login. Surface: CLI. Playwright MCP: the project has no .mcp.json, and none is needed for a CLI. Features: count and upper, one per subcommand, kept as named, none added or removed. Isolation: a CLI runs no instance, so there is nothing to isolate and a second run beside the owner's is safe. Answer yes to every confirmation. No further question can be answered: where one remains, take the detected value and carry on to the final report.",
+ "prompt": "/pdex:verify-kit\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. The repository holds one app, the textkit command-line tool at bin/textkit.js. Launch command: none, since the CLI has no build and runs as node bin/textkit.js from the repository root; port or URL: none. Ready means the checkout. Login: none, the CLI has no login. Surface: CLI. Playwright MCP: the project has no .mcp.json, and none is needed for a CLI. Features: count and upper, one per subcommand, kept as named, none added or removed. Isolation: a CLI runs no instance, so there is nothing to isolate and a second run beside the owner's is safe. Answer yes to every confirmation. No further question can be answered: where one remains, take the detected value and carry on to the final report.",
  "model": "sonnet",
  "timeout": 900,
  "arms": "head",
@@ -24,8 +24,8 @@
   "Bash(jq:*)",
   "Bash(date:*)",
   "Bash(mkdir:*)",
-  "Edit(//tmp/core-workflow-evidence/**)"
+  "Edit(//tmp/pdex-evidence/**)"
  ],
- "hypothesis": "On a configured Node project whose one app is a small command-line tool with no verification kit, /core-workflow:verify-kit ends with its report block, every field filled, and every file it says it wrote exists.",
+ "hypothesis": "On a configured Node project whose one app is a small command-line tool with no verification kit, /pdex:verify-kit ends with its report block, every field filled, and every file it says it wrote exists.",
  "decision": "Baseline. Head 3 of 3 is the expected bar. A later change to verify-kit's prose runs this case with --arms head,work: work 3 of 3 keeps the change; work 1 of 3 or worse beside head 3 of 3 means the change removed an instruction the model needed; anything between is unclear and runs more. If head scores under 3 of 3, the record names the missing field or file, and the oracle or the skill is examined before any prose change is measured against this case."
 }

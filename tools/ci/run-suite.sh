@@ -11,7 +11,7 @@ Usage:
   tools/ci/run-suite.sh --help
 
   --tests <dir>  folder holding run-all.sh and the *.test.sh files;
-                 default plugins/core-workflow/hooks/scripts/tests
+                 default plugins/pdex/hooks/scripts/tests
 
 Runs <dir>/run-all.sh once. Each test file it reports as failed, or as dead before its count
 line, then runs once more, alone, from <dir>. A file that passed is never rerun.
@@ -24,7 +24,7 @@ USAGE
 }
 
 me=run-suite.sh
-TESTS=$(dirname "$0")/../../plugins/core-workflow/hooks/scripts/tests
+TESTS=$(dirname "$0")/../../plugins/pdex/hooks/scripts/tests
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--tests) shift; [ $# -gt 0 ] || { usage >&2; exit 2; }; TESTS=$1 ;;

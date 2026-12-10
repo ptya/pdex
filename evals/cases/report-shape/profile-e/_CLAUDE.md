@@ -15,7 +15,7 @@
 - An agent or workflow returns at most 150 words to the main session and writes the rest to a file. The return is a verdict line, then one line per claim, each ending with its evidence in brackets: a file and line, a command with its result, or a value it observed. It marks a claim it did not verify `(not verified)`. It names the details file. It also returns every defect it found outside its task, one line each. Read only the part of a details file that you act on.
 - Take screenshots only for visual changes, a handful per agent. Prove layout facts with scripts.
 - Never message an agent a workflow spawned.
-- Fix comment findings last, through `/core-workflow:fix-comments`.
+- Fix comment findings last, through `/pdex:fix-comments`.
 - Put a rule in the deepest CLAUDE.md where it applies. Never repeat it in a parent or a child.
 - When a change alters a domain's rules, update that domain's CLAUDE.md in the same change.
 - Research sizable or convention-changing work, and agree its plan with the owner before building it.
