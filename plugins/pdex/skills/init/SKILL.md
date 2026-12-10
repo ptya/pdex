@@ -130,10 +130,11 @@ note is for the human, not written into config).
 For each confirmed stack, read `skills/init/stacks/<stack>.md` (relative to this skill file) and
 find its `{{PLACEHOLDER}}` tokens. Ask the user for each one, pre-filling a suggested value from
 Step 1's detection where plausible (e.g. if `package.json` names the workspace directory), but
-always ask — don't silently accept a guess. If the user doesn't know yet or hasn't decided, accept
-"skip" and leave that value as a generic fallback phrase already present in the template — except
-a token that appears in the pack's `paths:` frontmatter, which has no fallback that can bind
-files: for those, take a real path or a `**/…` glob, or leave the stack out of `stacks` for now.
+always ask — don't silently accept a guess. If the owner doesn't know yet or hasn't decided, accept
+"skip" for any token, in the body or in `paths:`, and record no value for it. A value the
+config already holds stays. Step 7 then writes
+no rule file for that stack, and the next `/pdex:update` asks for the value again. For a `paths:`
+token, also offer to leave the stack out of `stacks` for now.
 
 **A token that appears inside a pack's `paths:` frontmatter needs a real repo-relative path, not a
 build-time alias** like `$lib/zero`. Ask those tokens in path form: `apps/web/src/lib/zero`, or a
@@ -186,9 +187,7 @@ to gate either way — record `off` and don't belabor the question.
 
 Also ask about `commands.lintFile`/`formatFile` (+ their extension lists) — ask plainly like the
 other commands, `null` is valid; a detected linter/formatter is a pre-fill hint, never the gate
-on asking. These *are* meant to mutate —
-they run in the PostToolUse Edit/Write autofix hook, not the commit gate — so `--fix`/`--write` are
-correct here, unlike in `check`.
+on asking. A `--fix` or `--write` flag is correct here.
 
 ### Package manager and its enforcement policy
 
@@ -212,7 +211,7 @@ replacement is the current form for that manager (`pnpm dlx`, `yarn dlx`) — ne
 Ask where (if anywhere) this project tracks: task/section docs, ADRs/decisions, a knowledge base,
 debug logs. Offer "we don't track this" as a first-class answer for each — set that field to
 `null`, don't invent a path. If the project already has a `docs/` structure, show what you found
-as the pre-filled suggestion, but still ask (a project might have `docs/` for something unrelated).
+as the pre-filled suggestion, but still ask.
 
 Ask first where tasks live: local files, an outside tracker, or not tracked. If an outside tracker,
 read `references/tracker-interview.md` and follow it. Otherwise write `docs.tracker` as `null`.
@@ -224,8 +223,7 @@ it.
 If `docs.tasks` is configured and `docs.tracker` is `null`, ask what the sequence-ledger file and
 the section-index file are called (`docs.tasksSequenceFile`, `docs.tasksIndexFile`) — pre-fill
 `sequence.md`/`index.md` as the common-convention suggestion, but always ask, and accept "we don't
-have one" as `null` for either independently (a project can have a sequence file with no separate
-index, or vice versa).
+have one" as `null` for either independently.
 
 Tasks are tracked as **GitHub-style checkboxes** in these files: `- [ ]` for an open task, `- [x]`
 for one that's done and verified. Three file shapes are all valid; don't force a ledger file on a
@@ -316,7 +314,7 @@ If the stack's rule file exists, set `--out` to a scratch path, read
 | Exit | Do |
 | ---- | -- |
 | 0 | Relay the lines it prints. Do not restate them. |
-| 4 | It lists each Step 3 placeholder with no answer, with its `stackConfig` key. Ask for each, record the answers, and run it again. |
+| 3 or 4 | Values are missing: exit 4 lists each with its `stackConfig` key, and exit 3 means the stack has none. If the owner skipped every missing value at Step 3 this run, write no rule file. Otherwise ask for each value not skipped, record the answers, and run it again. |
 | 7 | The render is written, but a `paths:` entry binds no tracked file. Report each unbound entry. Offer once to fix the tokens its `re-ask:` line names, or to keep the globs as written. Keep the render in both cases. |
 | 5 or 8 | The installed plugin is damaged. Read `rendered-packs.md` (path above) and do what its "When the installed plugin is damaged" section says. |
 | other | Fix what the message names, and run it again. |
@@ -388,7 +386,7 @@ Report what was created/updated/skipped:
 ```
 Scope:   {project|personal}{ — kept from the existing config}
 Config:  {config} (created|updated) — configVersion {installed version}
-Rules:   {rule file} — {created|merged|unchanged|updated|skipped, existing kept|removed — stack not confirmed|kept, unconfirmed stack|not rendered — plugin damaged (exit {5|8})}
+Rules:   {rule file} — {created|merged|unchanged|updated|skipped, existing kept|removed — stack not confirmed|kept, unconfirmed stack|not rendered — plugin damaged (exit {5|8})|not rendered — values missing: {names}}
 CLAUDE.md: {the file: line's file} — {## Workflow created|appended|updated from v{old}|unchanged|converted, {n} sentence(s) dropped|not written — {its line}}{; ## Comments appended|; ## Comments declined, recorded in packDeclines.workflow|; ## Comments not offered}
 Hooks:   {personal scope: from your own install of the plugin, settings.json not read or written|provided by the enabled plugin (hooks/hooks.json), none written to settings.json; enabledPlugins {added as {key}|already present|N duplicate entries resolved, kept {key}|dead key {old} → {key}|dead key {old} kept, user declined|not written — settings.json does not parse}{; removed N duplicate plugin hook entries from a prior init, if any}{; download reference {added|present|kept, differs from the known source}|; no download reference written — {reason}}}
 Switches: {n written | all present} in the config's `hooks` block; `false` switches that hook off

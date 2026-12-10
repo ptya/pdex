@@ -1,0 +1,8 @@
+Drift found (Step 2):
+
+- react: rendered paths entry src/services/** binds no tracked file, so the rule is drift; SERVICE_LAYER_DIR re-asked at Step 4 and answered src/services, the value the rule already uses.
+- available, not installed: auth, css-tokens, django, drizzle, e2e, paraglide, svelte5, sveltekit-api, zero
+
+Scope:     project
+Config:    .claude/workflow.config.json — configVersion 0.58.2, unchanged
+Rules:     .claude/rules/react.md — unchanged

@@ -1,0 +1,8 @@
+Init complete.
+
+Scope:   project
+Config:  .claude/workflow.config.json (created) — configVersion 0.58.2
+Rules:   .claude/rules/drizzle.md — not rendered — values missing: migrateCmd
+CLAUDE.md: CLAUDE.md — ## Workflow created; ## Comments appended
+
+The drizzle rule file is written once the migrate command is recorded: the next /pdex:update asks for it.

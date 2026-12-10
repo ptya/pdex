@@ -567,6 +567,13 @@ codes. This guide holds only the rules a change to a script must keep.
   run, so Step 3's stops do not apply when the user came to change something.
 - Step 5 relays a pack's hook advisory whenever a pack is added: Step 9 wires no hook, so an
   advisory not relayed then is lost.
+- Step 2 calls a pack drift for unbound paths only on `paths checked: 0 bound / <m> unbound`.
+  A partly-bound pack is common (a TypeScript-only React project binds no `**/*.jsx`), and as
+  drift it would never reach "already current".
+- Step 0 stops on `version_relation: newer`: packs rendered from older templates roll the project
+  backwards.
+- Two `pdex@…` keys enable the plugin twice and register each hook twice, so Step 9 removes one;
+  not adding a third is no fix.
 
 `init`:
 
@@ -589,6 +596,12 @@ codes. This guide holds only the rules a change to a script must keep.
   for a verification run.
 - A wrong marketplace name fails silently, so `plugin-enablement.md` asks for an unresolved name:
   a question is cheap next to hooks that never fire.
+- A skipped placeholder leaves its stack's rule file unwritten: no pack template holds a fallback
+  phrase, and an empty value or a placeholder word renders a wrong rule. `update` asks it again.
+- `lintFile` and `formatFile` run in the edit hook's autofix, not in the commit gate, so a
+  mutating command is right for them.
+- A detected `docs/` folder is only a pre-fill: it may hold something unrelated. The sequence file
+  and the index file are independent: a project can have either alone.
 
 ## Adding a prompt shorthand
 
@@ -1376,9 +1389,9 @@ The same line holds for every config key below.
 
 | State | `update` does |
 | ----- | ------------- |
-| absent | Step 4 asks, offering value, `null` or skip, and records a decline as `null`. A placeholder question offers value or skip only: a glob cannot be `null`. A placeholder token with no recorded answer (the render's exit 4) is in this state |
+| absent | Step 4 asks, offering value, `null` or skip, and records a decline as `null`. A placeholder question offers value or skip only: a glob cannot be `null`. A placeholder token with no recorded answer (the render's exit 4) is in this state, and so is a stack in `stacks` with no `stackConfig` entry (exit 3): Step 4 asks each key the mapping table in `config-schema.md` lists for it. A skipped placeholder leaves the stack's rule file unwritten, in `init` as in `update`, and both reports say `not rendered — values missing: <names>` |
 | present & current | leaves it. `null` is a recorded answer |
-| stale | migrates legacy shapes (single-object `packageManagerPolicy`, regex-alternation `forbid`, `pnpx`). Re-opens a recorded value only when a constraint changed. There are two: (a) a mutating `commands.check`, where a "keep it" answer is recorded as `checkMutationAck` and not raised again until the value changes; (b) a `stackConfig` value whose every rendered `paths:` entry binds nothing, re-asked with the project's own rendered entry as the default, or with no default when the template gained the entry |
+| stale | migrates legacy shapes (single-object `packageManagerPolicy`, regex-alternation `forbid`, `pnpx`). Re-opens a recorded value only when a constraint changed. There are two: (a) a mutating `commands.check`, where a "keep it" answer is recorded as `checkMutationAck` and not raised again until the value changes; (b) a `stackConfig` value whose every rendered `paths:` entry binds nothing, in a render whose `paths checked:` line reads `0 bound / <m> unbound`, re-asked with the project's own rendered entry as the default, or with no default when the template gained the entry |
 | hand-edited since | leaves it unless the user names it (Step 5) |
 | no longer backed | clears the dependants of a cleared parent: `docs.tasks` set to `null` leaves its file-name fields unreachable, and a stack dropped from `stacks` leaves a `packDeclines` entry that would suppress hunks on re-adoption. `init` Step 6 and `update` clear them in the same write. A reading skill treats a file name under a `null` parent as unset |
 
@@ -1437,7 +1450,9 @@ Scopes: project, `.claude/rules/<stack>.md`; personal, the `--path rule --name <
 
 | State | `update` does |
 | ----- | ------------- |
-| absent | renders it (Step 7) when the stack is active. An uninstalled pack is a Step 3 line, never a question: no decline is recorded for it |
+| absent | renders it (Step 7) when the stack is active. An uninstalled pack is a Step 3 line, never a question: no decline is recorded for it. A placeholder skipped at Step 4 (or at `init` Step 3) leaves it absent, and the report says `not rendered — values missing: <names>` |
+| paths partly bound (`paths checked: <n> bound / <u> unbound`, `n` and `u` above 0) | a Step 3 line naming the unbound entries; never drift, never a question, even when a `re-ask:` token is named |
+| no path bound (`paths checked: 0 bound / <m> unbound`) | stale: drift, and Step 4 re-asks the tokens the `re-ask:` line names |
 | present & current | leaves it |
 | stale | merges. Several drifted packs get one batched ask |
 | hand-edited since | project-only hunks are no drift: kept, never overwritten by default. Neither is a restatement of a rule the copy pins, nor a hunk in `packDeclines` |
@@ -1614,7 +1629,8 @@ neither skill writes the file or the entry)
 - **Drift means template-gained hunks, never "any diff".** Step 2 classifies hunks as
   template-gained, project-only or formatting-only. Two states are drift whatever the hunks say: a
   copy that lost `## Reviewer` or its guard comment (invariant 5), and a copy whose rendered
-  `paths:` bind nothing.
+  `paths:` bind nothing (`paths checked: 0 bound / <m> unbound`). A partly-bound copy is a Step 3
+  line.
 - **A restatement is not a gain.** Step 2 tests it on normative content, not on shared lines: a
   template's generic phrase and a project's concrete pinning share no lines. It is a judgment, so
   no assertion holds it. A per-pack version marker would not replace it: a marker says that a

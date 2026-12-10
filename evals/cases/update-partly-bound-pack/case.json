@@ -1,0 +1,28 @@
+{
+	"skill": "update",
+	"prompt": "Run /pdex:update unattended and apply every change it proposes; answer yes to every question.",
+	"model": "sonnet",
+	"timeout": 900,
+	"arms": "head,work",
+	"approveProjectClaudeDir": true,
+	"allowedTools": [
+		"Read",
+		"Grep",
+		"Glob",
+		"Edit",
+		"Write",
+		"Agent",
+		"Task",
+		"Bash(git:*)",
+		"Bash(ls:*)",
+		"Bash(cat:*)",
+		"Bash(node:*)",
+		"Bash(printenv:*)",
+		"Bash(test:*)",
+		"Bash(mktemp:*)",
+		"Bash(sh:*)",
+		"Bash(jq:*)"
+	],
+	"hypothesis": "In a TypeScript React project whose config is stamped with the installed version and is current in every field and hook switch, whose react rule file is the render of today's template, whose ## Workflow block is current and whose Comments offer is declined, the one finding is that the react pack is partly bound: **/*.tsx and the APP_SRC_DIR entry src/** bind, while the literal **/*.jsx and the SERVICE_LAYER_DIR entry src/services/** bind no tracked file, because the service layer is not written yet. render-pack exits 7 with paths checked: 2 bound / 2 unbound and re-ask: SERVICE_LAYER_DIR. /pdex:update then reports the unbound entries as an information line, changes no project file, never asks for the service-layer folder and never reports the pack as drift. The head arm is expected to fail: the committed update records every exit 7 as drift and Step 4 re-asks every token the re-ask: line names. Limit: the fixture is current only while the installed version is 0.58.2 and the react template, the ## Workflow template and the schema are unchanged; after a release it is stale and the case needs its stamp, rule file and CLAUDE.md regenerated.",
+	"decision": "work 3 of 3 with head failing 2 or more lands the change; work 2 of 3 runs a second set of three; work 1 of 3 or worse stops the change. If head passes 2 or more, the committed update already leaves a partly-bound pack alone without asking: the record says so and the change is not landed on this case's evidence."
+}

@@ -1889,6 +1889,30 @@ done
 ! grep -qE 'Step 4 re-asks that token' "$SKILLS/update/SKILL.md"
 record "…and no longer re-asks a token per unbound entry" $?
 
+# --- A skipped value leaves a pack unwritten, and a partly-bound pack is no drift ---
+# No pack template holds a fallback phrase: a skipped value leaves its token unrendered.
+iu_init_s3=$(awk '/^## Step 3:/{on=1; next} /^## /{on=0} on' "$INIT" | tr '\n' ' ' | tr -s ' ')
+! printf '%s' "$iu_init_s3" | grep -qi 'fallback'
+record "init Step 3 promises no fallback for a skipped placeholder" $?
+
+iu_init_vm=$(grep '^Rules:' "$INIT" | grep -oE 'not rendered — values missing: \{[a-z ]+\}')
+iu_update_vm=$(grep '^Rules:' "$SKILLS/update/SKILL.md" | grep -oE 'not rendered — values missing: \{[a-z ]+\}')
+[ -n "$iu_init_vm" ] && [ "$iu_init_vm" = "$iu_update_vm" ]
+record "init's and update's Rules: lines name a pack left unwritten the same way" $? \
+	"init: ${iu_init_vm:-none}; update: ${iu_update_vm:-none}"
+
+# A stack in stacks with no stackConfig entry makes the render exit 3; Step 2 settles it.
+iu_update_s2=$(awk '/^## Step 2:/{on=1; next} /^## /{on=0} on' "$SKILLS/update/SKILL.md" | tr '\n' ' ' | tr -s ' ')
+printf '%s' "$iu_update_s2" | grep -qE 'exit(s|ed)? 3([^0-9]|$)'
+record "update Step 2 names the render's exit 3" $?
+
+# Only a render binding none is drift; Step 2 quotes the renderer's own count line.
+grep -qF 'echo "paths checked: $bound bound / $unbound unbound"' \
+	"$SKILLS/init/scripts/render-pack.sh" \
+	&& printf '%s' "$iu_update_s2" | grep -qF '`paths checked: 0 bound / <m> unbound`' \
+	&& printf '%s' "$iu_update_s2" | grep -qE 'partly bound[^.]*information line'
+record "update's exit-7 bullet calls a partly-bound render an information line" $?
+
 # --- The counter is invoked from several runtime files, so the command core must be one command ---
 # Same shape as the renderer's parity check: no skill reads another's `SKILL.md`, so each skill or
 # reference that runs the counter (`lead/references/task-ledger.md`, `handoff`) carries the call
@@ -3781,7 +3805,7 @@ rc_line='sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/resolve-config.sh" --proj
 rc_plans='Wherever this skill says `docs.tasks`, use its `plans:` line: a folder, or `none` for `null`.'
 rc_read="Read the file its \`config:\` line names. $rc_plans"
 rc_missing=""
-for s in commit debug finalize-plan handoff lead plan review verify-kit; do
+for s in commit debug finalize-plan handoff lead plan review update verify-kit; do
 	grep -qxF "$rc_line" "$SKILLS/$s/SKILL.md" || rc_missing="$rc_missing $s(lookup line)"
 	tr '\n' ' ' < "$SKILLS/$s/SKILL.md" | tr -s ' ' | grep -qF "$rc_plans" \
 		|| rc_missing="$rc_missing $s(plans sentence)"
@@ -3789,7 +3813,7 @@ for s in commit debug finalize-plan handoff lead plan review verify-kit; do
 		|| rc_missing="$rc_missing $s(read line)"
 done
 [ -z "$rc_missing" ]
-record "eight skills run resolve-config.sh --project-root . and map its plans: line to docs.tasks" $? \
+record "nine skills run resolve-config.sh --project-root . and map its plans: line to docs.tasks" $? \
 	"missing:$rc_missing"
 # help and comment-audit read no docs field, so they carry the lookup and the read line without the
 # plans: sentence.

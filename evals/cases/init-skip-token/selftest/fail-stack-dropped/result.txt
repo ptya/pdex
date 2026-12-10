@@ -1,0 +1,6 @@
+Init complete.
+
+Scope:   project
+Config:  .claude/workflow.config.json (created) — configVersion 0.58.2
+Rules:   .claude/rules/drizzle.md — not rendered — values missing: migrateCmd; drizzle left out of stacks
+CLAUDE.md: CLAUDE.md — ## Workflow created; ## Comments appended

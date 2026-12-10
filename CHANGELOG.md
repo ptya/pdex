@@ -14,6 +14,10 @@ described by its commit message.
   absolute rule-file paths, so a worktree whose branch changes the config or a rule file is
   reviewed by its own; in a linked worktree `lead` and
   `debug` find the verification kit under the main checkout when the worktree has none.
+- `init` accepts a skip for any placeholder, `paths:` included, and leaves that stack's rule file
+  unwritten, reporting `not rendered — values missing: <names>`; `update` asks every value of a
+  stack with no saved values, reports a partly-bound pack as an information line instead of drift,
+  and reads the plan folder through the lookup's `plans:` line.
 - `init` shares a marketplace's `http(s)` address without its `user:password@` part and says
   so; the citation and finding validators report a cited file reached through a link out of the
   project, or an env file, as unreadable and send none of it; the writers of the settings file,
