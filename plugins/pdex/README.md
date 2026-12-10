@@ -184,7 +184,7 @@ against the owner's verbatim answers it cites (`provenance`), every pair of deci
 other (`conflicts`), and each question the planner suspects was never asked against the goal and
 the decisions (`gaps`). `lead` puts every choice an agent would otherwise settle
 alone through `ownership` — the owner's call becomes a question, an engineer's proceeds. Two more
-run only in this repo's own review skill: `narration` judges each sentence of a skill as instruction
+run only in this repo's own [review skill](https://github.com/ptya/pdex/blob/dev/.claude/skills/workspace-review/SKILL.md): `narration` judges each sentence of a skill as instruction
 or explanation, and `history` each sentence of a developer document as a statement of the system or
 a recounted event. `finalize-plan` stamps the document it finishes with a checksum
 (`skills/finalize-plan/scripts/finalize-stamp.sh`); a session working a plan's tasks reads a plan that was never
@@ -222,7 +222,7 @@ given `--answers` sends nothing and judges the answers as a classifier's: floors
 `DECIDE`, the controls and exit 7, `--json`, `--out` and the exit codes. It reuses kept answers and
 keeps none of the agent's. An answers file that lacks an item, holds an unknown one or a misshaped
 answer, or that is missing or not JSON, exits 10 and names the item or the file. An agent's
-answers are measured against the classifier's on one pack only; the repository's `CONTRIBUTING.md`,
+answers are measured against the classifier's on one pack only; the repository's [`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md#hand-over),
 outside the plugin folder, holds the numbers. On exit 9 a skill answers by one procedure, in `skills/review/references/agent-judge.md`:
 it starts one subagent on the judgment tier, which reads the hand-over file and writes the answers
 file, and runs the same command again with `--answers`; on exit 7 or 10 from that run it runs the
@@ -284,7 +284,7 @@ the config's `comments.publicEntries` (`[]` in any other mode): `**` crosses fol
 folder ESLint runs in, so run ESLint from the project root. `--help` gives the exits.
 
 The rule file's line 1, `const VERSION = '<x.y.z>';`, is its stamp and the plugin's `meta.version`:
-the plugin version at which the written copy last changed. `eslint-rule.test.sh`'s checksum covers
+the plugin version at which the written copy last changed. [`eslint-rule.test.sh`](https://github.com/ptya/pdex/blob/dev/plugins/pdex/hooks/scripts/tests/eslint-rule.test.sh)'s checksum covers
 that copy. With `--check`
 the script writes nothing and prints one line for each tracked file named `agentic-comments.mjs`
 (without a git repository, the default dest alone): `rule: current <path>`, `rule: stale <path>
@@ -397,7 +397,7 @@ hook exits 0 and does nothing.
   `uv`, `poetry`, `pipenv` and a few more), so `pnpm check | tail` and `python manage.py test | tail`
   are blocked while `grep -rn test src | head` runs; a runner missing from that list (`dotnet test`)
   isn't gated. The summarizer's `classify` holds the same list and the same view, and
-  `verify-parity.test.sh` fails the suite the moment the two disagree on any of its fixture
+  [`verify-parity.test.sh`](https://github.com/ptya/pdex/blob/dev/plugins/pdex/hooks/scripts/tests/verify-parity.test.sh) fails the suite the moment the two disagree on any of its fixture
   commands. A redirect lets a run through only when every one of its targets is `/dev/null`. It
   also blocks, for any command, a
   line that ends in a quiet check — `grep -q`, `rg -q`, `test`, `[ … ]`, `git diff --quiet` —
@@ -543,7 +543,8 @@ where Claude Code loads mods, beside the shell hooks above, which stay the floor
   row has no section counts.
 
 Run the hook regression suite manually (not wired as a runtime hook — see
-`hooks/scripts/tests/run-all.sh`'s own comment for why):
+[`hooks/scripts/tests/run-all.sh`](https://github.com/ptya/pdex/blob/dev/plugins/pdex/hooks/scripts/tests/run-all.sh)'s own comment for why). It needs a clone of the `dev` branch, where the tests
+live; run it from that clone's `plugins/pdex/`:
 
 ```
 sh hooks/scripts/tests/run-all.sh

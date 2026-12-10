@@ -13,9 +13,9 @@ Usage:
   --from <repo dir>  top level of the git work tree to build from
   --out <dir>        where the tree is written; must not exist or be empty
 
-Written to <out>: .claude-plugin/, plugins/ without any folder named tests, README.md,
-LICENSE, CHANGELOG.md, RUNTIME-PROSE.md, and CONTRIBUTING.md copied from
-tools/release/CONTRIBUTING-main.md. Each file is git-tracked in <repo dir> and copied
+Written to <out>: .claude-plugin/, plugins/ without any folder named tests or any file
+named *.test.*, README.md, LICENSE, CHANGELOG.md, RUNTIME-PROSE.md, and CONTRIBUTING.md
+copied from tools/release/CONTRIBUTING-main.md. Each file is git-tracked in <repo dir> and copied
 from its working tree with its mode.
 
 Exit codes:
@@ -66,6 +66,7 @@ git -C "$FROM" ls-files -z | tr '\0' '\n' | while IFS= read -r f; do
 		plugins/*) ;;
 		*) continue ;;
 	esac
+	case "${f##*/}" in *.test.*) continue ;; esac
 	src="$FROM/$f"
 	[ -e "$src" ] || [ -L "$src" ] || fail "$f is tracked but missing from the working tree"
 	# A tracked directory is a submodule, whose untracked files a recursive copy would take.

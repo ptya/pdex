@@ -1,9 +1,9 @@
 # Runtime prose standard
 
-<!-- Read by the suite: prose-ratchet.mts parses the Glossary table and the two lists below. Keep their shapes. -->
+<!-- Read by the suite: https://github.com/ptya/pdex/blob/dev/plugins/pdex/hooks/scripts/tests/prose-ratchet.mts parses the Glossary table and the two lists below. Keep their shapes. -->
 
 Applies to every file a run loads: `SKILL.md`, `references/`, `agents/`, `stacks/`, `slots/`.
-Rationale goes to CONTRIBUTING. Check: **A** = suite assertion, **J** = `narration` at review time, **R** = review.
+Rationale goes to [CONTRIBUTING](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md). Check: **A** = [suite](https://github.com/ptya/pdex/blob/dev/plugins/pdex/hooks/scripts/tests/prose-ratchet.mts) assertion, **J** = `narration` at review time, **R** = review.
 Every A-check is a per-file ratchet: the count recorded at adoption may fall, never rise.
 
 1. **One instruction per sentence, imperative, active voice.** (STE) A: sentences over 30 words

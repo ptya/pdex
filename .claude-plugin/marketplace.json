@@ -1,11 +1,14 @@
 {
 	"name": "pdex",
+	"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview.",
 	"owner": { "name": "Peter Szabo" },
 	"plugins": [
 		{
 			"name": "pdex",
 			"source": "./plugins/pdex",
-			"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview."
+			"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview.",
+			"homepage": "https://github.com/ptya/pdex",
+			"repository": "https://github.com/ptya/pdex"
 		}
 	]
 }

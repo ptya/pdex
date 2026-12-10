@@ -22,6 +22,9 @@ described by its commit message.
   with `/plugin marketplace add ptya/pdex` and `/plugin install pdex@pdex`, then run
   `/pdex:init`.
 - The plugin README says the marketplace tracks `main`, built from `dev` at each release.
+- The marketplace has a description, and the plugin manifest and its marketplace entry give
+  `https://github.com/ptya/pdex` as `homepage` and `repository`. The READMEs link files that only
+  the `dev` branch holds there in full.
 - Every skill that runs a validator handles exit 7 (calibration controls missed, verdicts
   withheld) as `finalize-plan` Step 2 does: it never runs that validator again in the pass,
   changes nothing the withheld verdicts would have judged, reports the check as not done or

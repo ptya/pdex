@@ -5,7 +5,7 @@ on:
     tags: ['v*']
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency: release
 
@@ -22,4 +22,9 @@ jobs:
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - run: sh tools/release/publish-main.sh --tag "$GITHUB_REF_NAME" --remote origin
+      # dev's copy of the release scripts runs, so a tag cannot change the checks that guard main.
+      - name: publish
+        run: |
+          git fetch --quiet origin +refs/heads/dev:refs/remotes/origin/dev
+          git archive origin/dev tools/release | tar -x -C "$RUNNER_TEMP"
+          sh "$RUNNER_TEMP/tools/release/publish-main.sh" --tag "$GITHUB_REF_NAME" --remote origin
