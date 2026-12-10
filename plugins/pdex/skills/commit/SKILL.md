@@ -21,7 +21,10 @@ Read the file its `config:` line names. Wherever this skill says `docs.tasks`, u
 line: a folder, or `none` for `null`. Note `commands.check`, `runner`, and `commitGate` (absent
 means `off`; any value other than `off`/`block` is a misconfiguration — the gate hook will ask for
 confirmation naming it, so report the field as broken rather than calling the gate off) — the gate's
-mode decides what Step 6 can honestly claim about verification.
+mode decides what Step 6 can honestly claim about verification. Note `hooks.check-before-commit`
+too. If it is `false`, the gate hook is off whatever `commitGate` says. Steps 4 and 6 then treat
+the project as having no gate: run a requested check yourself, and never report that the commit
+gate ran check.
 
 `scope: none` is **not** a stopping condition here: `git commit` is a plain git operation that
 works fine in a project that never ran `/pdex:init`. Say in one line that the config is missing, skip Step 0.5 and Step 4, and

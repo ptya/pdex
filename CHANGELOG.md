@@ -23,6 +23,11 @@ described by its commit message.
   as a plugin or classifier defect to report; `lead`'s task ledger and `update` Step 2, which run
   validators only `--soft`, now have that rule too. Before, every caller but `finalize-plan`'s
   citation check fell under "fix and re-run" for it.
+- `commit` reads `hooks.check-before-commit`: with the gate hook switched off it runs a requested
+  check itself and never reports a gate run. `handoff` reads no task list when the task counter
+  finds no config, and when the plan store is not on this machine it says so, names
+  `/pdex:update` as the way to create it, and asks once where new task entries go. Any other counter
+  failure is shown with its message, and the session's findings are the whole list.
 
 ## 0.58.2
 
