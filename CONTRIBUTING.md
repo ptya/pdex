@@ -1078,6 +1078,12 @@ A validator is a pack plus an extractor.
   caller, the dev-only `workspace-review` included). Without it, the generic "fix and re-run" row
   applies, and the pass runs the validator again and again: the document's author cannot fix a
   missed control.
+- The same steps give exit 6 (a bad pack, or a classifier answer of the wrong shape) that rule,
+  except that the owner gets the run's message as a defect to report in place of `--no-cache`
+  (asserted beside exit 7). So does the `lead` task ledger's stamp check, which runs a validator
+  only `--soft` and so never meets exit 7. Exit 6 is a plugin or classifier defect, which the
+  document's author cannot fix and a cached answer never causes, since only an answer the gate
+  accepted is cached.
 - A `--soft` run never exits 7. On a run given `--answers`, exit 7 goes to a fresh subagent
   ("Hand-over"); that rule comes first. The behaviour cases are
   `evals/cases/finalize-controls-missed` and `evals/cases/review-controls-missed`.

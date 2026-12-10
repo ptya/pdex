@@ -91,6 +91,7 @@ about it. Act on its exit code:
 | Exit | Do |
 | ---- | -- |
 | 1 | It found work. Correct every `FIX` row in place. Settle each `DECIDE` row yourself. Never report an `UNVERIFIED` row as clean |
+| 6 | Never run the validator again in this pass, and change no citation. Report the citation check as not done. Tell the owner it exited 6, with its message, as a defect to report, and go on |
 | 7 | The verdicts are withheld. Never run the validator again in this pass, and change no citation. Report the citation check as not done, name `--no-cache` as the owner's way to ask again, and go on |
 | 9 | Follow `../review/references/agent-judge.md`, here and at every validator run of this skill |
 | any other nonzero | Fix what it names and re-run. Never sweep the citations by hand |
@@ -217,6 +218,7 @@ runnable command. Report how many specs it checked and you rewrote.
 
 | Exit | Do |
 | --- | --- |
+| 6 | Never run it again in this pass, and rewrite no task spec on its rows. Report the specs check as not done. Tell the owner it exited 6, with its message, as a defect to report |
 | 7 | The verdicts are withheld. Never run it again in this pass, and rewrite no task spec on its rows. Report the specs check as not done, name `--no-cache` as the owner's way to ask again |
 | 2, no line names acceptance criteria | The plan's scale: add none of the fields forbidden above |
 | 2, counting such lines | Give each task the shape it names; re-run |
