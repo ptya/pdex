@@ -116,8 +116,8 @@ Options
   --soft              when a control misses, report each item not settled by code or a kept
                       answer unverified instead of withholding every verdict with exit 7. Only
                       for a check whose caller has a correct answer without it. A run with no
-                      classifier, a rejected key or an unreachable classifier hands over under
-                      --soft too
+                      classifier, a rejected key, an unreachable classifier or a classifier error
+                      hands over under --soft too
   --concurrency <n>   requests in flight (default 8)
   --json              emit the report as JSON instead of text
   --out <file>        also write the report as JSON to <file>; stdout keeps the text report
@@ -146,12 +146,15 @@ Hand-over
   stderr under --json, where stdout stays empty. Nothing else is printed but the conflicts
   warning on stderr that a run past 40 decisions will be slow, and --out is not written. A pack
   question the file cannot carry stops the run with exit 6.
-  A classifier that rejects its key, or whose request still fails after its retries, hands over
-  the same way, --soft or not: an item code or a kept answer settles keeps its answer. Above the
-  HANDED OVER line, on the same stream, the run prints one line naming the failure, and a
-  conflicts run its header before that:
+  A classifier that rejects its key, that gives no answer after its retries, whose service
+  answers with another error or a reply that is not JSON, or that throws an error of its own
+  hands over the same way, --soft or not: an item code or a kept answer
+  settles keeps its answer, and an answer the classifier gave before it failed is kept
+  and its item is not handed over. Above the HANDED OVER line, on the same stream, the run prints
+  one line naming the failure, and a conflicts run its header before that:
     KEY REJECTED: <the service's message, naming the key variable>
-    CLASSIFIER UNREACHABLE: <the last failure>
+    CLASSIFIER UNREACHABLE: <the last failure: no connection, a time-out, 408, 429 or 5xx>
+    CLASSIFIER ERROR: <the service's other error, the reply that is not JSON, or the error thrown>
   Nothing records the failure: the next run asks the classifier again
 
 Controls

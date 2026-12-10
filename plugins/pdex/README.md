@@ -213,10 +213,14 @@ file to write, the same path ending `.answers.json`, and says to run the same co
 `--answers <that file>`; then it exits 9, with or without `--soft`. A hand-over removes an answers
 file left at that path first, because a subagent cannot overwrite a file it may not read; a file it
 cannot remove stops the run with exit 3 and names it. Under `--json` the line goes to stderr and
-stdout stays empty. Nothing else is printed, except that `conflicts` with more than 40
-decisions also prints its "will be slow" warning to stderr; `--out` is not written. A rejected key
-or an unreachable classifier hands over the same way, and the line before the hand-over line
-names the failure: `KEY REJECTED: …` or `CLASSIFIER UNREACHABLE: …`. The agent rates
+stdout stays empty. Without the key nothing else is printed, except that `conflicts` with more than 40
+decisions also prints its "will be slow" warning to stderr; `--out` is not written. A rejected key,
+a classifier that gives no answer after its retries, or any other classifier error, such as a 4xx
+reply other than 401, 408 and 429 or a body that is not JSON, hands over the same way, and an answer
+the classifier gave before it failed is kept and its item not handed over. Such a run prints more
+on the hand-over line's stream: above that line, one line naming the failure, `KEY REJECTED: …`,
+`CLASSIFIER UNREACHABLE: …` or `CLASSIFIER ERROR: …`, and above that, a `conflicts` run without
+`--json` prints its header line. The agent rates
 each answer `certain`, `probable` or `uncertain`, which the run reads as 0.99, 0.7 and 0.45. A run
 given `--answers` sends nothing and judges the answers as a classifier's: floors, `FIX` and
 `DECIDE`, the controls and exit 7, `--json`, `--out` and the exit codes. It reuses kept answers and

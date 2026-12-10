@@ -49,7 +49,7 @@ export function httpClassifier(service: Service, conn: Connection): Classifier {
 				if (res.ok) return accept(name, text, questions, service.typeAnswers);
 				if (res.status === 401) throw new ExitError(EXIT.noApiKey, `${name} rejected the API key in ${service.keyVariable}.`);
 				if (res.status !== 408 && res.status !== 429 && res.status < 500)
-					throw new ExitError(EXIT.apiFailed, redact(`${name} request failed with status ${res.status}${errorMessage(text)}`));
+					throw new ExitError(EXIT.apiFailed, redact(`${name} request failed with status ${res.status}${errorMessage(text)}`), { answered: true });
 				failure = res.status === 429 ? "rate limit (status 429)" : `status ${res.status}`;
 				waitMs = retryAfterMs(res.headers.get("retry-after"));
 			} catch (err) {
@@ -64,7 +64,14 @@ export function httpClassifier(service: Service, conn: Connection): Classifier {
 		}
 	}
 
-	return { ask: (states, questions) => mapLimit(states, conn.concurrency, (state) => decide(state, questions)) };
+	return {
+		ask: (states, questions, onAnswer) =>
+			mapLimit(states, conn.concurrency, async (state, n) => {
+				const answer = await decide(state, questions);
+				onAnswer?.(n, answer);
+				return answer;
+			}),
+	};
 }
 
 /** The answers of a 200 body, typed from their questions when `typeAnswers` is set. */
@@ -73,7 +80,7 @@ function accept(name: string, text: string, questions: Questions, typeAnswers: b
 	try {
 		parsed = JSON.parse(text);
 	} catch {
-		throw new ExitError(EXIT.apiFailed, `${name} returned a body that is not JSON`);
+		throw new ExitError(EXIT.apiFailed, `${name} returned a body that is not JSON`, { answered: true });
 	}
 	const answers = parsed?.answers;
 	// Anything not an object goes back as is: the validators name it as a defect.

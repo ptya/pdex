@@ -122,7 +122,8 @@ test("conflicts with a classifier: a malformed answer exits 6 with the header on
 
 const FAILING: [string, string, string][] = [
 	["a rejected key", `throw new ExitError(EXIT.noApiKey, "the key was rejected");`, "KEY REJECTED: the key was rejected"],
-	["an unreachable classifier", `throw new Error("connection refused");`, "CLASSIFIER UNREACHABLE: classifier request failed: connection refused"],
+	["an unreachable classifier", `throw new ExitError(EXIT.apiFailed, "connection refused");`, "CLASSIFIER UNREACHABLE: connection refused"],
+	["an unexpected error", `throw new TypeError("states.map is not a function");`, "CLASSIFIER ERROR: states.map is not a function"],
 ];
 
 for (const [what, body, failure] of FAILING) {

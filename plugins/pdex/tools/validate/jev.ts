@@ -4,6 +4,9 @@ import { judge } from "./gate.ts";
 import { cacheKey, readCached, writeCached } from "./cache.ts";
 import { configuredClassifier, selectAdapter, type Adapter, type Classifier, type Transport } from "./classifier.ts";
 
+/** The line above a hand-over names the failure: a rejected key, no answer after the retries, or any other error. */
+export const FAILURE_LABELS = { keyRejected: "KEY REJECTED", unreachable: "CLASSIFIER UNREACHABLE", error: "CLASSIFIER ERROR" } as const;
+
 export interface RunStats {
 	reused: number;
 	asked: number;
@@ -70,6 +73,11 @@ export async function runPack(pack: Pack, items: Item[], opts: RunOptions = {}):
 	if (!classifier) adapter = selected ?? (await selectAdapter(root));
 
 	let answers: Record<string, unknown>[];
+	const received = new Map<number, Record<string, unknown>>();
+	let receiving = true;
+	const onAnswer = (n: number, answer: Record<string, unknown>) => {
+		if (receiving) received.set(n, answer);
+	};
 	try {
 		// Building the client is part of the request: a constructor that throws is softened like a failed call.
 		if (adapter) {
@@ -81,22 +89,34 @@ export async function runPack(pack: Pack, items: Item[], opts: RunOptions = {}):
 			return unasked(pack, items, cached, `not checked (no classifier configured: ${adapter!.missing}) — handle this one yourself`);
 		}
 		if (adapter && classifier !== opts.fallback) opts.beforeAsk?.();
-		answers = await classifier.ask(pending.map((i) => i.state), pack.questions);
+		answers = await classifier.ask(pending.map((i) => i.state), pack.questions, onAnswer);
 	} catch (err) {
+		receiving = false;
+		const kept = keepReceived(pack, pending, received, keys, opts);
 		const e = toExitError(err);
 		if (!adapter || !opts.fallback || classifier === opts.fallback || !isTransport(e)) return softenOrThrow(e, pack, items, opts, cached);
-		answers = await askAfterFailure(opts.fallback, e, pending.map((i) => i.state), pack.questions);
+		// A kept answer is reused by the --answers run, so its item is not handed over.
+		const rest = pending.filter((_, n) => !kept.has(n));
+		const late = await askAfterFailure(opts.fallback, failureLine(err, e), rest.map((i) => i.state), pack.questions);
+		let next = 0;
+		answers = Array.isArray(late) && late.length === rest.length ? pending.map((_, n) => kept.get(n) ?? late[next++]!) : late;
 	}
 	if (!Array.isArray(answers) || answers.length !== pending.length)
 		throw new ExitError(EXIT.badPack, `the classifier returned ${Array.isArray(answers) ? answers.length : "no"} answers for ${pending.length} items`);
-	// Checked before judging, so a malformed answer never reaches the gate or the cache.
-	answers.forEach((a, n) => {
-		if (typeof a !== "object" || a === null || Array.isArray(a))
-			throw new ExitError(EXIT.badPack, `the classifier's answer ${n + 1} of ${pending.length} (item ${pending[n]!.id}) is not an object`);
-	});
-
-	const byId = new Map([...cached, ...pending.map((i, n) => [i.id, answers[n]!] as const)]);
-	const judged = items.map((i) => judge(pack, i, byId.get(i.id) ?? null));
+	let judged: Judged[];
+	try {
+		// Checked before judging, so a malformed answer never reaches the gate or the cache.
+		answers.forEach((a, n) => {
+			if (typeof a !== "object" || a === null || Array.isArray(a))
+				throw new ExitError(EXIT.badPack, `the classifier's answer ${n + 1} of ${pending.length} (item ${pending[n]!.id}) is not an object`);
+		});
+		const byId = new Map([...cached, ...pending.map((i, n) => [i.id, answers[n]!] as const)]);
+		judged = items.map((i) => judge(pack, i, byId.get(i.id) ?? null));
+	} catch (err) {
+		// The answers the gate accepts are kept, so the next run asks only the malformed ones.
+		keepReceived(pack, pending, new Map(answers.map((a, n) => [n, a])), keys, opts);
+		throw err;
+	}
 	// Only after the gate accepted them: a malformed answer kept would fail every later run too.
 	if (opts.cacheDir && opts.keep !== false) pending.forEach((i, n) => writeCached(opts.cacheDir!, pack, keys.get(i.id)!, answers[n]!));
 	return judged;
@@ -132,14 +152,45 @@ function isTransport(e: ExitError): boolean {
 	return e.code === EXIT.noApiKey || e.code === EXIT.apiFailed;
 }
 
-/** Asks `fallback` after the adapter's classifier failed; a hand-over names that failure on the line above its own. */
-async function askAfterFailure(fallback: Classifier, failure: ExitError, states: unknown[], questions: Pack["questions"]): Promise<Record<string, unknown>[]> {
+/**
+ * Keeps each answer received before the classifier failed that the gate accepts, as a finished run
+ * keeps its answers. Returns the ones written, by position in `pending`.
+ */
+function keepReceived(
+	pack: Pack,
+	pending: Item[],
+	received: Map<number, Record<string, unknown>>,
+	keys: Map<string, string>,
+	opts: RunOptions,
+): Map<number, Record<string, unknown>> {
+	const kept = new Map<number, Record<string, unknown>>();
+	if (!opts.cacheDir || opts.keep === false) return kept;
+	for (const [n, answer] of received) {
+		if (typeof answer !== "object" || answer === null || Array.isArray(answer)) continue;
+		try {
+			judge(pack, pending[n]!, answer);
+		} catch {
+			continue;
+		}
+		if (writeCached(opts.cacheDir, pack, keys.get(pending[n]!.id)!, answer)) kept.set(n, answer);
+	}
+	return kept;
+}
+
+/** Names a failure: a reply the service gave that cannot be used, or a thrown value that is no ExitError, is a classifier error. */
+function failureLine(err: unknown, e: ExitError): string {
+	if (!(err instanceof ExitError) || err.answered) return `${FAILURE_LABELS.error}: ${err instanceof Error ? err.message : String(err)}`;
+	return `${e.code === EXIT.noApiKey ? FAILURE_LABELS.keyRejected : FAILURE_LABELS.unreachable}: ${e.message}`;
+}
+
+/** Asks `fallback` after the adapter's classifier failed; a hand-over prints `failure` on the line above its own. */
+async function askAfterFailure(fallback: Classifier, failure: string, states: unknown[], questions: Pack["questions"]): Promise<Record<string, unknown>[]> {
 	try {
 		return await fallback.ask(states, questions);
 	} catch (err) {
 		const e = toExitError(err);
 		if (e.code !== EXIT.handedOver) throw e;
-		throw new ExitError(EXIT.handedOver, `${failure.code === EXIT.noApiKey ? "KEY REJECTED" : "CLASSIFIER UNREACHABLE"}: ${failure.message}\n${e.message}`);
+		throw new ExitError(EXIT.handedOver, `${failure}\n${e.message}`);
 	}
 }
 

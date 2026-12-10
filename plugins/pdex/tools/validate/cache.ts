@@ -32,15 +32,17 @@ export function readCached(dir: string, pack: Pack, key: string): Record<string,
 	}
 }
 
-/** Written whole and renamed into place, so a parallel run never reads half an answer. */
-export function writeCached(dir: string, pack: Pack, key: string, answers: Record<string, unknown>): void {
+/** Written whole and renamed into place, so a parallel run never reads half an answer; false when it could not be written. */
+export function writeCached(dir: string, pack: Pack, key: string, answers: Record<string, unknown>): boolean {
 	const file = pathOf(dir, pack, key);
 	try {
 		mkdirSync(join(file, ".."), { recursive: true });
 		const tmp = `${file}.${process.pid}.tmp`;
 		writeFileSync(tmp, JSON.stringify(answers));
 		renameSync(tmp, file);
+		return true;
 	} catch {
 		// Losing a cache write costs one request on the next run, nothing more.
+		return false;
 	}
 }
