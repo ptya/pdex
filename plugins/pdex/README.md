@@ -322,10 +322,12 @@ hook exits 0 and does nothing.
 - `check-before-commit.sh` — the commit gate, controlled by top-level `commitGate` (`off` default
   | `block`). `off` does nothing: the executor skills already run `commands.check` as their
   definition of done, so gating every commit on a re-run repeats work the workflow has already
-  done. `block` runs `commands.check` and blocks the commit (exit 2) if it fails, relaying the tail
-  of its output to stderr so the failures are actually visible. An unrecognized value asks rather
-  than silently picking a mode — except when `commands.check` is `null`, where no mode does anything
-  and the gate stays silent. It resolves `commit` in subcommand position rather than
+  done. `block` runs `commands.check` from the project root and blocks the commit (exit 2) if it
+  fails, relaying the tail of its output to stderr so the failures are actually visible; a project
+  root it cannot enter blocks too. `block` needs a check that finishes within Claude Code's hook
+  time limit (10 minutes by default): a check killed at the limit lets the commit through. An
+  unrecognized value asks rather than silently picking a mode — except when `commands.check` is
+  `null`, where no mode does anything and the gate stays silent. It resolves `commit` in subcommand position rather than
   substring-matching, and ignores quoted text and heredoc bodies, so `rg "git commit" docs/`,
   `git help commit`, `git commit --help` and a heredoc that *documents* `git commit` don't trigger
   it, while `git -C "$(pwd)" commit` and `git -c core.hooksPath="…" commit` still do.
@@ -354,7 +356,10 @@ hook exits 0 and does nothing.
   rewrap that line on disk — read the file again before an immediately-following edit whose
   `old_string` targets text quoted here. A freshly added hook only loads after a CLI restart.
   `hooks.comment-style-reminder` set to `false` switches it off.
-- `enforce-package-manager.sh` — blocks a forbidden exec command per `packageManagerPolicy`.
+- `enforce-package-manager.sh` — blocks a forbidden exec command per `packageManagerPolicy`: the
+  name as a command, also behind `VAR=value` words, or as any word after `sudo`, `env`, `exec`,
+  `xargs`, `time` or `nohup` in the same command; otherwise never as an argument, so `which npm`
+  and `grep -rn npm src` run.
   `hooks.enforce-package-manager` set to `false` switches it off.
 - `verify-summarize-gate.sh` + `verify-summarize.mjs` — compresses verbose test/lint/typecheck/
   build output into a short summary. Stands down where the mod below runs the same summarizer

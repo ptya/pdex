@@ -28,6 +28,11 @@ described by its commit message.
   finds no config, and when the plan store is not on this machine it says so, names
   `/pdex:update` as the way to create it, and asks once where new task entries go. Any other counter
   failure is shown with its message, and the session's findings are the whole list.
+- Hooks: the package-manager guard blocks a forbidden name only as a command, so `which npm`
+  and `grep -rn npm src` run while `sudo npm i` and `cd x && npm i` stay blocked; the commit gate
+  runs `commands.check` from the project root, and blocks when it cannot enter it; the
+  test-output guard blocks a verification run followed by a command on a later line, as it does
+  after `;`. The plugin README says `block` needs a check that finishes within the hook time limit.
 
 ## 0.58.2
 

@@ -80,13 +80,16 @@ heredoc_strip() {
 	'
 }
 
-# Quoted regions go entirely (unlike block-truncated-verify.sh's safe_cmd, which only blanks
-# metacharacters inside quotes to keep token structure for a shape check): this hook's match is a
-# plain substring/boundary regex against `forbid`, which must never see a forbidden name that only
-# appears as quoted data — a commit message, a search pattern, a file body.
-unquoted=$(printf '%s' "$cmd" | heredoc_strip | awk '
-	BEGIN { inq = 0; sq = sprintf("%c", 39); dq = sprintf("%c", 34); bs = sprintf("%c", 92) }
+# Quoted regions go entirely: a forbidden name that only appears as quoted data (a commit message,
+# a search pattern, a file body) is never a command. What is left prints one word per line: each
+# word at a command position, so `which npm` and `grep npm src` name no command.
+# A command starts at a line's start, after ; & | ( or $( and after a case pattern, past VAR=value
+# words and shell keywords; a continued line or one opening inside a quote continues the last.
+# Every word after a wrapper (sudo, env, xargs …) counts, as an option's value can't be told apart.
+cmd_words=$(printf '%s' "$cmd" | heredoc_strip | awk '
+	BEGIN { inq = 0; sq = sprintf("%c", 39); dq = sprintf("%c", 34); bs = sprintf("%c", 92); arm = sprintf("%c", 1); held = 0 }
 	{
+		startq = inq
 		out = ""
 		n = length($0)
 		for (i = 1; i <= n; i++) {
@@ -102,19 +105,46 @@ unquoted=$(printf '%s' "$cmd" | heredoc_strip | awk '
 				else if (c == dq) { inq = 0; out = out " " }
 			}
 		}
-		print out
+		cont = sub(/\\$/, "", out)
+		gsub(/[0-9]*[<>]&[0-9-]*/, " ", out)
+		gsub(/\$\(/, "(", out)
+		gsub(/;;&?|;&/, " " arm " ", out)
+		gsub(/[;&|()]/, " & ", out)
+		if (!startq && !held) { cmdpos = 1; wrap = 0 }
+		m = split(out, w, /[ \t]+/)
+		for (k = 1; k <= m; k++) {
+			x = w[k]
+			if (x == "") continue
+			if (substr(x, 1, 1) == "#") break
+			if (pat) {
+				if (x == ")") { pat = 0; cmdpos = 1 }
+				else if (x == "esac") { cases--; pat = 0; cmdpos = 0 }
+				continue
+			}
+			if (head) { if (x == "in") { head = 0; cases++; pat = 1 } continue }
+			if (x == arm) { pat = (cases > 0); cmdpos = 1; wrap = 0; continue }
+			if (x ~ /^[;&|(]$/) { cmdpos = 1; wrap = 0; continue }
+			if (x == ")") { cmdpos = 0; wrap = 0; continue }
+			if (wrap) { print x; continue }
+			if (!cmdpos) continue
+			if (x == "case") { head = 1; cmdpos = 0; continue }
+			if (x == "esac" && cases > 0) { cases--; cmdpos = 0; continue }
+			if (x ~ /^(sudo|env|exec|xargs|time|nohup)$/) { print x; wrap = 1; continue }
+			if (x ~ /^[A-Za-z_][A-Za-z0-9_]*=/ || x ~ /^(if|then|do|else|elif|while|until|!|\{)$/) continue
+			print x
+			cmdpos = 0
+		}
+		held = cont
 	}
 ')
+[ -z "$cmd_words" ] && exit 0
 
 TAB=$(printf '\t')
 while IFS="$TAB" read -r forbid use_instead; do
 	[ -z "$forbid" ] && continue
-	# Match `forbid` as a command token at a boundary — start of line, or after a space/;/|/&/'(' —
-	# followed by whitespace or end of line. So `npm install`, `npx tsc`, and a bare `npm` are
-	# caught, but `pnpm install`/`pnpx foo` are not: the char before their embedded "npm"/"npx" is
-	# `p`, not a boundary. `forbid` is interpolated as-is — plain names like npm/npx are regex-inert
-	# (so this matches them literally), while a legacy "(npm|yarn)" value still works as a group.
-	if printf '%s' "$unquoted" | grep -qE "(^|[ ;|&(])${forbid}([[:space:]]|\$)"; then
+	# `forbid` is an ERE matched against a whole word: npm/npx match literally, a legacy "(npm|yarn)"
+	# value as a group, and neither matches pnpm or npm-run-all.
+	if printf '%s\n' "$cmd_words" | grep -qxE "$forbid"; then
 		echo "BLOCKED: use $use_instead instead of $forbid in this project." >&2
 		exit 2
 	fi

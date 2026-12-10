@@ -419,6 +419,29 @@ expect_gates 'runner "myrunner *"' "$T/rn-glob" "$STUBDIR:$PATH"
 cd "$OLDPWD" || exit 1
 check "*" "$(sed -n 1p "$RUN_LOG")" 'runner "myrunner *": the runner gets a literal *'
 
+# ─── the check runs from the project root, whatever folder the hook starts in ───
+CWD_OUT="$T/check-cwd"
+mkdir -p "$T/cwdproj/.claude" "$T/cwdproj/packages/web"
+jq -n --arg c "pwd > '$CWD_OUT'" '{runner: "", commitGate: "block", commands: {check: $c}}' \
+	>"$T/cwdproj/.claude/workflow.config.json"
+cd "$T/cwdproj/packages/web" || exit 1
+run_gate "$T/cwdproj"
+cd "$OLDPWD" || exit 1
+check 0 "$G_RC" "started from a sub-folder: the commit is allowed"
+check "$T/cwdproj" "$(cat "$CWD_OUT" 2>/dev/null)" "started from a sub-folder: the check ran in the project root"
+
+# A project root that cannot be entered blocks: an sh stub moves the worktree away after the lookup.
+git -C "$MAIN" worktree add -q -b wt2 "$T/wt2" 2>/dev/null
+REAL_SH=$(command -v sh)
+mkdir -p "$T/shstub"
+printf '%s\n' '#!/bin/sh' "'$REAL_SH' \"\$@\"" 'rc=$?' \
+	"case \"\$*\" in *resolve-config.sh*) mv '$T/wt2' '$T/wt2-gone' ;; esac" 'exit $rc' >"$T/shstub/sh"
+chmod +x "$T/shstub/sh"
+run_gate "$T/wt2" "$T/shstub:$PATH"
+check 2 "$G_RC" "a project root that cannot be entered: the commit is blocked"
+check_contains "'$T/wt2'" "$G_ERR" "a project root that cannot be entered: the message names the folder"
+check_no_side_effect "$GATED" "a project root that cannot be entered: the check did not run"
+
 rm -rf "$T"
-require_min_assertions 127
+require_min_assertions 135
 report_and_exit

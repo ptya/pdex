@@ -15,8 +15,8 @@
 #      that won't go through this gate at all. Only the verification command's
 #      own redirect counts: in `printf x > f && tsc -p f` the `>` is printf's.
 #      A redirect after a closing `)`, `}`, done, fi or esac covers its group.
-#   3. Followed by another command via ';' or '||' (e.g. '; true', '|| true',
-#      '; cat out.txt') — only the LAST command's exit code is reported to
+#   3. Followed by another command via ';', '||' or a new line (e.g. '; true',
+#      '|| true', '; cat out.txt') — only the LAST command's exit code is reported to
 #      the harness, discarding the verification command's real one. '&&' is
 #      NOT treated as risky here — it only ever runs its right side after the
 #      left side succeeds, so it never masks a genuine failure.
@@ -284,12 +284,12 @@ kw_view() {
 
 kw_cmd=$(printf '%s' "$no_heredoc" | kw_view)
 
-# segments — safe_cmd one command per line, split at `&&`, `||`, `;` and unquoted newlines. A pipe
+# segments [chain] — safe_cmd one command per line, split at `&&`, `||`, `;` and unquoted newlines. A pipe
 # is not a split: a filter or a redirect anywhere in a pipeline covers the verification in it. Each
 # line is prefixed `G ` when it closes a group (`)`, `}`, done/fi/esac outside quotes), whose
-# pipe or redirect covers commands on earlier lines, else `S `.
+# pipe or redirect covers commands on earlier lines, else `S `. With `chain`, `&&` does not split.
 segments() {
-	awk '
+	awk -v chain="${1:-}" '
 		BEGIN { inq = 0; sq = sprintf("%c", 39); dq = sprintf("%c", 34); bs = sprintf("%c", 92); seg = ""; uq = "" }
 		function emit() {
 			print ((uq ~ /[)}]/ || uq ~ /(^|[ \t])(done|fi|esac)([^A-Za-z0-9_]|$)/) ? "G " : "S ") seg
@@ -313,6 +313,7 @@ segments() {
 				if (c == sq) inq = 1
 				else if (c == dq) inq = 2
 				two = substr($0, i, 2)
+				if (two == "&&" && chain != "") { seg = seg two; uq = uq two; i++; continue }
 				if (two == "&&" || two == "||") { emit(); i++; continue }
 				if (c == ";") { emit(); continue }
 				seg = seg c; uq = uq c
@@ -390,15 +391,25 @@ if verification_segment piped; then
 	reason="piped through tail/head/sed/awk/grep, which replaces the command's real exit code with the filter's"
 elif verification_segment redirected; then
 	reason="redirected to a file instead of left on stdout — the gate can only summarize what the harness captures, and a later separate read of that file won't go through it at all"
-else
-	# Does the verification command still own the exit code the harness sees?
-	# Split on the masking separators and ask whether the LAST segment is the
-	# one running the verification — filtered the same way, so a trailing
-	# `; echo done` reads as a different command but `; cat x.test.sh` doesn't
-	# masquerade as one.
-	last_segment=$(echo "$safe_cmd" | awk -F';|\\|\\|' '{print $NF}' | kw_view)
-	if ! echo "$last_segment" | grep -qiE "$KEYWORDS"; then
-		reason="followed by another command after ';' or '||' (e.g. '; true', '|| true') — only the LAST command's exit code is reported, discarding the verification command's real one"
+elif last_segment=$(printf '%s\n' "$safe_cmd" | segments chain |
+	awk '{
+		s = substr($0, 3); r = s; closers = ""
+		for (;;) {
+			sub(/^[ \t]+/, "", r)
+			if (r ~ /^[)}]/) { closers = closers " " substr(r, 1, 1); r = substr(r, 2) }
+			else if (match(r, /^(done|fi|esac)/) && substr(r, RLENGTH + 1, 1) !~ /[A-Za-z0-9_]/) { closers = closers " " substr(r, 1, RLENGTH); r = substr(r, RLENGTH + 1) }
+			else if (closers != "" && match(r, /^([0-9]*>>?|[0-9]*<|&>>?)(&[0-9-]+|[ \t]*[^ \t|]+)/)) r = substr(r, RLENGTH + 1)
+			else break
+		}
+		if (s !~ /[^ \t]/) next
+		if (s ~ /^[ \t]*(else|elif)([ \t(]|$)/) branch = 1
+		ends_if = (closers == " fi")
+		if (!(closers != "" && (r == "" || r ~ /^(\||&&)/))) { last = s; ends_if = 0 }
+	} END { if (branch && ends_if) exit 1; print last }'); then
+	# The last `&&` chain owns the exit code; closers followed only by redirects, a pipe or `&&` run no command.
+	# A command ending in the fi of an if with else or elif skips this: its last branch is unknown.
+	if ! printf '%s\n' "$last_segment" | kw_view | grep -qiE "$KEYWORDS"; then
+		reason="followed by another command after ';', '||' or a new line (e.g. '; true', '|| true') — only the LAST command's exit code is reported, discarding the verification command's real one"
 	fi
 fi
 
