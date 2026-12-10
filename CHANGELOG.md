@@ -10,6 +10,10 @@ described by its commit message.
   when `SIGPIPE` is ignored.
 - With `SIGPIPE` ignored, as on a GitHub runner, `install-rule.sh` no longer prints a `sed`
   broken-pipe line when it compares a copy that differs from the rule.
+- `review --worktree <dir>` runs the config and rule-file lookups from `<dir>` and gives reviewers
+  absolute rule-file paths, so a worktree whose branch changes the config or a rule file is
+  reviewed by its own; in a linked worktree `lead` and
+  `debug` find the verification kit under the main checkout when the worktree has none.
 - `init` shares a marketplace's `http(s)` address without its `user:password@` part and says
   so; the citation and finding validators report a cited file reached through a link out of the
   project, or an env file, as unreadable and send none of it; the writers of the settings file,

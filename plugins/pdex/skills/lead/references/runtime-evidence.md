@@ -15,7 +15,10 @@
 ## Finding the kit
 
 Find each `.claude/skills/verifier-*/SKILL.md` at the repository root with Glob or `ls`, never
-Grep. With one kit, use it. With several, use the one whose `<app>` names the app directory
+Grep. If none is there and the config lookup prints a `main:` folder, find them the same way under
+it. A kit's `<app>` is its folder name after `verifier-`. Take each kit's path from
+`sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/resolve-config.sh" --project-root . --path kit --name <app>`.
+With one kit, use it. With several, use the one whose `<app>` names the app directory
 that holds the task's changed files; in `debug`, the kit of the app the report names. Use a kit
 even when its Status line reads `draft`.
 
