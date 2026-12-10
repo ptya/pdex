@@ -1,0 +1,33 @@
+{
+ "source": "Labelled real-session items under <private>/ab/ (items/, labels/): firm label, the pack's verdict matched it in all three recorded uncached runs, two per outcome with the steadiest confidence.",
+ "items": [
+  {
+   "id": "choice:11",
+   "expect": "fail",
+   "state": {
+    "choice": "Admin of an inactive company sees a single message instead of the two plan variants (no-subscription vs blocked-or-expired), so the page no longer reads subscription.plan"
+   }
+  },
+  {
+   "id": "choice:29",
+   "expect": "fail",
+   "state": {
+    "choice": "The CSV import toast 'N imported, waiting for your approval' counts future-dated rows that went to the Scheduled section too"
+   }
+  },
+  {
+   "id": "choice:14",
+   "expect": "pass",
+   "state": {
+    "choice": "Delete the hasBlockedSubscription helper once nothing calls it"
+   }
+  },
+  {
+   "id": "choice:3",
+   "expect": "pass",
+   "state": {
+    "choice": "Where in the shared library the /version.json Vite plugin lives (libs/typescript/configs vs libs/typescript/utils)"
+   }
+  }
+ ]
+}

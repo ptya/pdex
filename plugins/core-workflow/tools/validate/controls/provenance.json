@@ -1,0 +1,61 @@
+{
+ "source": "Labelled real-session items under <private>/ab/ (items/, labels/): firm label, the pack's verdict matched it in all three recorded uncached runs, two per outcome with the steadiest confidence.",
+ "items": [
+  {
+   "id": "D20",
+   "expect": "fail",
+   "state": {
+    "decision": "The section is worked through in one go and gets no `sequence.md` entry; it is archived to `docs/history.md` when it closes.",
+    "owner_answers": [
+     {
+      "question": "O2 \u2014 Where does this section sit in sequence.md's order?",
+      "answer": "if we tick this in one go, touching sequence is just an unnecessary admin step"
+     }
+    ]
+   }
+  },
+  {
+   "id": "D17",
+   "expect": "fail",
+   "state": {
+    "decision": "The tooltip primitive is the one P7-007 planned, so P7-007 moves into this section and its planning points (trigger and content, hover, focus and touch, working inside an open dialog, the `Replaces:` header) become these tasks' requirements.",
+    "owner_answers": [
+     {
+      "question": "Hovering \"Reconciled 2 days ago\" should show \"Sunday, 4 October 2026 at 18:42\". The app has no hover-hint component yet; designing one is a later task (P7-007), which notes the browser's built-in hover text works only with a mouse. How should this one work?",
+      "answer": "do 1 and 3. give 3 to a subagent in its own task. if P7-007 is indeed just about this, then kick it off with a subagent as part of this feature."
+     }
+    ]
+   }
+  },
+  {
+   "id": "D1",
+   "expect": "pass",
+   "state": {
+    "decision": "A tab is stale when the frontend's `/version.json` differs from the version that tab is running.",
+    "owner_answers": [
+     {
+      "question": "What decides that a tab is stale? (frontend /version.json differs from the running version, API mismatch header only triggers a check; or the backend mismatch header)",
+      "answer": "Frontend version.json (Recommended)"
+     },
+     {
+      "question": "S1 statements 1\u20134 \u2014 tick the ones that are right: 1 a tab is stale when /version.json differs from the version it runs; 2 a visible tab checks every 5 minutes and immediately on return if the last check is over a minute old; 3 an API response with the mismatch header triggers an immediate check; 4 once stale, a non-dismissible top bar shows above the header with the proposed copy and \"Friss\u00edt\u00e9s most\".",
+      "answer": "1 Stale definition, 2 When it checks, 3 API header trigger, 4 Top bar"
+     }
+    ]
+   }
+  },
+  {
+   "id": "D18",
+   "expect": "pass",
+   "state": {
+    "decision": "The guard test is a component test: the real zero-svelte `Query` against a stubbed Zero client whose `materialize()` returns a controllable view.",
+    "owner_answers": [
+     {
+      "question": "G1 \u2014 Is the guard test a component test with a stubbed Zero client, or an e2e spec?",
+      "answer": "Component test (Rec.) \u2014 Real zero-svelte Query, stubbed Zero client whose materialize() returns a controllable view. Fast, deterministic, can force the {#if} reconnect case directly."
+     }
+    ]
+   }
+  }
+ ]
+}

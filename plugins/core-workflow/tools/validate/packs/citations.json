@@ -1,0 +1,26 @@
+{
+  "id": "citations",
+  "title": "Citations point at what the document claims they do",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.6,
+  "questions": {
+    "verdict": {
+      "type": "choice",
+      "instructions": {
+        "question": "Does `code`, the source at the location the document cites, support `claim`?",
+        "note": "Judge only whether the cited source says what the claim says it says. Whether the claim is a good idea is not the question."
+      },
+      "criteria": {
+        "verified": "The cited source states or plainly implies the claim. An implementer who followed the citation would find what the document promised.",
+        "unsupported": "The cited source is about something else, or is too thin to establish the claim. It does not contradict it; it simply does not carry it.",
+        "contradicted": "The cited source says something incompatible with the claim — a different value, the opposite condition, another mechanism."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "verdict",
+    "map": { "verified": "pass", "unsupported": "fail", "contradicted": "fail" },
+    "belowConfidence": "review"
+  }
+}

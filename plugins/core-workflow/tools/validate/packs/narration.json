@@ -1,0 +1,28 @@
+{
+  "id": "narration",
+  "title": "Each sentence of a runtime prompt tells the agent what to do",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "questions": {
+    "kind": {
+      "type": "choice",
+      "instructions": {
+        "question": "`sentence` is one sentence from instructions an agent executes. Does it tell the agent what to do, or explain why?",
+        "note": "A sentence that names a condition, an action, an input or an output instructs. A sentence that gives a reason, a history, or a justification explains. When `list_intro` is present, `sentence` is one item of the list that `list_intro` introduces; read it under that introduction."
+      },
+      "criteria": {
+        "instructs": "The agent can act on it: it names what to do, when, with what, or what the result must look like.",
+        "explains": "It gives the reason a rule exists, what went wrong before, or why this is better — removing it would change nothing the agent does."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "kind",
+    "map": {
+      "instructs": "pass",
+      "explains": "fail"
+    },
+    "belowConfidence": "review"
+  }
+}

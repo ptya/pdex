@@ -1,0 +1,28 @@
+{
+  "id": "history",
+  "title": "Each sentence of a developer document states the system as it is",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "questions": {
+    "tense": {
+      "type": "choice",
+      "instructions": {
+        "question": "`sentence` is one sentence from a document that tells developers how a codebase works and why. Does it state something true of the system now, or recount something that happened?",
+        "note": "A rule, the reason it holds, a limit, an instruction, an example, or a measurement given as a property of the system or of a tool it uses states. A sentence whose subject is an event — a run, a review, a spike, a decision, a bug, an earlier version, a draft, or how a rule came about — recounts, even when the event explains the rule. Tense decides between the two: a sentence in the present tense about how something behaves — a tool, a model, a diff, a fixture — states, even when it names a run or a judgment. When `list_intro` is present, `sentence` is one item of the list that `list_intro` introduces; read it under that introduction."
+      },
+      "criteria": {
+        "states": "It says what is, what to do, or why it holds, and it stays true for as long as the system does.",
+        "recounts": "It reports an event or an earlier state: something found, decided, tried, changed, measured or reviewed at some point, or how things were before."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "tense",
+    "map": {
+      "states": "pass",
+      "recounts": "fail"
+    },
+    "belowConfidence": "review"
+  }
+}

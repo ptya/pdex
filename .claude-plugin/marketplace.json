@@ -1,0 +1,11 @@
+{
+	"name": "claude-dev-workflow",
+	"owner": { "name": "Peter Szabo" },
+	"plugins": [
+		{
+			"name": "core-workflow",
+			"source": "./plugins/core-workflow",
+			"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview."
+		}
+	]
+}

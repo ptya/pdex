@@ -1,0 +1,5 @@
+config	.claude/workflow.config.json	.claude/workflow.config.local.json	keep
+rule	.claude/rules/<name>.md	.claude/rules/<name>.local.md	copy
+text	CLAUDE.md	CLAUDE.local.md	copy
+extension	.claude/workflow/<name>.md	.claude/workflow/<name>.local.md	copy
+kit	.claude/skills/verifier-<name>/	.claude/skills/verifier-<name>/	copy

@@ -1,0 +1,29 @@
+{
+  "id": "specs",
+  "title": "A task spec a zero-context agent can execute and prove done",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "questions": {
+    "acceptance_mechanical": {
+      "type": "noul",
+      "instructions": "Could a machine decide, with no human judgment, whether this spec's Acceptance criteria are met?",
+      "criteria": {
+        "true": "Every criterion names a concrete observable — a value, a status code, a count, a table state, a named test that passes.",
+        "false": "At least one criterion needs a person to judge it: clear, fast, friendly, responsive, looks right, reduces confusion."
+      }
+    },
+    "verification_runnable": {
+      "type": "noul",
+      "instructions": "Does this spec's Verification field name a literal command someone could run?",
+      "criteria": {
+        "true": "It gives an actual command line, such as a test or check invocation.",
+        "false": "It describes an activity — look at it, confirm it works, check it renders — without naming a command."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "nouls",
+    "failBelow": { "acceptance_mechanical": 0.5, "verification_runnable": 0.5 },
+    "onFail": "fail"
+  }
+}
