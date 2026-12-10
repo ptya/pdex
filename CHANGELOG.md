@@ -10,6 +10,10 @@ described by its commit message.
   when `SIGPIPE` is ignored.
 - With `SIGPIPE` ignored, as on a GitHub runner, `install-rule.sh` no longer prints a `sed`
   broken-pipe line when it compares a copy that differs from the rule.
+- `review` stops with "no reviewer" only when Step 2 picked none, its `reviewer-api` and
+  whole-diff rules included, so a changed server route in a project with an empty `stacks` still
+  gets `reviewer-api`. `handoff` names a config that does not parse and jq's parse error to the
+  owner, reads every field as `null`, and takes the session's findings as the whole list.
 - `review --worktree <dir>` runs the config and rule-file lookups from `<dir>` and gives reviewers
   absolute rule-file paths, so a worktree whose branch changes the config or a rule file is
   reviewed by its own; in a linked worktree `lead` and

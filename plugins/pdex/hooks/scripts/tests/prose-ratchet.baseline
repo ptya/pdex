@@ -53,7 +53,7 @@ shared	agents/reviewer-zero.md	147
 shared	skills/commit/SKILL.md	123
 shared	skills/debug/SKILL.md	143
 shared	skills/finalize-plan/SKILL.md	183
-shared	skills/handoff/SKILL.md	60
+shared	skills/handoff/SKILL.md	50
 shared	skills/help/SKILL.md	14
 shared	skills/init/references/slots/commit.message-convention.md	12
 shared	skills/init/references/slots/finalize-plan.reuse-inventory.md	12
