@@ -27,11 +27,15 @@ A marker is a whole line (a trailing CR is ignored): begin is
 "<!-- pdex personal-setup begin v<anything> -->", end is
 "<!-- pdex personal-setup end -->". Text before or after on the line makes it no marker.
 The written span has LF line endings.
+A link at the target, or a chain of links, is followed to the file at its end; that file is
+replaced and every link stays a link. A link to an absent file creates that file when its folder
+exists.
 
 Check mode: exit 0 span equals block, 1 differs (prints "differs: v<old>"), 2 no markers
 (or no file), 3 broken markers.
 
-Other exits: 2 usage error, 4 file unreadable or unwritable, or its directory not creatable.
+Other exits: 2 usage error, 4 file unreadable or unwritable, its directory not creatable, a link
+whose absent target lies in a folder that does not exist, or more than 40 links or a loop.
 USAGE
 }
 
@@ -77,6 +81,18 @@ fi
 printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || die 2 "version is not x.y.z: $version"
 [ -f "$template" ] || die 2 "template not found: $template"
 
+target=$file
+hops=0
+while [ -L "$target" ]; do
+	hops=$((hops + 1))
+	[ "$hops" -le 40 ] || die 4 "cannot write $file: more than 40 symbolic links, or a loop"
+	link=$(readlink "$target") || die 4 "cannot read the symbolic link $target"
+	case "$link" in
+		/*) target=$link ;;
+		*) target=$(dirname "$target")/$link ;;
+	esac
+done
+
 work=$(mktemp -d "${TMPDIR:-/tmp}/imprint.XXXXXX") || die 4 "cannot create a temp directory"
 tmp_target=
 trap 'rm -r -f "$work"; [ -z "$tmp_target" ] || rm -f "$tmp_target"' EXIT
@@ -97,9 +113,9 @@ printf '%s\n' "$first" | grep -Eq "$BEGIN_RE" || die 2 "template's first line is
 [ "$last" = "$END_LINE" ] || die 2 "template's last line is not the end marker"
 
 state=absent
-if [ -e "$file" ]; then
-	[ -r "$file" ] || die 4 "cannot read $file"
-	cp "$file" "$work/orig" || die 4 "cannot read $file"
+if [ -e "$target" ]; then
+	[ -r "$target" ] || die 4 "cannot read $file"
+	cp "$target" "$work/orig" || die 4 "cannot read $file"
 	state=present
 elif [ "$check" = 1 ]; then
 	exit 2
@@ -176,17 +192,21 @@ else
 	fi
 fi
 
-dir=$(dirname "$file")
-mkdir -p "$dir" 2>/dev/null || die 4 "cannot create $dir"
+dir=$(dirname "$target")
+if [ "$target" = "$file" ]; then
+	mkdir -p "$dir" 2>/dev/null || die 4 "cannot create $dir"
+else
+	[ -d "$dir" ] || die 4 "cannot write $file: the folder of its link target does not exist: $dir"
+fi
 if [ "$state" = present ]; then
-	[ -w "$file" ] || die 4 "cannot write $file"
+	[ -w "$target" ] || die 4 "cannot write $file"
 fi
 # Same directory as the target, so the final mv is a rename and a failure leaves the file intact.
-tmp_target="$file.imprint.$$"
+tmp_target="$target.imprint.$$"
 if [ "$state" = present ]; then
-	cp -p "$file" "$tmp_target" 2>/dev/null || die 4 "cannot write $file"
+	cp -p "$target" "$tmp_target" 2>/dev/null || die 4 "cannot write $file"
 fi
 cat "$work/new" >"$tmp_target" 2>/dev/null || die 4 "cannot write $file"
-mv "$tmp_target" "$file" 2>/dev/null || die 4 "cannot write $file"
+mv "$tmp_target" "$target" 2>/dev/null || die 4 "cannot write $file"
 tmp_target=
 echo "$msg"

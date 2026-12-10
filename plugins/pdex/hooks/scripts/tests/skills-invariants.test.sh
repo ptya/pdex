@@ -2747,6 +2747,46 @@ for agent in api auth database design django e2e react svelte zero; do
 	record "reviewer-$agent tells no reviewer to find a rule file with Grep" $? "$grep_units"
 done
 
+# --- A pack and its reviewer agent agree: every file has a reviewer, a documented exception passes ---
+# md_section <file> <heading line> — the section under that heading, flattened to one line.
+md_section() { awk -v h="$2" '$0 == h { on = 1; next } /^## / { on = 0 } on' "$1" | flat; }
+# md_items <file> <phrase> — each paragraph or list item holding the phrase, one per line.
+md_items() {
+	awk -v p="$2" '
+		function flush() { u = unit; gsub(/[[:space:]]+/, " ", u); if (index(u, p)) print u; unit = "" }
+		/^[[:space:]]*$/ { flush(); next }
+		/^[[:space:]]*- / { flush() }
+		{ unit = unit " " $0 }
+		END { flush() }' "$1"
+}
+
+# review drops a file a rule file puts out of review scope, so such a note on migrations leaves
+# them with no reviewer at all.
+! grep -qi 'out of review scope' "$STACKS/django.md" &&
+	md_section "$STACKS/django.md" '## Migrations' | grep -q 'reviewer-database'
+record "django.md puts no file out of review scope, and its Migrations section names reviewer-database" $?
+md_section "$PLUGIN/agents/reviewer-database.md" '## Scope' | grep -q 'Django migration' &&
+	grep -q 'dropping migrations' "$PLUGIN/agents/reviewer-django.md"
+record "reviewer-database's Scope takes Django migrations, and reviewer-django still drops them" $?
+
+samesite_items=$(md_items "$PLUGIN/agents/reviewer-auth.md" 'sameSite')
+samesite_bad=$(printf '%s\n' "$samesite_items" | grep -v "'none'.*Secure.*rule file records")
+[ "$(printf '%s\n' "$samesite_items" | grep -c .)" -ge 2 ] && [ -z "$samesite_bad" ]
+record "each sameSite item of reviewer-auth accepts 'none' with Secure that the auth rule file records" $? \
+	"$samesite_bad"
+
+e2e_skip=$(md_section "$STACKS/e2e.md" '## When a feature has no UI yet')
+e2e_item=$(md_items "$PLUGIN/agents/reviewer-e2e.md" "UI doesn't exist yet")
+skip_reason_only() { printf '%s\n' "$1" | grep -q "skip call's reason" && ! printf '%s\n' "$1" | grep -qiw 'note'; }
+skip_reason_only "$e2e_skip"
+record "e2e.md puts a skipped scenario's bug reference in the skip call's reason, not a note" $? "$e2e_skip"
+skip_reason_only "$e2e_item"
+record "reviewer-e2e asks for the bug reference in the skip call's reason, not a note" $? "$e2e_item"
+
+md_section "$PLUGIN/agents/reviewer-design.md" '## Process' | grep -q 'inline style props' &&
+	md_section "$PLUGIN/agents/reviewer-design.md" '## Process' | grep -q 'CSS-in-JS'
+record "reviewer-design's Process reviews inline style props and CSS-in-JS" $?
+
 # --- Pointing at `update` to fill a `null` field must also say to name it ---
 # A `null` is a recorded answer: Step 2 never raises it and Step 4 never re-asks it, so "run
 # /pdex:update" on its own lands the user on a question-free run with the field still

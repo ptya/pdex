@@ -57,9 +57,9 @@ reading of the diff isn't a pass.
 
 ## When a feature has no UI yet
 
-Don't fake it with a shortcut. Skip that scenario and note the gap in the test file (reference the
-tracked bug/finding), or test only the subset reachable through the real UI today. Extend it once
-the UI ships.
+Don't fake it with a shortcut. Skip that scenario with the tracked bug/finding in the skip call's
+reason text, not in a comment: `test.skip(..., 'no UI yet: BUG-7')`. Or test only the subset
+reachable through the real UI today. Extend it once the UI ships.
 
 <!-- pdex:review reads this heading verbatim to route reviewers — keep it intact if you edit this file -->
 ## Reviewer

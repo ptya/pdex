@@ -24,7 +24,8 @@ judgment: routes/middleware handling login, session, OAuth callbacks, or cookie 
 - [ ] Session tokens are HttpOnly and Secure
 - [ ] Session expiry is enforced
 - [ ] Logout invalidates the server-side session record (not just deletes the cookie)
-- [ ] `sameSite: 'lax'` or `'strict'` on session cookie
+- [ ] `sameSite: 'lax'` or `'strict'` on session cookie. Accept `'none'` with `Secure` only when
+      the `auth` rule file records the cross-site or embedded exception; flag it otherwise
 
 ### Input Security
 
@@ -43,7 +44,8 @@ judgment: routes/middleware handling login, session, OAuth callbacks, or cookie 
 
 - [ ] `httpOnly: true`
 - [ ] `secure: true` (HTTPS only in production)
-- [ ] `sameSite: 'lax'` or `'strict'`
+- [ ] `sameSite: 'lax'` or `'strict'`, or `'none'` plus `Secure` where the `auth` rule file records
+      that exception
 - [ ] Appropriate expiration set
 
 ### OAuth Flow

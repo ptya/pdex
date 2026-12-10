@@ -15,6 +15,14 @@ described by its commit message.
   project, or an env file, as unreadable and send none of it; the writers of the settings file,
   the `## Workflow` block and the `.gitignore` block refuse anything planted at their temp file's
   name, and the pack renderer refuses a link at `--out`.
+- Packs and reviewers agree on who reviews what: `reviewer-database` reviews Django migrations
+  (the django pack no longer puts them out of review scope); `reviewer-auth` accepts
+  `sameSite: 'none'` with `Secure` when the project's auth rule file records that exception;
+  the e2e pack and `reviewer-e2e` put a skipped scenario's bug reference in the skip call's
+  reason, not in a comment; `reviewer-design` reviews inline style props and CSS-in-JS in a
+  component file without a style block. `/pdex:personal-setup` writes through a linked personal
+  `CLAUDE.md`, a chain of links included: the file at the end takes the block and every link
+  stays a link.
 - The plugin is renamed `pdex`, and its marketplace `pdex` (github.com/ptya/pdex). Every name
   follows: commands are `/pdex:<skill>`, the plugin key is `pdex@pdex`, environment variables
   start with `PDEX_`, the plan store is `~/.claude-pdex/`, the validator cache `~/.cache/pdex/`,

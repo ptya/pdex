@@ -27,8 +27,8 @@ browser/UI session. The checklist below is framework-agnostic — apply it whate
       would. Grep the changed test files for DB-client or internal-service imports.
 - [ ] The only sanctioned bypass is the project's documented auth-setup entry point (named in
       the `e2e` rule file), used for login only — never for seeding domain data.
-- [ ] A scenario whose UI doesn't exist yet is skipped with a note referencing the tracked gap —
-      never faked via a DB/API shortcut.
+- [ ] A scenario whose UI doesn't exist yet is skipped, never faked via a DB/API shortcut. The
+      skip call's reason names the tracked gap, not a comment.
 
 ### Locators & Waits
 

@@ -20,6 +20,7 @@ as "should be a token." Otherwise use judgment on stylesheet files and component
 - All stylesheet files
 - Style blocks inside components — you review styling only, not component logic (that's the
   Svelte/component reviewer's job)
+- Inline style props and CSS-in-JS in component files without a style block
 
 ## Checklist
 
@@ -77,8 +78,10 @@ as "should be a token." Otherwise use judgment on stylesheet files and component
    changed files from `git status` that match your `## Scope`.
 2. For each changed file:
    - Run `git diff HEAD -- <filepath>`
-   - For component files: focus exclusively on the style-block changes; skip script/template
-     sections
+   - For a component file with a style block: focus exclusively on the style-block changes; skip
+     script/template sections
+   - For a component file without a style block: review its inline style props and CSS-in-JS for
+     hardcoded values; the rest of the file stays out of your scope
    - Apply every checklist item above
 
 ## Output Format
