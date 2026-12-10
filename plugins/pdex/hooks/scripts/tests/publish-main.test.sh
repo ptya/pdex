@@ -5,6 +5,11 @@
 #   * THE FIRST RELEASE IS ONE ROOT COMMIT whose tree is build-main.sh's output; THE NEXT ADDS
 #     EXACTLY ONE COMMIT on top of it.
 #   * A TAG NOT ON dev AND A TAG WHOSE VERSION DIFFERS FROM plugin.json ARE REFUSED, and main stays.
+#   * A VERSION NOT GREATER THAN main's, BY NUMERIC X.Y.Z ORDER, IS REFUSED, and so is a tag or a
+#     main version not in X.Y.Z form.
+#   * THE build-main.sh BESIDE THE TOOL BUILDS THE TAG, never the tag's own copy.
+#   * THE RELEASE WORKFLOW HOLDS A READ-ONLY TOKEN AND RUNS dev's COPY OF THE RELEASE SCRIPTS, shown by
+#     running its publish step on a checkout of a tag whose own scripts fail.
 #   * THE CALLER'S BRANCH, HEAD AND WORKING TREE, AND THE REMOTE'S dev, ARE UNCHANGED by any run,
 #     and no temporary folder or worktree is left behind.
 # It no-ops where the tool is absent, as in a consumer's copy of the plugin.
@@ -158,5 +163,85 @@ check "$second" "$(git -C "$T/remote.git" rev-parse main)" "a version mismatch l
 publish "no such tag" v9.9.9
 check 2 "$rc" "a tag that does not exist is refused"
 
-require_min_assertions 41
+# ── 5. Version order against main ───────────────────────────────────────────────────────────────
+publish "same version again" v1.1.0
+check 2 "$rc" "a tag equal to main's version is refused: $out"
+check_contains "not greater than" "$out" "the refusal names the version order"
+check "$second" "$(git -C "$T/remote.git" rev-parse main)" "an equal version leaves main unchanged"
+
+publish "lower version" v1.0.0
+check 2 "$rc" "a tag lower than main's version is refused: $out"
+check "$second" "$(git -C "$T/remote.git" rev-parse main)" "a lower version leaves main unchanged"
+
+set_version 1.10.0 && commit_tag ten v1.10.0 && git -C "$A" push -q origin dev && fetch_tags
+publish "two-digit minor" v1.10.0
+check 0 "$rc" "a greater version releases: $out"
+ten=$(git -C "$T/remote.git" rev-parse main)
+
+set_version 1.9.0 && commit_tag nine v1.9.0 && git -C "$A" push -q origin dev && fetch_tags
+publish "lower by number, higher by string" v1.9.0
+check 2 "$rc" "1.9.0 after 1.10.0 is refused, though it sorts higher as a string: $out"
+check "$ten" "$(git -C "$T/remote.git" rev-parse main)" "a numerically lower version leaves main unchanged"
+
+set_version 1.11 && commit_tag short v1.11 && git -C "$A" push -q origin dev && fetch_tags
+publish "tag not X.Y.Z" v1.11
+check 2 "$rc" "a tag not in X.Y.Z form is refused: $out"
+check "$ten" "$(git -C "$T/remote.git" rev-parse main)" "a tag not in X.Y.Z form leaves main unchanged"
+
+set_version 1.10.1 && commit_tag patch v1.10.1 && git -C "$A" push -q origin dev && fetch_tags
+publish "one patch above" v1.10.1
+check 0 "$rc" "a tag one patch above main's version releases: $out"
+check "$ten" "$(git -C "$T/remote.git" rev-parse main^)" "the patch release sits on the previous one"
+expect_tree "one patch above" v1.10.1
+
+# ── 6. The build-main.sh beside the tool builds the tag ─────────────────────────────────────────
+# poison <file> — a release script that leaves a marker and fails.
+poison() { printf '#!/bin/sh\n: >"%s/marker"\nexit 1\n' "$T" >"$1"; }
+poison "$A/tools/release/build-main.sh" && poison "$A/tools/release/publish-main.sh"
+set_version 1.10.2 && commit_tag poisoned v1.10.2 && git -C "$A" push -q origin dev && fetch_tags
+publish "the tag's own build-main.sh fails" v1.10.2
+check 0 "$rc" "a tag whose own build-main.sh fails still releases: $out"
+[ ! -e "$T/marker" ]
+record "the tag's own build-main.sh never runs" $?
+expect_tree "the tag's own build-main.sh fails" v1.10.2
+
+# ── 7. The release workflow ─────────────────────────────────────────────────────────────────────
+WF="$ROOT/.github/workflows/release.yml"
+grep -q '^  contents: read$' "$WF"
+record "the release workflow's token is contents: read" $?
+! grep -q 'contents: write' "$WF"
+record "the release workflow grants no contents: write" $?
+check_contains 'origin/dev' "$(cat "$WF")" "the release workflow takes the release scripts from origin/dev"
+
+# The publish step runs on a checkout that fetched only the tag; the tag holds failing scripts.
+set_version 1.10.3 && commit_tag dry v1.10.3
+cp "$TOOL" "$BUILD" "$A/tools/release/" && git -C "$A" add -A && git -C "$A" commit -qm restore \
+	&& git -C "$A" push -q origin dev && fetch_tags
+C="$T/ci"
+git init -q "$C" && git -C "$C" remote add origin "$T/remote.git" \
+	&& git -C "$C" fetch -q origin "+refs/tags/v1.10.3:refs/tags/v1.10.3" && git -C "$C" checkout -q --detach v1.10.3
+record "fixture: a checkout of the tag alone" $?
+sed -n '/^      - name: publish$/,$p' "$WF" | sed -n '/^        run: |$/,$p' | sed '1d; s/^          //' >"$T/step.sh"
+[ -s "$T/step.sh" ]
+record "the release workflow has a publish step with a run block" $?
+mkdir "$T/runner"
+out=$(cd "$C" && RUNNER_TEMP="$T/runner" GITHUB_REF_NAME=v1.10.3 sh -e "$T/step.sh" 2>&1)
+check 0 $? "the workflow's publish step releases the tag: $out"
+[ ! -e "$T/marker" ]
+record "the workflow's publish step runs none of the tag's release scripts" $?
+check "Release v1.10.3" "$(git -C "$T/remote.git" log -1 --format=%s main)" "the workflow's publish step pushed the tag's release"
+expect_tree "workflow publish step" v1.10.3
+
+# ── 8. A main version not in X.Y.Z form ─────────────────────────────────────────────────────────
+git -C "$A" fetch -q origin main && git -C "$A" checkout -q -b onmain origin/main \
+	&& printf '{ "version": "1.10" }\n' >"$A/plugins/pdex/.claude-plugin/plugin.json" \
+	&& git -C "$A" commit -qam odd && git -C "$A" push -q origin onmain:main && git -C "$A" checkout -q dev
+record "fixture: main's plugin.json holds a version not in X.Y.Z form" $?
+odd=$(git -C "$T/remote.git" rev-parse main)
+set_version 1.10.4 && commit_tag four v1.10.4 && git -C "$A" push -q origin dev && fetch_tags
+publish "main's version not X.Y.Z" v1.10.4
+check 2 "$rc" "a main version not in X.Y.Z form is refused: $out"
+check "$odd" "$(git -C "$T/remote.git" rev-parse main)" "a main version not in X.Y.Z form leaves main unchanged"
+
+require_min_assertions 93
 report_and_exit

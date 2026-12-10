@@ -132,7 +132,7 @@ writes on request, or you write by hand, from the slot's definition and register
 conventions the consuming skill applies, and can never relax its built-in gates or verdicts. See the
 plugin `README.md` for the shipped slot list.
 
-See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full contributor guide — design invariants, how
+See [`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md) for the full contributor guide — design invariants, how
 to add a skill/pack/agent/hook, and what you (and anyone else who installed this plugin) must do
 after changing anything here.
 
@@ -147,8 +147,8 @@ after changing anything here.
    project's config lists by reading the `## Reviewer` section of that stack's rendered rule file,
    whose path the config lookup prints. In a project that already ran `init`,
    `/pdex:update` lists the new pack and renders it when asked. Add the changelog line
-   CONTRIBUTING's "Publishing a change" asks for; what a project that installed the plugin does to see
-   the change is its "What CONSUMERS need to do".
+   [CONTRIBUTING's "Publishing a change"](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md#publishing-a-change) asks for; what a project that installed the plugin does to see
+   the change is its ["What CONSUMERS need to do"](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md#what-consumers-need-to-do).
 
 ## Security
 
@@ -159,6 +159,8 @@ would its `.claude/settings.json`; to turn pdex off for one project, set `pdex@p
 that project's `.claude/settings.local.json`.
 
 ## Repo layout
+
+Entries marked dev-only are on the [`dev` branch](https://github.com/ptya/pdex/tree/dev) only.
 
 ```
 .claude-plugin/marketplace.json      — the marketplace definition
@@ -203,7 +205,7 @@ plugins/pdex/
       tests/                         — this plugin's own regression suite (dev-only, not wired
                                         as a runtime hook — run manually with run-all.sh)
     mods/                            — the function-hook mod: in-process verify summaries and
-                                        the status band (tests/ run by mods.test.sh)
+                                        the status band (dev-only tests/ run by mods.test.sh)
   types/index.d.ts                   — the mod's state contract (plugin.json `types`)
 tools/skill-usage.sh                 — dev-only: which skills actually ran, through which
                                         channel, and which never ran at all

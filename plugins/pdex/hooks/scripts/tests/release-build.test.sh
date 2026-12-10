@@ -3,10 +3,12 @@
 #
 # What this file pins:
 #   * THE TOP LEVEL IS EXACTLY THE PUBLIC LIST, and CONTRIBUTING.md is the short note.
-#   * NO tests FOLDER AT ANY DEPTH, and every other tracked plugin file is there, byte-identical
-#     and with its mode, and nothing else is.
+#   * NO tests FOLDER AND NO *.test.* FILE AT ANY DEPTH, and every other tracked plugin file is
+#     there, byte-identical and with its mode, and nothing else is.
 #   * AN UNTRACKED OR IGNORED FILE IS NEVER COPIED, and a tracked file comes from the working tree.
 #   * A NON-EMPTY --out IS REFUSED.
+#   * NO SHIPPED MARKDOWN FILE POINTS AT A TRACKED FILE THE BUILT TREE LACKS; dev-only material is
+#     linked in full on the dev branch.
 # It no-ops where the tool is absent, as in a consumer's copy of the plugin.
 # Run directly: sh hooks/scripts/tests/release-build.test.sh
 
@@ -59,14 +61,16 @@ check ".claude-plugin CHANGELOG.md CONTRIBUTING.md LICENSE README.md RUNTIME-PRO
 
 found=$(cd "$OUT" && find . -name tests)
 check "" "$found" "no folder named tests exists anywhere in the built tree"
+found=$(cd "$OUT" && find . -name '*.test.*' ! -type d)
+check "" "$found" "no file named *.test.* exists anywhere in the built tree"
 
-(cd "$ROOT" && git ls-files plugins) | grep -v -e '/tests/' >"$T/want" || true
+(cd "$ROOT" && git ls-files plugins) | grep -v -e '/tests/' -e '/[^/]*\.test\.[^/]*$' >"$T/want" || true
 [ -s "$T/want" ]
-record "this repository tracks plugin files outside tests folders" $?
+record "this repository tracks plugin files outside tests folders and test files" $?
 (cd "$OUT" && find plugins ! -type d) | LC_ALL=C sort >"$T/have"
 LC_ALL=C sort -o "$T/want" "$T/want"
 diff "$T/want" "$T/have" >"$T/diff" 2>&1
-record "the built plugins/ holds exactly the tracked plugin files outside tests folders" $? "$(head -5 "$T/diff")"
+record "the built plugins/ holds exactly the tracked plugin files outside tests folders and test files" $? "$(head -5 "$T/diff")"
 
 differ=""
 unexec=""
@@ -74,7 +78,7 @@ while IFS= read -r f; do
 	cmp -s "$ROOT/$f" "$OUT/$f" || differ="$differ $f"
 	if [ -x "$ROOT/$f" ] && [ ! -x "$OUT/$f" ]; then unexec="$unexec $f"; fi
 done <"$T/want"
-check "" "$differ" "every tracked plugin file outside tests folders is byte-identical in the built tree"
+check "" "$differ" "every tracked plugin file outside tests folders and test files is byte-identical in the built tree"
 check "" "$unexec" "every executable plugin file stays executable in the built tree"
 
 for f in README.md LICENSE CHANGELOG.md RUNTIME-PROSE.md .claude-plugin/marketplace.json; do
@@ -88,6 +92,76 @@ jq empty "$OUT/.claude-plugin/marketplace.json" 2>/dev/null
 record "the built marketplace.json parses" $?
 jq empty "$OUT/plugins/pdex/.claude-plugin/plugin.json" 2>/dev/null
 record "the built plugin.json parses" $?
+
+# ── 2b. Shipped documents point at nothing main lacks ───────────────────────────────────────────
+# A backticked word or relative link in a built *.md, resolved from the root, the doc's folder or
+# plugins/pdex/, that is tracked here and absent there. CLAUDE.md, .gitignore, package files and
+# .claude/ are skipped: the docs use them for a consuming project's own files.
+(cd "$ROOT" && git ls-files) >"$T/tracked"
+dead_pointers() {
+	(cd "$1" && find . | sed 's|^\./||') >"$T/present"
+	(cd "$1" && find . -name '*.md' ! -type d | sed 's|^\./||' | LC_ALL=C sort) >"$T/docs"
+	(cd "$1" && tr '\n' '\0' <"$T/docs" | xargs -0 awk -v TR="$T/tracked" -v PR="$T/present" '
+	function norm(p,   a, k, m, n, i, o) {
+		m = split(p, a, "/"); n = 0
+		for (i = 1; i <= m; i++) {
+			if (a[i] == "" || a[i] == ".") continue
+			if (a[i] == "..") { if (n > 0) n--; continue }
+			k[++n] = a[i]
+		}
+		o = ""; for (i = 1; i <= n; i++) o = (o == "" ? k[i] : o "/" k[i]); return o
+	}
+	function check(tok,   b, dir, hit, here, i, p) {
+		if (tok ~ /:\/\// || tok ~ /^[\/~#]/ || tok ~ /^mailto:/) return
+		sub(/#.*/, "", tok); sub(/\/$/, "", tok)
+		if (tok == "") return
+		dir = FILENAME; if (dir ~ /\//) sub(/\/[^\/]*$/, "/", dir); else dir = ""
+		split("|" dir "|plugins/pdex/", b, "|")
+		hit = 0; here = 0
+		for (i = 1; i <= 3; i++) {
+			p = norm(b[i] tok); if (p == "") continue
+			if (p in present) here = 1
+			if ((p in tracked) && p !~ /^(CLAUDE\.md|\.gitignore|package(-lock)?\.json|\.claude(\/.*)?)$/) hit = 1
+		}
+		if (hit && !here) printf "%s:%d: %s\n", FILENAME, FNR, tok
+	}
+	BEGIN {
+		while ((getline l < TR) > 0) {
+			tracked[l] = 1; n = split(l, a, "/"); d = ""
+			for (i = 1; i < n; i++) { d = (d == "" ? a[i] : d "/" a[i]); tracked[d] = 1 }
+		}
+		while ((getline l < PR) > 0) present[l] = 1
+	}
+	{
+		s = $0
+		while (match(s, /\]\([^)]*\)/)) { check(substr(s, RSTART + 2, RLENGTH - 3)); s = substr(s, RSTART + RLENGTH) }
+		s = $0
+		gsub(/\[[^]]*\]\([a-z]+:\/\/[^)]*\)/, "", s)
+		while (match(s, /`[^`]+`/)) {
+			n = split(substr(s, RSTART + 1, RLENGTH - 2), w, /[ \t]+/)
+			for (j = 1; j <= n; j++) if (w[j] != "") check(w[j])
+			s = substr(s, RSTART + RLENGTH)
+		}
+	}')
+}
+dead=$(dead_pointers "$OUT")
+check "" "$dead" "no shipped Markdown file names a tracked file or folder the built tree lacks"
+for f in README.md plugins/pdex/README.md RUNTIME-PROSE.md CHANGELOG.md; do
+	grep -qxF "$f" "$T/docs"
+	record "the pointer check reads the shipped $f" $?
+done
+
+P="$T/pointers"
+cp -pR "$OUT" "$P"
+printf '%s\n' 'See `hooks/scripts/tests/run-all.sh`.' >>"$P/plugins/pdex/README.md"
+check_contains 'plugins/pdex/README.md:' "$(dead_pointers "$P")" "a restored dev-only backticked path is flagged"
+cp "$OUT/README.md" "$P/README.md"
+printf '%s\n' 'See [usage](tools/skill-usage.sh).' >>"$P/README.md"
+check_contains 'README.md:' "$(dead_pointers "$P" | grep -v '^plugins/')" "a relative link to a dev-only file is flagged"
+cp "$OUT/README.md" "$P/README.md"
+cp "$OUT/plugins/pdex/README.md" "$P/plugins/pdex/README.md"
+printf '%s\n' 'See [usage](https://github.com/ptya/pdex/blob/dev/tools/skill-usage.sh) and `CLAUDE.md`.' >>"$P/README.md"
+check "" "$(dead_pointers "$P")" "a full https link and a consuming project's CLAUDE.md are not flagged"
 
 # ── 3. --out must be new or empty ───────────────────────────────────────────────────────────────
 mkdir "$T/full" && : >"$T/full/keep"
@@ -106,7 +180,7 @@ check 0 $? "an empty --out directory is accepted"
 R="$T/repo"
 mkdir -p "$R/.claude-plugin" "$R/plugins/p/tests" "$R/plugins/p/sub/tests" "$R/tools/release" "$R/evals"
 for f in README.md LICENSE CHANGELOG.md RUNTIME-PROSE.md CLAUDE.md CONTRIBUTING.md evals/case.md \
-	plugins/p/tests/t.sh plugins/p/sub/tests/deep.md plugins/p/sub/keep.md; do
+	plugins/p/tests/t.sh plugins/p/sub/tests/deep.md plugins/p/sub/keep.md plugins/p/sub/rule.test.mjs; do
 	echo "$f" >"$R/$f"
 done
 echo '{}' >"$R/.claude-plugin/marketplace.json"
@@ -128,6 +202,8 @@ check "plugins/p/run.sh plugins/p/sub/keep.md " "$(cd "$FO" && find plugins -typ
 record "an untracked file under plugins/ is not copied" $?
 [ ! -e "$FO/plugins/p/debug.log" ]
 record "an ignored file under plugins/ is not copied" $?
+[ ! -e "$FO/plugins/p/sub/rule.test.mjs" ]
+record "a tracked *.test.* file outside a tests folder is not copied" $?
 check "edited" "$(cat "$FO/plugins/p/sub/keep.md" 2>/dev/null)" "a tracked file is copied from the working tree"
 check "note" "$(cat "$FO/CONTRIBUTING.md" 2>/dev/null)" "the fixture's CONTRIBUTING.md is its note"
 [ ! -e "$FO/CLAUDE.md" ] && [ ! -e "$FO/evals" ] && [ ! -e "$FO/tools" ] && [ ! -e "$FO/.gitignore" ]
@@ -136,5 +212,5 @@ record "dev-only files outside the public list are not copied" $?
 sh "$TOOL" --from "$R/plugins" --out "$T/sub-built" >/dev/null 2>&1
 check 1 $? "a --from below the top level of its work tree is refused"
 
-require_min_assertions 32
+require_min_assertions 43
 report_and_exit

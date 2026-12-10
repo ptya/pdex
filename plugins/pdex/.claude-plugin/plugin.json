@@ -3,6 +3,8 @@
 	"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview.",
 	"version": "0.58.2",
 	"author": { "name": "Peter Szabo" },
+	"homepage": "https://github.com/ptya/pdex",
+	"repository": "https://github.com/ptya/pdex",
 	"license": "MIT",
 	"types": "./types/index.d.ts"
 }

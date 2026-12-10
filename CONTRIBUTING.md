@@ -2431,19 +2431,22 @@ branches on it: `update` decides staleness by drift, never by comparing versions
 
 `main` is built from `dev` by the release workflow on a version tag. It takes no pull requests.
 
-- `.github/workflows/release.yml` runs `tools/release/publish-main.sh` on a `v*` tag: it refuses a
-  tag not on `dev` or unequal to `plugin.json`'s version, then pushes the build as one `main` commit.
+- `.github/workflows/release.yml` runs `dev`'s copy of `tools/release/` on a `v*` tag, never the
+  tag's, with a read-only token. `publish-main.sh` refuses a tag not on `dev`, unequal to
+  `plugin.json`'s version, or not greater than `main`'s version by numeric `X.Y.Z` order; a
+  version not in `X.Y.Z` form is refused. It builds the tag with the `build-main.sh` beside
+  itself and pushes the build as one `main` commit.
   It pushes over the deploy key in the repository secret `RELEASE_DEPLOY_KEY`: `main`'s ruleset
   lets only deploy keys write it, and `dev`'s lets none.
 - `.github/workflows/suite.yml` runs `tools/ci/run-suite.sh`, which reruns each failed file alone.
 - `tools/release/build-main.sh` builds the tree. It copies only files git tracks, from the
   working tree, with their modes: the marketplace file, `plugins/` without any folder named
-  `tests`, `README.md`, `LICENSE`, `CHANGELOG.md`, `RUNTIME-PROSE.md`, and
+  `tests` or any file named `*.test.*`, `README.md`, `LICENSE`, `CHANGELOG.md`, `RUNTIME-PROSE.md`, and
   `tools/release/CONTRIBUTING-main.md` as `CONTRIBUTING.md`.
 - An untracked or ignored file never reaches the output. The script refuses an output folder
   that is not empty and a source below the top of its work tree.
-- `release-build.test.sh` holds the top-level list, the absence of `tests` folders and the
-  byte-identity of every other tracked plugin file. A new file that must reach `main` changes the
+- `release-build.test.sh` holds the top-level list, the absence of `tests` folders and
+  `*.test.*` files, and the byte-identity of every other tracked plugin file. A new file that must reach `main` changes the
   script and that test together.
 
 ## What CONSUMERS need to do
