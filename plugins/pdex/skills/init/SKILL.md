@@ -131,9 +131,10 @@ For each confirmed stack, read `skills/init/stacks/<stack>.md` (relative to this
 find its `{{PLACEHOLDER}}` tokens. Ask the user for each one, pre-filling a suggested value from
 Step 1's detection where plausible (e.g. if `package.json` names the workspace directory), but
 always ask — don't silently accept a guess. If the owner doesn't know yet or hasn't decided, accept
-"skip" for any token, in the body or in `paths:`, and record no value for it. A value the
+"skip" for any token, in the body or in `paths:`, and record no value for it. Step 6 records the skip in `packDeclines` as
+`references/config-schema.md` says. A value the
 config already holds stays. Step 7 then writes
-no rule file for that stack, and the next `/pdex:update` asks for the value again. For a `paths:`
+no rule file for that stack. For a `paths:`
 token, also offer to leave the stack out of `stacks` for now.
 
 **A token that appears inside a pack's `paths:` frontmatter needs a real repo-relative path, not a

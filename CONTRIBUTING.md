@@ -567,7 +567,30 @@ codes. This guide holds only the rules a change to a script must keep.
   run, so Step 3's stops do not apply when the user came to change something.
 - Step 5 relays a pack's hook advisory whenever a pack is added: Step 9 wires no hook, so an
   advisory not relayed then is lost.
-- Step 2 calls a pack drift for unbound paths only on `paths checked: 0 bound / <m> unbound`.
+- Step 2 renders into a `mktemp -d` folder outside the project: a scratch file inside it shows in
+  `git status`, can be committed, and is read by the project's own tools. Step 7 acts on its own
+  render's exits by Step 2's table, so the two renders of one pack cannot be handled apart.
+- A kept mutating `check` converges: Step 6 records it as `checkMutationAck`, and Step 2 stops
+  flagging it until `commands.check` changes. A re-asked path token defaults to the rule's own
+  glob, because a different answer churns the pack's `paths:` block on the next render.
+- A no-op run must be cheap and ask nothing; a restamp is no decision the owner makes.
+- `update` re-opens a recorded value on its own only in the grid's stale cases; anything else
+  recorded changes only when the user names it (Step 5). Step 0 never says "run init" on a config
+  that does not parse: a re-init discards the answers the owner typed. A `checkMutationAck` that
+  differs from `commands.check` re-opens the check, so a changed command is inspected again.
+- A project-only hunk never reaches Step 2's classification: it is absent from the template, not
+  gained by it. A hunk decline's anchor is matched next run, so it names the hunk in a form the
+  next template still holds.
+- Step 4's `null` is never asked again; a skip is. A skipped pack value is recorded so that it is
+  asked once per plugin version (see `packDeclines` below the grid).
+- Step 2's render exits 1, 2 and 6 are a Step 3 line, not drift: no Step 4 answer fixes them, so
+  as drift they would come back on every run. Exit 6 writes a file that is not usable as a rule,
+  so it is never landed.
+- Re-opening declined hunks (Step 5) clears only hunk anchors: a skipped value's anchor is no
+  hunk, and clearing it would ask that value again on the next run at the same version.
+- Step 2 calls a pack drift for unbound paths only on `paths checked: 0 bound / <m> unbound`
+  with a `re-ask:` token: with `re-ask: none` Step 4 has nothing to ask, and the drift would
+  return on every run.
   A partly-bound pack is common (a TypeScript-only React project binds no `**/*.jsx`), and as
   drift it would never reach "already current".
 - Step 0 stops on `version_relation: newer`: packs rendered from older templates roll the project
@@ -597,7 +620,9 @@ codes. This guide holds only the rules a change to a script must keep.
 - A wrong marketplace name fails silently, so `plugin-enablement.md` asks for an unresolved name:
   a question is cheap next to hooks that never fire.
 - A skipped placeholder leaves its stack's rule file unwritten: no pack template holds a fallback
-  phrase, and an empty value or a placeholder word renders a wrong rule. `update` asks it again.
+  phrase, and an empty value or a placeholder word renders a wrong rule. `update` asks it again
+  once per plugin version: asked on every run, a value the team has not decided keeps the project
+  from "already current".
 - `lintFile` and `formatFile` run in the edit hook's autofix, not in the commit gate, so a
   mutating command is right for them.
 - A detected `docs/` folder is only a pre-fill: it may hold something unrelated. The sequence file
@@ -1389,9 +1414,9 @@ The same line holds for every config key below.
 
 | State | `update` does |
 | ----- | ------------- |
-| absent | Step 4 asks, offering value, `null` or skip, and records a decline as `null`. A placeholder question offers value or skip only: a glob cannot be `null`. A placeholder token with no recorded answer (the render's exit 4) is in this state, and so is a stack in `stacks` with no `stackConfig` entry (exit 3): Step 4 asks each key the mapping table in `config-schema.md` lists for it. A skipped placeholder leaves the stack's rule file unwritten, in `init` as in `update`, and both reports say `not rendered — values missing: <names>` |
+| absent | Step 4 asks, offering value, `null` or skip, and records a decline as `null`. A placeholder question offers value or skip only: a glob cannot be `null`. A placeholder token with no recorded answer (the render's exit 4) is in this state, and so is a stack in `stacks` with no `stackConfig` entry (exit 3): Step 4 asks each key the mapping table in `config-schema.md` lists for it. A skipped placeholder leaves the stack's rule file unwritten, in `init` as in `update`, and both reports say `not rendered — values missing: <names>`. The skip is recorded as the `packDeclines` anchor `stackConfig.<stack>.<key>`, for a stack in `stacks`: while `version_relation:` is `equal`, Step 3 shows that line and Step 4 does not ask that key (other missing keys are still asked); a new plugin version, or the owner naming the stack (Step 5, then Step 7 renders it), asks again. Step 6 of either skill drops the anchor when it writes a value for the key; a second skip keeps it |
 | present & current | leaves it. `null` is a recorded answer |
-| stale | migrates legacy shapes (single-object `packageManagerPolicy`, regex-alternation `forbid`, `pnpx`). Re-opens a recorded value only when a constraint changed. There are two: (a) a mutating `commands.check`, where a "keep it" answer is recorded as `checkMutationAck` and not raised again until the value changes; (b) a `stackConfig` value whose every rendered `paths:` entry binds nothing, in a render whose `paths checked:` line reads `0 bound / <m> unbound`, re-asked with the project's own rendered entry as the default, or with no default when the template gained the entry |
+| stale | migrates legacy shapes (single-object `packageManagerPolicy`, regex-alternation `forbid`, `pnpx`). Re-opens a recorded value only when a constraint changed. There are two: (a) a mutating `commands.check`, where a "keep it" answer is recorded as `checkMutationAck` and not raised again until the value changes; (b) a `stackConfig` value whose every rendered `paths:` entry binds nothing, in a render whose `paths checked:` line reads `0 bound / <m> unbound`, re-asked with the project's own rendered entry as the default, or with no default when the template gained the entry. A skip there keeps the value and is recorded as an absent key's skip, so it is asked again only at a new version |
 | hand-edited since | leaves it unless the user names it (Step 5) |
 | no longer backed | clears the dependants of a cleared parent: `docs.tasks` set to `null` leaves its file-name fields unreachable, and a stack dropped from `stacks` leaves a `packDeclines` entry that would suppress hunks on re-adoption. `init` Step 6 and `update` clear them in the same write. A reading skill treats a file name under a `null` parent as unset |
 
@@ -1416,7 +1441,7 @@ absent, through the missing-field check)
 | ----- | ------------- |
 | absent | Step 2 reports `missing_field: classifier`. Step 4 offers `decider` (the default), `typesafe` or `none`. Until answered, `PDEX_CLASSIFIER` applies, then `decider` |
 | present & current | leaves it. `null` is a recorded answer and means `decider` to a validator. "No classifier" is the value `none` |
-| stale | never re-opened. A value that names no adapter stops each validator run with exit 8 and a line that names the config and the value. The owner fixes it |
+| stale | never re-opened. `validate-config.sh` prints `classifier: invalid (<value> — valid: <names> or null)`, the names being the adapter files; Step 2 makes it a Step 3 line and never edits the value. With the adapters folder missing it prints `classifier: unchecked (adapters folder not found)`, also a Step 3 line. A value that names no adapter stops each validator run with exit 8 and a line that names the config and the value. The owner fixes it |
 | hand-edited since | leaves it: the config's value wins over the variable |
 | no longer backed | an adapter removed from the plugin: the stale case |
 
@@ -1450,9 +1475,10 @@ Scopes: project, `.claude/rules/<stack>.md`; personal, the `--path rule --name <
 
 | State | `update` does |
 | ----- | ------------- |
-| absent | renders it (Step 7) when the stack is active. An uninstalled pack is a Step 3 line, never a question: no decline is recorded for it. A placeholder skipped at Step 4 (or at `init` Step 3) leaves it absent, and the report says `not rendered — values missing: <names>` |
+| absent | renders it (Step 7) when the stack is active and its render exits 0 or 7. An uninstalled pack is a Step 3 line, never a question: no decline is recorded for it. A placeholder skipped at Step 4 (or at `init` Step 3) leaves it absent, and the report says `not rendered — values missing: <names>`; at the installed version, a stack whose every missing value is skipped is that Step 3 line, never drift. A render that exits 1, 2 or 6 is a Step 3 line relaying its message |
 | paths partly bound (`paths checked: <n> bound / <u> unbound`, `n` and `u` above 0) | a Step 3 line naming the unbound entries; never drift, never a question, even when a `re-ask:` token is named |
-| no path bound (`paths checked: 0 bound / <m> unbound`) | stale: drift, and Step 4 re-asks the tokens the `re-ask:` line names |
+| no path bound (`paths checked: 0 bound / <m> unbound`), a `re-ask:` token named whose key is not skipped | stale: drift, and Step 4 re-asks the tokens the `re-ask:` line names |
+| no path bound, `re-ask: none` (every unbound entry literal), or every named token skipped | a Step 3 line; never drift: Step 4 would have nothing to ask, and the pack would never reach "already current" |
 | present & current | leaves it |
 | stale | merges. Several drifted packs get one batched ask |
 | hand-edited since | project-only hunks are no drift: kept, never overwritten by default. Neither is a restatement of a rule the copy pins, nor a hunk in `packDeclines` |
@@ -1629,8 +1655,8 @@ neither skill writes the file or the entry)
 - **Drift means template-gained hunks, never "any diff".** Step 2 classifies hunks as
   template-gained, project-only or formatting-only. Two states are drift whatever the hunks say: a
   copy that lost `## Reviewer` or its guard comment (invariant 5), and a copy whose rendered
-  `paths:` bind nothing (`paths checked: 0 bound / <m> unbound`). A partly-bound copy is a Step 3
-  line.
+  `paths:` bind nothing (`paths checked: 0 bound / <m> unbound`) while its `re-ask:` line names a
+  token. A partly-bound copy, or one with `re-ask: none`, is a Step 3 line.
 - **A restatement is not a gain.** Step 2 tests it on normative content, not on shared lines: a
   template's generic phrase and a project's concrete pinning share no lines. It is a judgment, so
   no assertion holds it. A per-pack version marker would not replace it: a marker says that a
@@ -1641,11 +1667,17 @@ neither skill writes the file or the entry)
     `workflow` that names no active stack.
   - Step 3 reports the count on every exit: a project with declines sits on the "already
     current" exit for good.
-  - Step 5 clears a stack's entry when the user re-opens its hunks by name or drops the stack.
+  - Step 5 clears a stack's hunk anchors when the user re-opens its hunks by name, and its whole
+    entry when the user drops the stack.
     Step 6 writes the config without the stale keys.
   - Steps 7 and 8 write a decline outside the config step, because it is not known until the
     offer is made.
-  - `init` never reads the stack keys: a full re-interview renders every pack from the template.
+  - An anchor `stackConfig.<stack>.<key>` is a skipped pack value, not a hunk. `init` Step 6 and
+    `update` Step 6 write it for a stack in `stacks` and drop it when they write a value for the
+    key. `update` asks it again only
+    when `configVersion` differs from the installed version or the owner names the stack, so a
+    project that keeps a value open still reaches "already current" (the first rule above).
+  - `init` never reads the hunk anchors: a full re-interview renders every pack from the template.
     `init` Step 6 clears a dropped stack's entry; `init` Step 8 reads `workflow` for the
     `## Comments` anchor only.
 - **`## Workflow` is replaced whole; a pack is merged.** Both skills run the same

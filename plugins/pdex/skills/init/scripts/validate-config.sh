@@ -107,6 +107,11 @@ Report (one \`key: value\` per line on stdout, in this order):
                         publicEntries. Otherwise invalid, with the first fault found in that
                         order: the config is not an object, the value's type, style,
                         publicEntries, its first faulty item, an unknown key.
+  classifier:           absent | null | the adapter name it holds | invalid (<the value as JSON> —
+                        valid: <names> or null). The names are the validator's adapter files,
+                        tools/validate/adapters/<name>.ts in this script's plugin; a value is
+                        valid only as one of them, letter case included. Without that
+                        folder a value cannot be judged: unchecked (adapters folder not found).
   legacy_policy:        yes | no, then one \`legacy_policy_shape:\` line per shape found — the
                         single-object form, a \`forbid\` packing a regex alternation, or a
                         \`useInstead\` naming the deprecated \`pnpx\` anywhere as a whole word, so a
@@ -253,6 +258,8 @@ if [ ! -f "$COMMENTS_JQ" ]; then
 	exit $EX_SCHEMA
 fi
 TAB='	'
+# The classifier adapters, in the plugin this script ships with.
+ADAPTERS_DIR="$(dirname "$0")/../../../tools/validate/adapters"
 
 
 # ── Parse ────────────────────────────────────────────────────────────────────────────────
@@ -463,6 +470,32 @@ case "$comments_state" in
 	"agentic$TAB"*) printf 'comments: agentic\n' ;;
 	*) printf 'comments: invalid (%s)\n' "${comments_state#"invalid$TAB"}" ;;
 esac
+
+# ── classifier ───────────────────────────────────────────────────────────────────────────
+# The valid names are the validator's adapter files, matched as tools/validate/classifier.ts does.
+adapter_names=""
+for adapter in "$ADAPTERS_DIR"/*.ts; do
+	[ -f "$adapter" ] || continue
+	adapter=$(basename "$adapter" .ts)
+	case "$adapter" in
+		[a-z]*) case "$adapter" in *[!a-z0-9-]*) continue ;; esac ;;
+		*) continue ;;
+	esac
+	adapter_names="$adapter_names$adapter
+"
+done
+adapters_found=1
+[ -d "$ADAPTERS_DIR" ] || adapters_found=0
+jq -r --arg names "$adapter_names" --argjson found "$adapters_found" '
+	($names | split("\n") | map(select(length > 0))) as $n
+	| if type != "object" or (has("classifier") | not) then "absent"
+	  elif .classifier == null then "null"
+	  elif $found == 0 then "unchecked (adapters folder not found)"
+	  elif (.classifier | type) == "string" and ([.classifier as $c | $n[] | select(. == $c)] | length) > 0
+	  then .classifier
+	  else "invalid (\(.classifier | tojson) — valid: \($n | join(", ")) or null)"
+	  end
+	| "classifier: " + .' "$config"
 
 # ── Legacy packageManagerPolicy shapes ───────────────────────────────────────────────────
 # Direction matters: a rule whose `useInstead` is `pnpx` names a deprecated one-off runner and is

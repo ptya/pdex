@@ -198,7 +198,7 @@ expect_out "--help states that a finding is not a failure" "not a failure of thi
 expect_out "--help states the numeric-compare rule" "Compared numerically, never lexically"
 expect_out "--help states that forbidding pnpx is not legacy" "is not legacy"
 for line in config_present config_parses config_version installed_version version_relation \
-	missing_fields null_fields field_gated tracker comments legacy_policy stacks_no_template; do
+	missing_fields null_fields field_gated tracker comments classifier legacy_policy stacks_no_template; do
 	expect_out "--help names the $line report line" "  $line"
 done
 help_flat=$(printf '%s\n' "$VC_OUT" | tr '\n' ' ' | tr -s ' ')
@@ -356,6 +356,54 @@ jq '.classifier = null' "$FIX/healthy.json" >"$WORK/classifier-null.json"
 run --config "$WORK/classifier-null.json" --plugin-root "$ROOT_OK" --stacks-dir "$STACKS_DIR"
 expect_no_line "a classifier of null is not missing" "missing_field: classifier"
 expect_line "…it is a recorded answer" "null_field: classifier"
+
+# --- classifier: one report line naming the value, or the valid values when it names no adapter ---
+# The valid values are the validator's adapter files, read here as the validator reads them.
+cl_names=$(for f in "$PLUGIN/tools/validate/adapters"/*.ts; do basename "$f" .ts; done | paste -sd, - | sed 's/,/, /g')
+[ -n "$cl_names" ]
+record "the plugin ships classifier adapters to compare against" $?
+run --config "$WORK/classifier-none.json" --plugin-root "$ROOT_OK"
+expect_line "a classifier of none reports none" "classifier: none"
+run --config "$WORK/classifier-null.json" --plugin-root "$ROOT_OK"
+expect_line "a classifier of null reports null" "classifier: null"
+run --config "$WORK/classifier-absent.json" --plugin-root "$ROOT_OK"
+expect_line "a config without classifier reports absent" "classifier: absent"
+for cl_case in '"bogus"|"bogus"' '"Decider"|"Decider"' '3|3' '["decider"]|["decider"]' '""|""'; do
+	cl_value=${cl_case%%|*}
+	cl_shown=${cl_case#*|}
+	jq --argjson v "$cl_value" '.classifier = $v' "$FIX/healthy.json" >"$WORK/classifier-bad.json"
+	run --config "$WORK/classifier-bad.json" --plugin-root "$ROOT_OK"
+	expect_exit "a classifier of $cl_value is a finding, not a failure" 0
+	expect_line "a classifier of $cl_value is invalid and names the valid values" \
+		"classifier: invalid ($cl_shown — valid: $cl_names or null)"
+done
+inspect healthy.json
+cl_healthy=$(jq -r '.classifier' "$FIX/healthy.json")
+expect_line "a valid classifier reports its value" "classifier: $cl_healthy"
+
+# Without the adapters folder a named classifier cannot be judged: it is reported unchecked, never
+# invalid, and no empty list of valid names is printed. absent and null need no adapter list.
+NOADAPT="$WORK/noadapt/skills/init"
+mkdir -p "$NOADAPT/scripts" "$NOADAPT/references"
+cp "$PLUGIN/skills/init/scripts/"* "$NOADAPT/scripts/"
+cp "$SCHEMA_REF" "$NOADAPT/references/"
+SCRIPT_REAL=$SCRIPT
+SCRIPT="$NOADAPT/scripts/validate-config.sh"
+run --config "$WORK/classifier-none.json" --plugin-root "$ROOT_OK"
+expect_exit "a missing adapters folder is not a failure" 0
+expect_line "a valid classifier is unchecked, not invalid, without the adapters folder" \
+	"classifier: unchecked (adapters folder not found)"
+case "$VC_OUT" in *"classifier: invalid"*) cl_bad=1 ;; *) cl_bad=0 ;; esac
+[ "$cl_bad" = 0 ]
+record "a missing adapters folder never reports a classifier invalid" $?
+run --config "$WORK/classifier-null.json" --plugin-root "$ROOT_OK"
+expect_line "null is still reported without the adapters folder" "classifier: null"
+run --config "$WORK/classifier-absent.json" --plugin-root "$ROOT_OK"
+expect_line "absent is still reported without the adapters folder" "classifier: absent"
+SCRIPT=$SCRIPT_REAL
+printf '[1]\n' >"$WORK/classifier-array-root.json"
+run --config "$WORK/classifier-array-root.json" --plugin-root "$ROOT_OK"
+expect_line "a config that is not an object holds no classifier" "classifier: absent"
 
 # A hand-written `hooks` key changes no report line: the report with it equals the report without.
 jq '. + {"hooks": {"turn-cap": false, "capExemptAgentTypes": ["Explore"], "leadCommands": [1]}}' "$FIX/healthy.json" \

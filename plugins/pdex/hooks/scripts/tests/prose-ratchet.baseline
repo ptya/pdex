@@ -9,7 +9,7 @@ exit	skills/init/references/plugin-enablement.md	1
 exit	skills/plan/references/story-interview.md	1
 exit	skills/plan/SKILL.md	2
 exit	skills/review/SKILL.md	1
-exit	skills/update/SKILL.md	4
+exit	skills/update/SKILL.md	2
 key	skills/init/references/plugin-enablement.md	3
 long	agents/reviewer-database.md	1
 long	agents/reviewer-django.md	9
@@ -40,7 +40,7 @@ long	skills/plan/SKILL.md	8
 long	skills/review/references/comment-style.md	3
 long	skills/review/references/finding-format.md	3
 long	skills/review/SKILL.md	12
-long	skills/update/SKILL.md	20
+long	skills/update/SKILL.md	16
 shared	agents/reviewer-api.md	151
 shared	agents/reviewer-auth.md	162
 shared	agents/reviewer-database.md	152
@@ -91,7 +91,7 @@ synonym	skills/plan/references/story-interview.md	3
 synonym	skills/plan/SKILL.md	1
 synonym	skills/review/references/finding-format.md	3
 synonym	skills/review/SKILL.md	10
-synonym	skills/update/SKILL.md	13
+synonym	skills/update/SKILL.md	10
 word	agents/reviewer-auth.md	1
 word	agents/reviewer-design.md	1
 word	agents/reviewer-django.md	2
