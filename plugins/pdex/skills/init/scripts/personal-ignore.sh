@@ -286,7 +286,7 @@ write_with() {
 	fi
 	[ -w "$root" ] || { err "cannot write in the project root: $root"; exit $EX_FILE; }
 	tmp="$root/.gitignore.personal-ignore.$$"
-	(set -C; : >"$tmp") 2>/dev/null || { tmp=""; err "cannot create a temp file in: $root"; exit $EX_FILE; }
+	{ [ ! -e "$tmp" ] && [ ! -L "$tmp" ] && (set -C; : >"$tmp") 2>/dev/null; } || { tmp=""; err "cannot create a temp file in: $root"; exit $EX_FILE; }
 	if [ "$present" -eq 1 ]; then
 		cp -p "$FILE" "$tmp" 2>/dev/null || { err "cannot copy the mode of: $FILE"; exit $EX_FILE; }
 	fi

@@ -150,6 +150,14 @@ after changing anything here.
    CONTRIBUTING's "Publishing a change" asks for; what a project that installed the plugin does to see
    the change is its "What CONSUMERS need to do".
 
+## Security
+
+A project's workflow config names commands pdex's hooks run without asking: `runner`,
+`commands.lintFile`, `formatFile` and `check`. Installed at user scope, pdex acts in every folder
+you open. Read a cloned repo's `.claude/workflow.config.json` before you trust the folder, as you
+would its `.claude/settings.json`; to turn pdex off for one project, set `pdex@pdex` to `false` in
+that project's `.claude/settings.local.json`.
+
 ## Repo layout
 
 ```

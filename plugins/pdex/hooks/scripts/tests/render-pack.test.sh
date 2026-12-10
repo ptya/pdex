@@ -199,6 +199,22 @@ run css-tokens --config "$CONFIG" --template "$STACKS/nope.md" --out "$WORK/x.md
 expect_exit "an unreadable template is a usage error" 1
 expect_err "…and names the template" "cannot read template"
 
+# A link at --out, to a file or dangling, is refused and nothing is written through it.
+mkdir -p "$WORK/outlink/outside"
+printf 'ORIGINAL\n' >"$WORK/outlink/outside/victim.md"
+ln -s outlink/outside/victim.md "$WORK/outlink-file.md"
+ln -s outlink/outside/planted.md "$WORK/outlink-dangling.md"
+for kind in file dangling; do
+	run css-tokens --config "$CONFIG" --template "$STACKS/css-tokens.md" --out "$WORK/outlink-$kind.md"
+	expect_exit "an --out that is a link ($kind) is refused with exit 1" 1
+	expect_err "…as an output that can't be written ($kind)" "symbolic link"
+	[ -L "$WORK/outlink-$kind.md" ]
+	record "…and the link stays a link ($kind)" $?
+done
+check "ORIGINAL" "$(cat "$WORK/outlink/outside/victim.md")" "…its existing target is unchanged"
+[ ! -e "$WORK/outlink/outside/planted.md" ]
+record "…and a dangling link's target is not created" $?
+
 # --- Golden renders ---
 # Byte-compare against the committed expected output. `auth` also carries the two shapes worth
 # naming separately, so a failure says which one moved.

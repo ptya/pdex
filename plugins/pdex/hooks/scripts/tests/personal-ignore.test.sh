@@ -424,6 +424,22 @@ check "0" "$?" "temp in the project root: apply succeeds with TMPDIR naming no f
 check "written: yes" "$(tail -n 1 "$T/.stdout")" "temp in the project root: apply wrote"
 check ".gitignore" "$(ls -A "$d")" "temp in the project root: no temp file is left"
 
+# A link to /dev/null planted at the temp name is refused; exec keeps the pid it names.
+for state in present absent; do
+	d=$(fresh "plant-$state")
+	[ "$state" = absent ] || { printf 'a\n' >"$d/.gitignore"; cp "$d/.gitignore" "$T/.plant-bytes"; }
+	sh -c 'ln -s /dev/null "$1/.gitignore.personal-ignore.$$"; exec sh "$0" apply --project-root "$1"' \
+		"$SCRIPT" "$d" >"$T/.stdout" 2>"$T/.stderr"
+	check "5" "$?" "a link at the temp name ($state): apply exits 5"
+	check_contains "cannot create a temp file" "$(cat "$T/.stderr")" "a link at the temp name ($state): the temp file is the refusal"
+	check "no" "$([ -L "$d/.gitignore" ] && echo yes || echo no)" "a link at the temp name ($state): .gitignore is not a link"
+	if [ "$state" = absent ]; then
+		check "no" "$([ -e "$d/.gitignore" ] && echo yes || echo no)" "a link at the temp name ($state): no .gitignore is created"
+	else
+		same_bytes "a link at the temp name ($state): bytes unchanged" "$T/.plant-bytes" "$d/.gitignore"
+	fi
+done
+
 # a list line with five fields, an empty line in the list, an unreadable list
 FIVE="$T/five.tsv"
 cp "$LIST" "$FIVE"

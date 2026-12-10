@@ -55,13 +55,16 @@ export function extractFindings(jsonPath: string, root: string, added?: Map<stri
 					detail: `finding ${i}${tag} names no file:line, so nothing can be checked against it`,
 				},
 			};
-		const abs = resolveInRoot(root, file);
-		if (!abs)
+		const at = resolveInRoot(root, file);
+		if (!at || "refused" in at)
 			return {
 				...base,
 				state: null,
-				decided: { outcome: "fail" as const, label: "no such file", detail: `${file} does not exist under the project root` },
+				decided: at
+					? { outcome: "fail" as const, label: "unreadable", detail: at.refused }
+					: { outcome: "fail" as const, label: "no such file", detail: `${file} does not exist under the project root` },
 			};
+		const abs = at.abs;
 		const win = readWindow(abs, line, line, 6, 10);
 		if (!win)
 			return {
@@ -78,7 +81,7 @@ export function extractFindings(jsonPath: string, root: string, added?: Map<stri
 			.slice(0, MORE_LOCATIONS)
 			.flatMap((o) => {
 				const at = resolveInRoot(root, o.file);
-				const w = at ? readWindow(at, o.line, o.line, 6, 10) : null;
+				const w = at && "abs" in at ? readWindow(at.abs, o.line, o.line, 6, 10) : null;
 				return w ? [`// ${o.file}\n${w.text}`] : [];
 			});
 		const code = others.length ? [`// ${file}\n${win.text}`, ...others].join("\n\n") : win.text;

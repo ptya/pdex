@@ -5,6 +5,11 @@ described by its commit message.
 
 ## Unreleased
 
+- `init` shares a marketplace's `http(s)` address without its `user:password@` part and says
+  so; the citation and finding validators report a cited file reached through a link out of the
+  project, or an env file, as unreadable and send none of it; the writers of the settings file,
+  the `## Workflow` block and the `.gitignore` block refuse anything planted at their temp file's
+  name, and the pack renderer refuses a link at `--out`.
 - The plugin is renamed `pdex`, and its marketplace `pdex` (github.com/ptya/pdex). Every name
   follows: commands are `/pdex:<skill>`, the plugin key is `pdex@pdex`, environment variables
   start with `PDEX_`, the plan store is `~/.claude-pdex/`, the validator cache `~/.cache/pdex/`,

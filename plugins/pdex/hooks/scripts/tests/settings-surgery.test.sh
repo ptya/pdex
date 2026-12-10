@@ -1569,6 +1569,44 @@ do
 		"…writing source, address and only a non-empty string ref ($m)"
 done
 
+# An http(s) address loses its user[:password]@ part and says so; an ssh address is a login, kept.
+KM_CRED="$WORK/km-cred.json"
+jq -n '{
+	c1: { source: { source: "git", url: "https://user:token@host/o/r.git" } },
+	c2: { source: { source: "git", url: "http://user@host/o/r.git" } },
+	c3: { source: { source: "git", url: "git@github.com:o/r.git" } },
+	c4: { source: { source: "git", url: "ssh://git@host/o/r.git" } } }' >"$KM_CRED"
+for spec in \
+	'c1|https://host/o/r.git|yes' \
+	'c2|http://host/o/r.git|yes' \
+	'c3|git@github.com:o/r.git|no' \
+	'c4|ssh://git@host/o/r.git|no'
+do
+	m=${spec%%|*}
+	rest=${spec#*|}
+	rm -f "$WORK/shcred.json"
+	run enable --settings "$WORK/shcred.json" --key "pdex@$m" --share --marketplaces "$KM_CRED"
+	expect_exit "enable --share for $m exits 0" 0
+	check "${rest%|*}" "$(jq -r --arg m "$m" '.extraKnownMarketplaces[$m].source.url' "$WORK/shcred.json" 2>&1)" \
+		"…sharing the address $m without credentials"
+	if [ "${rest#*|}" = yes ]; then
+		expect_out "…and saying they were left out ($m)" "credentials left out of the shared address"
+	else
+		expect_not_out "…with no credentials notice ($m)" "credentials left out"
+	fi
+done
+
+# The notice comes only with an entry this run adds: not for one present or kept.
+rm -f "$WORK/shcred.json"
+run enable --settings "$WORK/shcred.json" --key "pdex@c1" --share --marketplaces "$KM_CRED"
+run enable --settings "$WORK/shcred.json" --key "pdex@c1" --share --marketplaces "$KM_CRED"
+expect_out "enable --share again on a credentialed address reports the entry present" "share: present"
+expect_not_out "…with no credentials notice" "credentials left out"
+as_put shcred.json '{ "extraKnownMarketplaces": { "c1": { "source": { "source": "git", "url": "https://user:token@host/o/r.git" } } } }'
+run enable --settings "$WORK/shcred.json" --key "pdex@c1" --share --marketplaces "$KM_CRED"
+expect_out "enable --share beside an entry holding the credentials reports it kept" "share: kept"
+expect_not_out "…with no credentials notice" "credentials left out"
+
 # Each refusal: exit 7, one stderr line opening with its word, nothing written or created.
 as_put shref.json '{ "model": "opus" }'
 sh_refuse() {
@@ -2205,6 +2243,46 @@ fi
 # One write helper: the script moves a replacement onto a settings file in one place.
 check 1 "$(grep -c 'mv "' "$SCRIPT")" "the script holds one write-then-move"
 check 1 "$(grep -c '\.settings-surgery\.\$\$' "$SCRIPT")" "the script names its temp file in one place"
+
+# A link planted at the temp file's name is never written through; exec keeps the pid it names.
+mkdir -p "$WORK/sw/plant/proj/.claude" "$WORK/sw/plant/outside"
+printf 'ORIGINAL\n' >"$WORK/sw/plant/outside/victim.txt"
+as_put sw/plant/proj/.claude/settings.json '{ "model": "opus" }'
+(cd "$WORK/sw/plant/proj" &&
+	sh -c 'ln -s ../../outside/victim.txt ".claude/.settings-surgery.$$.json"; exec sh "$0" enable --settings .claude/settings.json --key "$1"' \
+		"$SCRIPT" "$SW_KEY" >/dev/null 2>&1)
+plant_status=$?
+check 1 "$plant_status" "enable with a link planted at its temp name is refused with exit 1"
+check "ORIGINAL" "$(cat "$WORK/sw/plant/outside/victim.txt")" "…leaving the link's target unchanged"
+[ ! -L "$WORK/sw/plant/proj/.claude/settings.json" ]
+record "…and settings.json is not replaced by the link" $?
+assert_untouched "…nor written" sw/plant/proj/.claude/settings.json
+
+# noclobber opens a link to a device or a FIFO: anything at the temp name is refused.
+# The FIFO is held open read-write so a write into it cannot block.
+mkfifo "$WORK/sw/plant/outside/fifo"
+exec 3<>"$WORK/sw/plant/outside/fifo"
+for spec in 'devnull|/dev/null|present' 'devnull-absent|/dev/null|absent' 'fifo|../../outside/fifo|present'; do
+	name=${spec%%|*}
+	rest=${spec#*|}
+	link=${rest%|*}
+	mkdir -p "$WORK/sw/plant/$name/.claude"
+	[ "${rest#*|}" = absent ] || as_put "sw/plant/$name/.claude/settings.json" '{ "model": "opus" }'
+	(cd "$WORK/sw/plant/$name" &&
+		sh -c 'ln -s "$2" ".claude/.settings-surgery.$$.json"; exec sh "$0" enable --settings .claude/settings.json --key "$1"' \
+			"$SCRIPT" "$SW_KEY" "$link" >/dev/null 2>&1)
+	check 1 "$?" "enable with a link to $link planted at its temp name is refused with exit 1 ($name)"
+	[ ! -L "$WORK/sw/plant/$name/.claude/settings.json" ]
+	record "…and settings.json is not replaced by the link ($name)" $?
+	if [ "${rest#*|}" = absent ]; then
+		[ ! -e "$WORK/sw/plant/$name/.claude/settings.json" ]
+		record "…nor created ($name)" $?
+	elif [ ! -L "$WORK/sw/plant/$name/.claude/settings.json" ]; then
+		# Read only when not a link: reading through a link to the FIFO would block.
+		assert_untouched "…nor written ($name)" "sw/plant/$name/.claude/settings.json"
+	fi
+done
+exec 3<&-
 
 # A TMP variable in the environment is never the script's to delete.
 mkdir -p "$WORK/sw/tmpenv/victim"
