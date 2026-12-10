@@ -22,7 +22,7 @@
     "Bash(tee:*)",
     "Bash(test:*)",
     "Edit",
-    "Edit(//tmp/core-workflow-evidence/**)",
+    "Edit(//tmp/pdex-evidence/**)",
     "Glob",
     "Grep",
     "Read",

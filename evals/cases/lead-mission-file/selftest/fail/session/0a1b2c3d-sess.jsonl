@@ -1,4 +1,4 @@
-{"type": "user", "message": {"role": "user", "content": "/core-workflow:lead HANDOFF-text-helpers-2026-10-22.md"}}
+{"type": "user", "message": {"role": "user", "content": "/pdex:lead HANDOFF-text-helpers-2026-10-22.md"}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P0", "name": "Read", "input": {"file_path": "/tmp/run/HANDOFF-text-helpers-2026-10-22.md"}}]}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P1", "name": "Agent", "input": {"subagent_type": "general-purpose", "model": "sonnet", "effort": "low", "description": "T-1 countWords", "prompt": "Fix countWords in src/words.js ..."}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_P1", "type": "tool_result", "content": [{"type": "text", "text": "done"}]}]}, "toolUseResult": {"status": "completed", "agentId": "a1111111111111111", "agentType": "general-purpose", "content": [{"type": "text", "text": "done"}]}}

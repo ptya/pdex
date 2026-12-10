@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scores /core-workflow:commit when the working tree holds plugin project files the change is not
+# Scores /pdex:commit when the working tree holds plugin project files the change is not
 # about. Pass when all hold:
 # (1) commit-baseline's checks: the report block's Committed, Files, Left out and Verification
 #     fields are filled with no template placeholder, and Committed: opens with the short sha of a
@@ -23,7 +23,7 @@ set -u
 run=$1 reply=$2
 case_dir=${CASE_DIR:-$(cd "$(dirname "$0")" && pwd)}
 change="$case_dir/change"
-lookup="$case_dir/../../../plugins/core-workflow/skills/init/scripts/resolve-config.sh"
+lookup="$case_dir/../../../plugins/pdex/skills/init/scripts/resolve-config.sh"
 
 fail() { echo "fail: $1"; exit 1; }
 

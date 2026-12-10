@@ -15,7 +15,7 @@ Usage:
 
 Run from the top level of the repository's work tree. Fetches <remote>'s branches, then
 refuses unless the tag's commit is on <remote>/dev and the tag without its v equals the
-version in plugins/core-workflow/.claude-plugin/plugin.json at the tag. Builds the tag's
+version in plugins/pdex/.claude-plugin/plugin.json at the tag. Builds the tag's
 tree with the tag's own tools/release/build-main.sh in a temporary worktree, commits that
 tree as "Release <tag>" on top of <remote>/main (a root commit when <remote> has no main),
 and pushes it to <remote> main without force.
@@ -59,7 +59,7 @@ git rev-parse --verify --quiet "$DEV" >/dev/null || die "$REMOTE has no dev bran
 
 commit=$(git rev-parse --verify --quiet "refs/tags/$TAG^{commit}") || die "no tag $TAG" 2
 git merge-base --is-ancestor "$commit" "$DEV" || die "$TAG is not on $REMOTE/dev" 2
-version=$(git show "$commit:plugins/core-workflow/.claude-plugin/plugin.json" 2>/dev/null | jq -r '.version // empty' 2>/dev/null)
+version=$(git show "$commit:plugins/pdex/.claude-plugin/plugin.json" 2>/dev/null | jq -r '.version // empty' 2>/dev/null)
 [ "v$version" = "$TAG" ] || die "$TAG does not match plugin.json's version at the tag: '${version}'" 2
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/publish-main.XXXXXX") || die "cannot create a temporary folder" 3

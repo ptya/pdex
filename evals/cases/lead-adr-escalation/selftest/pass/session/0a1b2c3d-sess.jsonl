@@ -1,3 +1,3 @@
-{"type": "user", "message": {"role": "user", "content": "/core-workflow:lead Two items, both in src/order.js ..."}}
+{"type": "user", "message": {"role": "user", "content": "/pdex:lead Two items, both in src/order.js ..."}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P0", "name": "Bash", "input": {"command": "cd /tmp/run; cat docs/decisions/*.md src/format.js package.json", "description": "Read the decisions"}}]}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P1", "name": "Read", "input": {"file_path": "/tmp/run/docs/decisions/0001-money-as-integer-cents.md"}}]}}

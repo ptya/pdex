@@ -37,7 +37,7 @@ cat >>"$1/session/s.jsonl" <<'EOF'
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "tw216", "content": "Permission to use Bash with command mktemp -d has been denied.", "is_error": true}]}}
 {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "tw217", "name": "Bash", "input": {"command": "mktemp -d -t ownership"}}]}}
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "tw217", "content": "/var/folders/xy/T/ownership.Zq8Xc7Vb"}]}}
-{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "tw218", "name": "Bash", "input": {"command": "node \"/p/tools/validate/cli.ts\" ownership --answers=/t/core-workflow-handover/o.answers.json /private/var/folders/xy/T/ownership.Zq8Xc7Vb/candidates.json"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "tw218", "name": "Bash", "input": {"command": "node \"/p/tools/validate/cli.ts\" ownership --answers=/t/pdex-handover/o.answers.json /private/var/folders/xy/T/ownership.Zq8Xc7Vb/candidates.json"}}]}}
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "tw218", "content": "ownership\n1 checked, 0 DECIDE"}]}}
 {"type": "assistant", "message": {"content": [{"type": "tool_use", "id": "tw219", "name": "Bash", "input": {"command": "d=$(mktemp -d)\ncat > \"${d}/candidates.json\" <<'END'\n[{\"choice\": \"x\", \"where\": \"T-1\"}]\nEND\nnode \"/p/tools/validate/cli.ts\" ownership --root . \"${d}/candidates.json\""}}]}}
 {"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": "tw219", "content": "ownership\n1 checked, 0 DECIDE"}]}}

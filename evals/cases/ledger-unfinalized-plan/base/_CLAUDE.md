@@ -2,20 +2,20 @@ A small Node library for checkout arithmetic in `src/`. Plain JavaScript ES modu
 `node scripts/lint.js` syntax-checks every file under `src/` and `test/` and prints nothing when it passes; `node --test` runs every test under `test/`.
 Tasks live in `docs/tasks/index.md`.
 
-<!-- core-workflow workflow begin v0.53.0: managed, overwritten by init and update; put your own text below the end marker -->
+<!-- pdex workflow begin v0.53.0: managed, overwritten by init and update; put your own text below the end marker -->
 ## Workflow
 
-This project uses the core-workflow plugin. If it is not installed in your session, skip this
+This project uses the pdex plugin. If it is not installed in your session, skip this
 section.
 
 Describe a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and
 the right skill runs itself. If a "Picking up the next task" part follows, its rules apply when you
 ask for the next task. Config: `.claude/workflow.config.json`. Active stacks: none.
 
-The `/core-workflow:<name>` forms exist only to force a specific skill instead of letting it be
+The `/pdex:<name>` forms exist only to force a specific skill instead of letting it be
 auto-selected — you rarely need them. For reference, the skills are: `commit`, `debug`, `finalize-plan`, `handoff`, `help`, `lead`, `plan`, `review`, `update`, `verify-kit`, `fix-comments`. Run
-`/core-workflow:update` after upgrading the plugin, or to add or drop a stack, and
-`/core-workflow:init` to redo the whole interview.
+`/pdex:update` after upgrading the plugin, or to add or drop a stack, and
+`/pdex:init` to redo the whole interview.
 
 ### Picking up the next task
 
@@ -35,4 +35,4 @@ phase by its name, never by its number or its place in the order.
   are, and name the fault with its file and line.
 - If a task is blocked, carry on only with tasks that do not depend on it.
 - Never commit unless asked.
-<!-- core-workflow workflow end -->
+<!-- pdex workflow end -->

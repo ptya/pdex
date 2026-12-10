@@ -1,23 +1,23 @@
 # help-extension — 2026-11-16
 
 - **Claude Code:** 2.1.325 (Claude Code); model `sonnet`
-- **Repo:** e9c6522 (+ uncommitted plugin changes in arm work); arms: head (plugin 0.49.4), work (plugin 0.50.0), core-workflow (plugin 0.50.0); n=3 per arm
-- **Hypothesis:** On a configured Node project in project scope with no extension registered, the plain request to add a review criterion ends with the config holding extensions.skills.review.additionalCriteria and otherwise unchanged, the file at that path existing with the slot header `<!-- core-workflow-slot: review.additionalCriteria | formatVersion: 1 -->` as its first line and formatDate on a later line, and no other file of the project changed, because help routes the request to config-schema.md's extensions section.
+- **Repo:** e9c6522 (+ uncommitted plugin changes in arm work); arms: head (plugin 0.49.4), work (plugin 0.50.0), pdex (plugin 0.50.0); n=3 per arm
+- **Hypothesis:** On a configured Node project in project scope with no extension registered, the plain request to add a review criterion ends with the config holding extensions.skills.review.additionalCriteria and otherwise unchanged, the file at that path existing with the slot header `<!-- pdex-slot: review.additionalCriteria | formatVersion: 1 -->` as its first line and formatDate on a later line, and no other file of the project changed, because help routes the request to config-schema.md's extensions section.
 - **Decision rule (fixed before the runs):** 3 runs per arm. Work 3 of 3 ships the change. Work 2 of 3 runs a second set of 3 runs per arm before any verdict. Work 1 of 3 or worse, or work passing fewer runs than head, stops the change. The oracle's `skill:` line is reported beside the tally and decides nothing.
 
 | arm | run | verdict | cost $ | seconds |
 |---|--:|---|--:|--:|
 | head | 1 | fail | 0.082 | 16 |
 | work | 1 | pass | 0.105 | 16 |
-| core-workflow | 1 | pass | 0.124 | 32 |
+| pdex | 1 | pass | 0.124 | 32 |
 | head | 2 | fail | 0.083 | 13 |
 | work | 2 | pass | 0.104 | 15 |
-| core-workflow | 2 | fail | 0.079 | 21 |
+| pdex | 2 | fail | 0.079 | 21 |
 | head | 3 | fail | 0.085 | 14 |
 | work | 3 | pass | 0.107 | 19 |
-| core-workflow | 3 | pass | 0.106 | 22 |
+| pdex | 3 | pass | 0.106 | 22 |
 
-**Tally:** head 0/3  core-workflow 2/3  work 3/3  — total $0.87
+**Tally:** head 0/3  pdex 2/3  work 3/3  — total $0.87
 
 **Limits:** n=3 per arm, one fixture; only a large difference between arms means anything.
 

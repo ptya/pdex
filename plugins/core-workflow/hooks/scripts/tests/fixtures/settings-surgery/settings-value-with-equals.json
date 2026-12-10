@@ -1,6 +1,0 @@
-{
-  "model": "opus",
-  "enabledPlugins": {
-    "core-workflow@acme-marketplace": "x = y"
-  }
-}

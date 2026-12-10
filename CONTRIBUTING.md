@@ -1,7 +1,7 @@
-# Contributing to core-workflow
+# Contributing to pdex
 
 This repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one
-plugin, `core-workflow`, in `plugins/core-workflow/`. This guide is the rulebook for every change
+plugin, `pdex`, in `plugins/pdex/`. This guide is the rulebook for every change
 to it: an outside contributor's, the maintainer's and an agent's.
 
 ## Set up a clone
@@ -25,7 +25,7 @@ to it: an outside contributor's, the maintainer's and an agent's.
 
    ```
    /plugin marketplace add /absolute/path/to/your/clone
-   /plugin install core-workflow@claude-dev-workflow --scope user
+   /plugin install pdex@pdex --scope user
    ```
 
 5. Have `claude` on `PATH` and logged in. `mods.test.sh` runs `claude plugin validate` and
@@ -39,19 +39,19 @@ to it: an outside contributor's, the maintainer's and an agent's.
 
 1. Create a branch from `dev`.
 2. Find the section for your change below. The invariants and the checklist apply to every change.
-3. Edit. Shipped files are under `plugins/core-workflow/`; everything else is dev-only.
+3. Edit. Shipped files are under `plugins/pdex/`; everything else is dev-only.
 4. Run the suite and the JSON checks ("Checklist before calling a change done").
 5. If a shipped file changed, add its changelog lines under `## Unreleased` ("Publishing a
    change"). Never change the version.
 6. If a skill file changed, run `/workspace-review` and the skill's eval case, or state the waiver
    in the commit message ("The dev-only check that asks for a review", "Run it before you believe
-   it"). A skill file is any file under `plugins/core-workflow/skills/`: a `SKILL.md`, a
+   it"). A skill file is any file under `plugins/pdex/skills/`: a `SKILL.md`, a
    reference, a bundled script, a slot definition and a stack pack
-   (`plugins/core-workflow/skills/init/stacks/`) alike.
+   (`plugins/pdex/skills/init/stacks/`) alike.
    - The review check, `.claude/hooks/check-workspace-review.sh`, takes every path under that
      folder that the commit adds, changes or deletes.
    - The eval check, `.claude/hooks/check-eval-record.sh`, takes every such path inside a skill's
-     folder (`plugins/core-workflow/skills/<name>/`) and asks for the record of a case that names
+     folder (`plugins/pdex/skills/<name>/`) and asks for the record of a case that names
      `<name>`: a case of `init` for a stack pack. Its one exemption is a `configVersion`-only
      edit of `config-schema.md`.
 7. Commit with the hooks enabled, and open a pull request against `dev`.
@@ -59,20 +59,20 @@ to it: an outside contributor's, the maintainer's and an agent's.
 Every change reaches `dev` through a pull request whose suite is green, the maintainer's changes
 included. Only the maintainer merges. No review approval is required: the green suite is the gate.
 The CI suite has no `claude` binary, so `mods.test.sh` skips there: before merging a change to a
-mod (`plugins/core-workflow/hooks/mods/`, `.claude/skills/workspace-review-band/`), the maintainer
+mod (`plugins/pdex/hooks/mods/`, `.claude/skills/workspace-review-band/`), the maintainer
 runs the suite locally with `claude` on `PATH`.
 
 ## Where things are
 
 | Path | Holds | Ships |
 | ---- | ----- | ----- |
-| `plugins/core-workflow/skills/` | the skills; `init/stacks/` holds the stack packs, `init/references/slots/` the slot definitions | yes |
-| `plugins/core-workflow/commands/` | prompt shorthands | yes |
-| `plugins/core-workflow/agents/` | the reviewer agents | yes |
-| `plugins/core-workflow/hooks/` | `hooks.json`, `scripts/` (hook scripts), `mods/` (the function-hook mod) | yes |
-| `plugins/core-workflow/hooks/scripts/tests/` | the suite; `run-all.sh` runs every `*.test.sh` there | no |
-| `plugins/core-workflow/tools/validate/` | the validators | yes |
-| `plugins/core-workflow/tools/eslint/` | the ESLint rule for agentic comments and its installer | yes |
+| `plugins/pdex/skills/` | the skills; `init/stacks/` holds the stack packs, `init/references/slots/` the slot definitions | yes |
+| `plugins/pdex/commands/` | prompt shorthands | yes |
+| `plugins/pdex/agents/` | the reviewer agents | yes |
+| `plugins/pdex/hooks/` | `hooks.json`, `scripts/` (hook scripts), `mods/` (the function-hook mod) | yes |
+| `plugins/pdex/hooks/scripts/tests/` | the suite; `run-all.sh` runs every `*.test.sh` there | no |
+| `plugins/pdex/tools/validate/` | the validators | yes |
+| `plugins/pdex/tools/eslint/` | the ESLint rule for agentic comments and its installer | yes |
 | `evals/` | behavioural cases, their runner and result records | no |
 | `tools/` | dev tools: `skill-usage.sh`; `ci/run-suite.sh` (the CI suite run); `release/build-main.sh`, `release/publish-main.sh`, `release/CONTRIBUTING-main.md` (building `main`) | no |
 | `.github/workflows/` | `suite.yml` (the pull-request check), `release.yml` (builds `main` on a version tag) | no |
@@ -96,14 +96,14 @@ Each invariant names a defect class that returns whenever the invariant is ignor
 preference. Code and tests cite them by number.
 
 1. **One config file per project, and one lookup for it: `resolve-config.sh`.** New code asks
-   `plugins/core-workflow/skills/init/scripts/resolve-config.sh` for the config. It never names
+   `plugins/pdex/skills/init/scripts/resolve-config.sh` for the config. It never names
    the file, adds a second lookup or hardcodes a fallback. The config's file name in each scope is
    a line of the scope list (invariant 11). The schema is
-   `plugins/core-workflow/skills/init/references/config-schema.md`.
+   `plugins/pdex/skills/init/references/config-schema.md`.
 2. **Directories and the filenames inside them are both configurable.** Never hardcode a filename
    (`index.md`, `sequence.md`, `README.md`, `ADR_TEMPLATE.md`), even inside a configurable
    directory. Add a `docs.<thing>File` field to the schema. The suite runs
-   `grep -rnE "\}(README|index|sequence|ADR_TEMPLATE)\.md" plugins/core-workflow/skills/`; run it
+   `grep -rnE "\}(README|index|sequence|ADR_TEMPLATE)\.md" plugins/pdex/skills/`; run it
    yourself on any change to a skill that writes documents.
 3. **Stack packs stay framework-honest.** If a pack's `paths:` follow one framework's file naming
    (SvelteKit's `hooks.server.ts`), parameterize the paths with a `{{PLACEHOLDER}}` or name the
@@ -114,10 +114,10 @@ preference. Code and tests cite them by number.
    Check the pack and its paired reviewer agent together: they drift apart when one is edited
    alone.
 5. **The `## Reviewer` heading in each stack pack is a machine-parsed contract.**
-   `/core-workflow:review` reads it verbatim from the stack's rule file, at the path
+   `/pdex:review` reads it verbatim from the stack's rule file, at the path
    `resolve-config.sh --path rule --name <stack>` prints, to decide which agents to launch. Keep
    the guard comment directly above it and the heading text exact. The paragraph under it opens
-   with `Only with the core-workflow plugin:` and ends with `Without the plugin, skip this
+   with `Only with the pdex plugin:` and ends with `Without the plugin, skip this
    section.`, in the pack and in the render (asserted for every pack). A project-scope rule file
    is tracked, so agents without the plugin read it; the two phrases tell such an agent the
    paragraph does not apply.
@@ -125,7 +125,7 @@ preference. Code and tests cite them by number.
    is a shell-injection hole. To run a config-driven command against a file path, build the
    command as positional parameters (`set -- $runner; for word in $cmd; do ...; done; "$@"`).
    Never `sed`-substitute the path into a command string. The pattern is in
-   `plugins/core-workflow/hooks/scripts/lint-format-file.sh`.
+   `plugins/pdex/hooks/scripts/lint-format-file.sh`.
 7. **Never write a bang immediately before a backtick in any markdown file**, not even to warn
    against it. Write **bang-backtick** in words. Claude Code runs bang-backtick substitutions in a
    `SKILL.md` before the model sees it, as a raw text scan that ignores code spans; the shell
@@ -146,8 +146,8 @@ preference. Code and tests cite them by number.
    - Exception: `settings-surgery.sh` writes `.claude/settings.json` in `jq`'s two-space shape and
      runs no formatter. Claude Code rewrites that file in that shape on every permission grant.
 9. **A skill that relies on the personal `## Agents` section** (the block
-   `/core-workflow:personal-setup` writes into the owner's `~/.claude/CLAUDE.md`) states what it
-   does when that section is absent and names `/core-workflow:personal-setup`.
+   `/pdex:personal-setup` writes into the owner's `~/.claude/CLAUDE.md`) states what it
+   does when that section is absent and names `/pdex:personal-setup`.
    `personal-setup.test.sh` asserts that such a skill names it.
 10. **What can be checked mechanically is checked mechanically; prose carries only judgment.** A
     behaviour a script, a hook or a test can decide is never left to a model reading prose. A
@@ -160,7 +160,7 @@ preference. Code and tests cite them by number.
     - When cold runs follow an instruction inconsistently, move it into a script. Do not reword
       it first.
 11. **The files of each scope are one list, `scope-files.tsv`, and a guard holds its readers to
-    it.** `plugins/core-workflow/skills/init/scripts/scope-files.tsv` has one line per kind: the
+    it.** `plugins/pdex/skills/init/scripts/scope-files.tsv` has one line per kind: the
     kind's project-scope path, its personal-scope path, and whether a linked worktree gets a copy.
     No skill, agent, script or hook spells a personal file name: a reader asks
     `resolve-config.sh --path <kind>`. The ignore lines (`personal-ignore.sh`) and the worktree
@@ -182,7 +182,7 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 - A skill that only other skills invoke is no skill. Its procedure becomes a `references/` file,
   read at the step that uses it. A skill no human uses is dropped.
 - The rule covers the shipped skills, the dev skills under `.claude/skills/` and the
-  `plugins/core-workflow/commands/` entries.
+  `plugins/pdex/commands/` entries.
 - `tools/skill-usage.sh` counts each skill's and command's runs in the local transcripts, typed
   and model-invoked apart, and lists the skills that never ran. It cannot tell a model call that
   another skill asked for from one a human prompt caused, so judge such a skill by hand.
@@ -191,9 +191,9 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 
 ### Adding a new skill
 
-1. Create `plugins/core-workflow/skills/<name>/SKILL.md`.
+1. Create `plugins/pdex/skills/<name>/SKILL.md`.
 2. Start with "Step 0: Load Project Config": run `resolve-config.sh`, read the file its `config:`
-   line names (invariant 1), and with no config tell the user to run `/core-workflow:init` and
+   line names (invariant 1), and with no config tell the user to run `/pdex:init` and
    stop. Stopping is the default. Eight skills go on without a config, and the suite asserts the
    list by name:
    - `commit`: `git commit` works in an uninitialized project, and refusing it is worse than
@@ -235,7 +235,7 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 5. Ask for a `null` location only when the run needs it: in the step that uses it, conditioned on
    the item that needs it, never in Step 0 (`handoff` Step 2 is the worked example). A Step 0 ask
    interrogates every project that declined the field, on every run. Say how the user stops being
-   asked. If that is `/core-workflow:update`, also say to name the field there: a `null` is a
+   asked. If that is `/pdex:update`, also say to name the field there: a `null` is a
    recorded answer that `update` never raises on its own (asserted).
 6. A skill that writes code or project documentation names, at the step that writes, the section
    of `../review/references/comment-style.md` that the lookup's `comments:` line names ("The
@@ -249,7 +249,7 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 10. Add its changelog line ("Publishing a change").
 
 A skill only this repository needs goes in `.claude/skills/<name>/`, never under
-`plugins/core-workflow/skills/`. `/workspace-review` is the worked example. Of the rules above only
+`plugins/pdex/skills/`. `/workspace-review` is the worked example. Of the rules above only
 two bind it: a `dev_skill_cap` entry in the suite, and a name equal to its directory. Repo-wide
 invariants (7 among them) bind it too. It has no README row and reads no workflow config.
 
@@ -271,7 +271,7 @@ invariants (7 among them) bind it too. It has no README row and reads no workflo
   A justification appended to a runtime file enlarges what the next review reads, so the file
   grows without bound.
 - This guide and every document in the repository follow the documentation rule of
-  `plugins/core-workflow/skills/review/references/comment-style.md`: each rule, its reason and its
+  `plugins/pdex/skills/review/references/comment-style.md`: each rule, its reason and its
   limits in the present tense, with no account of how a rule arrived. History belongs in the
   commit message. The suite holds narration markers at zero in the dev docs, and the `history`
   validator judges the rest at review time.
@@ -285,20 +285,20 @@ script computes. Its term for the person who decides is *owner*, as in the machi
 (`## Owner questions`, the `ownership` validator's `owner` rows). The standard is its own file
 because it has two readers: this section and `/workspace-review` Step 0.
 
-`plugins/core-workflow/hooks/scripts/tests/prose-ratchet.mts` counts each checkable rule per
+`plugins/pdex/hooks/scripts/tests/prose-ratchet.mts` counts each checkable rule per
 runtime file and reads its word lists and glossary from the standard. `prose-ratchet.test.sh`
 compares the counts with `prose-ratchet.baseline` in the same folder.
 
 - A count that rises fails. Rewrite the new prose.
 - A count that falls also fails, until you record it:
-  `node plugins/core-workflow/hooks/scripts/tests/prose-ratchet.mts --lower`. That command never
+  `node plugins/pdex/hooks/scripts/tests/prose-ratchet.mts --lower`. That command never
   raises a count, so a gain cannot be spent again.
 - Raise a count only by editing the baseline by hand, in the commit that justifies it. The one
   allowed case is a new block the suite asserts identical across files, which the shared-run
   count cannot tell from a copied rule.
 - The ratchet is not an absolute check: existing prose is rewritten when it is touched, never in
   one sweep.
-- `plugins/core-workflow/hooks/scripts/tests/fixtures/prose-ratchet/canary/` breaks every metric
+- `plugins/pdex/hooks/scripts/tests/fixtures/prose-ratchet/canary/` breaks every metric
   once (`--canary` measures those files alone). A new metric gets its canary violation in the same
   change.
 - The `narration` validator is the standard's judgment half. It runs at `/workspace-review`
@@ -344,7 +344,7 @@ The anti-split rule:
 
 ### Shared references of `init` and `update`
 
-`plugins/core-workflow/skills/init/references/` holds what `init` and `update` both need. Each
+`plugins/pdex/skills/init/references/` holds what `init` and `update` both need. Each
 skill names a file at the step that needs it.
 
 | File | Holds |
@@ -361,8 +361,8 @@ skill names a file at the step that needs it.
 - `references/` never holds a skill's own step spine or its decisions about what to write.
 - **The anti-drift rule.** A skill that needs the config schema or the stack list carries no copy.
   `update` reads the field list from `config-schema.md`, lists
-  `plugins/core-workflow/skills/init/stacks/` for packs and reads slot definitions from
-  `plugins/core-workflow/skills/init/references/slots/`. Two copies drift apart.
+  `plugins/pdex/skills/init/stacks/` for packs and reads slot definitions from
+  `plugins/pdex/skills/init/references/slots/`. Two copies drift apart.
 - `init` Step 6 sweeps the schema for fields its interview never asked. Do not add a suite check
   that `init` names every field: it would force a copy of the schema into `init`.
 - `update` never paraphrases how `init` does something. Where an interview step carries a rule
@@ -379,7 +379,7 @@ skill names a file at the step that needs it.
 ### Bundled scripts: invoked as a black box
 
 A bundled script lives under a skill's `scripts/` folder (two live under
-`plugins/core-workflow/tools/eslint/`). Its `--help` is its contract: flags, output lines and exit
+`plugins/pdex/tools/eslint/`). Its `--help` is its contract: flags, output lines and exit
 codes. This guide holds only the rules a change to a script must keep.
 
 **Rules for every script**
@@ -415,7 +415,7 @@ codes. This guide holds only the rules a change to a script must keep.
   `sh` plus `jq`: each must start at once and never fail for a missing runtime. Not Python. Five
   hooks pipe the payload to a Node `.mjs` worker (`verify-summarize-gate.sh`, `screenshot-cap.sh`,
   `no-workflow-messages.sh`, `turn-cap.sh`, `lead-gate.sh`), and filter in `sh` first where they
-  can, so most Bash calls start no Node. `plugins/core-workflow/tools/validate/` is the second
+  can, so most Bash calls start no Node. `plugins/pdex/tools/validate/` is the second
   tier, Node and TypeScript: it runs at a named step, makes concurrent network calls and needs its
   transport stubbed in tests.
 - **`check_scripts_dir`** in the suite runs for every plugin and dev skill. It asserts: each
@@ -450,7 +450,7 @@ codes. This guide holds only the rules a change to a script must keep.
 - With no config the lookup prints `comments: default`. It never prints `publicEntries`: a caller
   that needs the globs runs `comments.jq` itself.
 - The evidence project key of
-  `plugins/core-workflow/skills/verify-kit/references/kit-contract.md` names the main-worktree
+  `plugins/pdex/skills/verify-kit/references/kit-contract.md` names the main-worktree
   path the plan-store key starts from. The plan store appends the project's path below that top.
   So two apps in one repository share an evidence root and never a plan store.
 
@@ -480,16 +480,16 @@ codes. This guide holds only the rules a change to a script must keep.
   with one config the same bytes. The project's own text sits below the end marker, so a replace
   never judges which lines are the project's. Rule files keep the judged merge
   (`rendered-packs.md`), because projects edit inside them.
-- `plugins/core-workflow/skills/comment-audit/scripts/` holds `list-comments.sh` (one row per
+- `plugins/pdex/skills/comment-audit/scripts/` holds `list-comments.sh` (one row per
   comment block the mode names, or with `--all` every block the noise test keeps),
   `comments-section.sh` (reads and replaces the comments section of a text file, with the
   plugin's text read from `comment-style.md` at each run and no copy held) and
   `count-findings.sh` (checks the findings file against the list it runs itself, so the session
   keeps no list file). `count-findings.sh` does not check that an outcome agrees with its cause.
-- `plugins/core-workflow/tools/eslint/install-rule.sh` writes the ESLint rule into a project,
+- `plugins/pdex/tools/eslint/install-rule.sh` writes the ESLint rule into a project,
   without its comments. `check_scripts_dir` does not see it; `install-rule.test.sh` is its test.
   - It edits no lint config: it prints the lines, and the agent that runs it adds them.
-  - It replaces only a file that holds the rule's name, `core-workflow-agentic-comments`, so a
+  - It replaces only a file that holds the rule's name, `pdex-agentic-comments`, so a
     project's own file is never replaced. It refuses a destination that is absolute, holds `..`
     or a character outside `A-Za-z0-9._/-`, has another base name, is a symbolic link or no
     regular file, or lies outside the project root.
@@ -541,7 +541,7 @@ codes. This guide holds only the rules a change to a script must keep.
 - Name the rule, not the roster. Never write a sentence that states a property of the skills and
   then lists them: it goes wrong silently when the next skill ships.
 - The suite bans the pattern in every file a run loads: three or more backticked skill names
-  joined by `,` `;` `/`, "and" or "or", as bare names or as `/core-workflow:` commands. The check
+  joined by `,` `;` `/`, "and" or "or", as bare names or as `/pdex:` commands. The check
   is a shape filter. A roster rewritten as a bullet list or a table gets past it, and so does one
   that keeps a wrapped line's indentation; do not write either.
 - An enumeration closed by an invariant (the two state writers) is allowed. Write it without a
@@ -593,7 +593,7 @@ codes. This guide holds only the rules a change to a script must keep.
 ## Adding a prompt shorthand
 
 A prompt the owner would otherwise type by hand goes in
-`plugins/core-workflow/commands/<name>.md`, not under the skills folder.
+`plugins/pdex/commands/<name>.md`, not under the skills folder.
 
 - The file holds the owner's prompt verbatim and a frontmatter `description` with its TRIGGER
   lines. Nothing else: no steps, no scope table.
@@ -612,7 +612,7 @@ A prompt the owner would otherwise type by hand goes in
 
 ## Adding a new stack pack
 
-1. Add `plugins/core-workflow/skills/init/stacks/<name>.md`.
+1. Add `plugins/pdex/skills/init/stacks/<name>.md`.
    - Its authoring comment lists its `{{PLACEHOLDER}}` tokens, or `none` once you have verified it
      needs no substitution (invariant 3), and holds a `label:` line: the name both READMEs list
      the pack under. The render strips the comment.
@@ -622,7 +622,7 @@ A prompt the owner would otherwise type by hand goes in
      nothing as drift. A pack's own conventions can leave a narrower glob empty in a correct
      project.
    - It holds the guard comment and the `## Reviewer` heading with its paragraph (invariant 5).
-2. A dedicated reviewer goes in `plugins/core-workflow/agents/reviewer-<name>.md`, in the shape of
+2. A dedicated reviewer goes in `plugins/pdex/agents/reviewer-<name>.md`, in the shape of
    the existing agents:
    - `model: sonnet`, `tools: [Read, Grep, Glob, Bash]`.
    - The same Output Format skeleton: the verdict line and three severity headings, no copy of
@@ -647,7 +647,7 @@ A prompt the owner would otherwise type by hand goes in
 - A reviewer's name is bare (`reviewer-<name>`, the file name) wherever a reviewer is decided:
   the pack sections, the `reviewer-api` rule of `review` Step 2, the **Reviewers run** line of
   Step 4. The suite asserts both halves.
-- It is prefixed `core-workflow:` only where one is launched, `review` Step 3. Agents register
+- It is prefixed `pdex:` only where one is launched, `review` Step 3. Agents register
   under the prefix, and a bare `subagent_type` errors with *unknown agent*.
 - Do not add the prefix to a pack: `## Reviewer` text is rendered into projects, so a prefix
   there reaches nobody until they run `update`, and `review` would have to accept both forms. Do
@@ -699,11 +699,11 @@ A slot lets a project extend a workflow skill additively. Its content lives in t
 in the plugin. Invariant 4 binds slot templates and examples as it binds packs.
 
 Adding a slot needs no change to `init` or `update`: `help` reads `config-schema.md`'s extensions
-section, which names `plugins/core-workflow/skills/init/references/slots/`, and `update`'s
+section, which names `plugins/pdex/skills/init/references/slots/`, and `update`'s
 stale-slot check reads that folder by path. If a slot needs an edit to either skill, the slot
 definition is wrong.
 
-1. Add `plugins/core-workflow/skills/init/references/slots/<skill>.<slot-dashed>.md`.
+1. Add `plugins/pdex/skills/init/references/slots/<skill>.<slot-dashed>.md`.
    `<slot-dashed>` is the slot id's part after the dot, in dashes (`additionalCriteria` gives
    `additional-criteria`). It has frontmatter (`slot`, `consumingSkill`, `formatVersion`,
    `summary`) and four sections: `## Contract` (the additive-only boundary), `## Injection point`
@@ -714,7 +714,7 @@ definition is wrong.
 3. Add one injection sentence at the target step ("If Step 0.5 loaded a `<skill>.<slotId>`
    extension, …"). That sentence and the definition file are the only per-slot artifacts. The
    owner writes the extension file and its config entry, or `help` does on request.
-4. Update the Slots list in `plugins/core-workflow/README.md`, add the slot's kind of request to
+4. Update the Slots list in `plugins/pdex/README.md`, add the slot's kind of request to
    `help`'s TRIGGER line and to the extension row of its table, and add the changelog line.
 
 ### Bumping a slot's `formatVersion`
@@ -774,8 +774,8 @@ Claude Code documents none of these in one place.
 
 ### The rules
 
-- **Wiring.** Hook scripts live in `plugins/core-workflow/hooks/scripts/` and are wired in
-  `plugins/core-workflow/hooks/hooks.json` as one double-quoted word:
+- **Wiring.** Hook scripts live in `plugins/pdex/hooks/scripts/` and are wired in
+  `plugins/pdex/hooks/hooks.json` as one double-quoted word:
   `"command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/scripts/x.sh\""`. A plugin root with a space stays
   one word. Not exec form (`args`): the shell hooks are the floor for runtimes that may not know
   it, and `settings-surgery.sh` recognizes a copied hook by its `.command` string only.
@@ -812,7 +812,7 @@ Claude Code documents none of these in one place.
   and a file path. If a hook builds a command from external input, its test attempts an injection
   (a file name with a space, `;`, backticks) and asserts no side effect, not only exit 0.
   Pattern: `lint-format-file.test.sh`.
-- **Tests.** Add `plugins/core-workflow/hooks/scripts/tests/<name>.test.sh`, in the shape of an
+- **Tests.** Add `plugins/pdex/hooks/scripts/tests/<name>.test.sh`, in the shape of an
   existing test. `run-all.sh` discovers it. `_lib.sh` gives `check`, `assert_exit` (Bash
   payloads), `assert_exit_with_project` (also sets `$CLAUDE_PROJECT_DIR`), `assert_hook_json`
   (any hook input; use it for a hook that branches on `.tool_name`) and `report_and_exit`. Extend
@@ -825,14 +825,14 @@ Claude Code documents none of these in one place.
     by line number when a pattern will not bite.
   - Never put a command substitution earlier in an argument list than the `$?` you record: it
     resets `$?` to 0. The suite greps itself for that shape.
-- **README.** Update the Hooks section of `plugins/core-workflow/README.md`: where a hook finds
+- **README.** Update the Hooks section of `plugins/pdex/README.md`: where a hook finds
   the config, what each hook reads from it, each hook's switch.
 - **This repository's config.** Decide the new switch there in the same change ("This
   repository's own workflow config").
 
 Two hooks have limits a change must keep:
 
-- `turn-cap` blocks a subagent's tool calls past `CORE_WORKFLOW_TURN_CAP` (default 60). Past the
+- `turn-cap` blocks a subagent's tool calls past `PDEX_TURN_CAP` (default 60). Past the
   cap, `Edit`, `Write` and `MultiEdit` run for 5 more calls, so the agent can write its notes; a
   blocked call spends none. The hand-back call (`SubagentHandback`) always runs and takes no
   slot: a cap that refuses the hand-back loses the report. The call at the cap minus 10 carries a
@@ -853,18 +853,18 @@ Two hooks have limits a change must keep:
 ### The function-hook mod
 
 `hooks.json` names one module under `modules`: a mod (TypeScript loaded in-process) in
-`plugins/core-workflow/hooks/mods/`, which carries the verify summaries and the status band
+`plugins/pdex/hooks/mods/`, which carries the verify summaries and the status band
 (https://claude.com/resources/articles/claude-code-mods). A `modules` change is a minor version
 bump; an edit under the mods folder alone is a patch.
 
 - **The shell hooks stay the floor.** A command hook that a mod takes over from stands down only
   on a signal the mod sends, never on the assumption that the mod is there. Codex, an older
   Claude Code and a session with mods off run the command hooks alone.
-- The signal is `CORE_WORKFLOW_VERIFY_MOD=1`, which the mod sets with `$.env.set` before its
+- The signal is `PDEX_VERIFY_MOD=1`, which the mod sets with `$.env.set` before its
   first `next(e)` on a Bash call. The command hooks run inside `next(e)`; set later, the first
   output is summarized twice. Accepted gap: the variable outlives the mod, so output goes
   unsummarized for the rest of a session that disables the plugin.
-- A test that runs the gate unsets `CORE_WORKFLOW_VERIFY_MOD` first: a suite run from a
+- A test that runs the gate unsets `PDEX_VERIFY_MOD` first: a suite run from a
   mod-enabled session inherits it.
 - The module ships inside this plugin, not as a separate plugin. It is known to load only on
   Claude Code 2.1.29x; Codex is untested. An older Claude Code may refuse a `hooks.json` with
@@ -907,7 +907,7 @@ make it fire.
 
 - **The stamp.** `review-stamp.sh write` is the last action of `/workspace-review`, after fixes
   land. It writes `.claude/.workspace-review-stamp`: a first line `workspace-review 1`, then
-  `<blob hash><TAB><path>` for each file under `plugins/core-workflow/skills/` that the working
+  `<blob hash><TAB><path>` for each file under `plugins/pdex/skills/` that the working
   tree holds and git does not ignore. Each hash equals the blob a later `git add` stages; a
   symbolic link's hash is that of its link text. A hand `touch` passes nothing. Outside the
   repository root, or when git fails, the script writes nothing and exits 1, and the review
@@ -927,7 +927,7 @@ make it fire.
 - **The commit is the gate.** A git hook reads the staged paths from git and parses nothing; a
   `PreToolUse` gate would have to parse a command string. It also sees a change staged and
   committed within one turn.
-- The scripts live at the repository root because only `plugins/core-workflow/` ships. Their
+- The scripts live at the repository root because only `plugins/pdex/` ships. Their
   test, `dev-workspace-hook.test.sh`, lives in the suite and no-ops where the root check is
   absent: a check nothing runs is not a ratchet. `DEV_HOOKS_FROM=<folder>` runs it against copies
   in `<folder>/dot-claude/` and `<folder>/dot-githooks/`, the form in which an agent hands over
@@ -960,7 +960,7 @@ make it fire.
 
 ## The validators
 
-`plugins/core-workflow/tools/validate/` holds the validators. A validator is a check on what an
+`plugins/pdex/tools/validate/` holds the validators. A validator is a check on what an
 agent just produced. A skill runs it at a named step, and a classifier answers it: Perplexity's
 Decider by default, or TypeSafe's Jev (https://docs.typesafe.ai). A bare file name in this section
 is a file in that folder.
@@ -985,12 +985,12 @@ is a file in that folder.
 
 A validator is a pack plus an extractor.
 
-- The pack, `plugins/core-workflow/tools/validate/packs/<id>.json`, is data: the questions, the
+- The pack, `plugins/pdex/tools/validate/packs/<id>.json`, is data: the questions, the
   option-to-outcome map, the confidence floor.
-- Its controls, `plugins/core-workflow/tools/validate/controls/<id>.json`, are items with a known
+- Its controls, `plugins/pdex/tools/validate/controls/<id>.json`, are items with a known
   outcome.
 - Its `collect()` arm in `cli.ts` picks the extractor.
-- An extractor (`plugins/core-workflow/tools/validate/extract/*.ts`) turns an artifact into items
+- An extractor (`plugins/pdex/tools/validate/extract/*.ts`) turns an artifact into items
   that each carry only the evidence the question needs. A classifier loses accuracy as the state
   grows with anything the question does not use.
 - Validators that read one artifact share one extractor: `decisions.ts` serves `provenance`,
@@ -1009,7 +1009,7 @@ A validator is a pack plus an extractor.
   ship. `tsc --noEmit` runs in the suite, because Node strips types without checking them.
   `tsconfig.json` sets `erasableSyntaxOnly`: a parameter property or an enum typechecks and then
   fails at run time.
-- `eslint-9` and `eslint-10` test `plugins/core-workflow/tools/eslint/agentic-comments.mjs` on
+- `eslint-9` and `eslint-10` test `plugins/pdex/tools/eslint/agentic-comments.mjs` on
   both majors. ESLint 10 lacks `context` methods that ESLint 9 has, so only a run on each shows
   the rule keeps to what both share.
 - The assertions live in `node:test`. `validate-tools.test.sh` and `eslint-rule.test.sh` in the
@@ -1017,9 +1017,9 @@ A validator is a pack plus an extractor.
   the node suite's assertion floor: a test file that stops being discovered is otherwise
   invisible.
 - To run the node tests alone, run
-  `node --test <repo>/plugins/core-workflow/tools/validate/tests/*.test.ts` from a folder outside
+  `node --test <repo>/plugins/pdex/tools/validate/tests/*.test.ts` from a folder outside
   the repository. Node reads a folder argument as a module path, and this repository's config
-  names a classifier that wins over `CORE_WORKFLOW_CLASSIFIER`.
+  names a classifier that wins over `PDEX_CLASSIFIER`.
 - Tests never reach the network. Each adapter takes an injected `fetch`, and the CLI tests run
   with `PERPLEXITY_API_KEY` and `TYPESAFE_API_KEY` unset.
 - Every test that runs the CLI points `XDG_CACHE_HOME` at a temp directory (asserted in
@@ -1054,7 +1054,7 @@ A validator is a pack plus an extractor.
 
 - `cache.ts` keys each answer by the model asked, its questions and the item's state. Decider's
   answers never mix with Jev's.
-- The CLI keeps answers under `$XDG_CACHE_HOME/core-workflow/validate` (`~/.cache` when unset),
+- The CLI keeps answers under `$XDG_CACHE_HOME/pdex/validate` (`~/.cache` when unset),
   outside every project. Nothing prunes the folder; deleting it costs only requests.
 - A re-run asks only about changed items. A run whose items are all cached needs no API key.
 - The floor and the verdict map are not in the key, so a changed floor re-gates kept answers.
@@ -1114,7 +1114,7 @@ A validator is a pack plus an extractor.
   around a bare citation is trimmed. Prose before a path (`loader(`) is cut at the last bracket
   the path does not close.
 - The claim is the sentence that holds the citation, joined across wrapped lines. The paragraph and
-  sentence rules live in `plugins/core-workflow/tools/validate/extract/sentences.ts`, shared with
+  sentence rules live in `plugins/pdex/tools/validate/extract/sentences.ts`, shared with
   `narration`; never add a second copy.
 - A citation standing as its own sentence takes the sentence before it into the claim. A labelled
   `Key: value` line and a hard break each end the block. A table row is judged whole.
@@ -1141,7 +1141,7 @@ A validator is a pack plus an extractor.
   sit in list items.
 
 **The decision-log validators (`provenance`, `conflicts`, `gaps`)** share
-`plugins/core-workflow/tools/validate/extract/decisions.ts`. It parses `## Goal`, `## Non-goals`,
+`plugins/pdex/tools/validate/extract/decisions.ts`. It parses `## Goal`, `## Non-goals`,
 `## Interview record` (`- A1 — Q: …` / `A: …`), `## Decision log` (`- **D1** (from A1, A2): …`) and
 `## Gap candidates` (`- G1: …`).
 
@@ -1159,7 +1159,7 @@ A validator is a pack plus an extractor.
   part to the owner, rewrite in the owner's words. Its state is one decision and the answers it
   cites, each beside its question: an answer without its question reads as an extrapolation. Its
   floor is 0.3, calibrated on
-  `plugins/core-workflow/tools/validate/tests/fixtures/plan-recurrence.md`. A false `FIX` costs one
+  `plugins/pdex/tools/validate/tests/fixtures/plan-recurrence.md`. A false `FIX` costs one
   owner question; a false pass ships a decision the owner never made. A row near the floor lands
   as `FIX` or `DECIDE` by the run, so `plan` Phase 2.5 keeps a reader for each.
 - `conflicts` is pairwise, n(n−1)/2 items of `{a, b}`, never the whole log in one state. The
@@ -1182,14 +1182,14 @@ A validator is a pack plus an extractor.
 - A finding's `code` state is each distinct location its What names, up to three, each a window
   under a `// path` line. A finding with one location keeps the bare window. A cross-file defect
   cannot be seen in one window.
-- `plugins/core-workflow/tools/validate/tests/fixtures/findings-cross/` holds twelve labelled
+- `plugins/pdex/tools/validate/tests/fixtures/findings-cross/` holds twelve labelled
   findings.
 - The question keeps the singular "the location it cites".
 
 **`ownership`**
 
 - It checks the promise "Never resolve a real design decision by assumption"
-  (`plugins/core-workflow/skills/lead/references/ground-decide-verify.md` § Decision points). An
+  (`plugins/pdex/skills/lead/references/ground-decide-verify.md` § Decision points). An
   agent that wants to keep moving calls a design decision a default, so the judgment must come
   from outside the agent.
 - The pack is one Choice, `owner` / `engineer`. Its state is the choice's text alone: the agent's
@@ -1198,14 +1198,14 @@ A validator is a pack plus an extractor.
   made.
 - Its floor is 0.3: a false `owner` costs one question, a false `engineer` ships an assumption.
   Calibration is the ten labelled choices in
-  `plugins/core-workflow/tools/validate/tests/fixtures/choices.json`.
+  `plugins/pdex/tools/validate/tests/fixtures/choices.json`.
 - The state carries no quote from a project document: the classifier cannot tell a settling quote
   from an implying one. § Decision points settles such rows from the sources.
 
 **`narration`**
 
 - The pack is one Choice per sentence, `instructs` / `explains`, over the sentence alone.
-  `plugins/core-workflow/tools/validate/extract/sentences.ts` keeps frontmatter, headings, tables,
+  `plugins/pdex/tools/validate/extract/sentences.ts` keeps frontmatter, headings, tables,
   fences and indented blocks out, hands a list item the sentence that introduces its list, and does
   not split after `e.g.`, `i.e.`, `etc.`, `vs.` or `cf.`.
 - Only the dev skill consumes it, so the "every pack is invoked" assertion scans
@@ -1217,7 +1217,7 @@ A validator is a pack plus an extractor.
 
 **The finalize stamp and `material`**
 
-- `plugins/core-workflow/skills/finalize-plan/scripts/finalize-stamp.sh --stamp` writes
+- `plugins/pdex/skills/finalize-plan/scripts/finalize-stamp.sh --stamp` writes
   `> Finalized <date>, checksum <cksum>` under the plan's title; `--check` tells fresh from stale
   from unstamped. The stamp is state in the artifact, so a plan written on any path is caught
   when it is unfinalized.
@@ -1263,18 +1263,18 @@ A validator is a pack plus an extractor.
   Noul asks whether the cited statements make it true.
 - A `new` row is skipped. A row that cites no statement, or has an unknown disposition, is
   decided in code.
-- The fixture is `plugins/core-workflow/tools/validate/tests/fixtures/stories-respec.md`.
+- The fixture is `plugins/pdex/tools/validate/tests/fixtures/stories-respec.md`.
 
 ### Always on
 
 - There is no `enabled` flag. Thresholds live in the packs; the key is in the environment:
   `PERPLEXITY_API_KEY` for Decider, `TYPESAFE_API_KEY` for Jev.
 - The config's `classifier` names an adapter file under
-  `plugins/core-workflow/tools/validate/adapters/`: `decider`, `typesafe` or `none`. The suite
+  `plugins/pdex/tools/validate/adapters/`: `decider`, `typesafe` or `none`. The suite
   holds the adapter files equal to the values the schema offers.
 - `selectAdapter` in `classifier.ts` runs `resolve-config.sh --config-only` for the `--root`
   folder and then each parent, and only when an item has no kept answer. A value the config sets
-  wins over `CORE_WORKFLOW_CLASSIFIER`; absent or `null`, the variable applies, then `decider`.
+  wins over `PDEX_CLASSIFIER`; absent or `null`, the variable applies, then `decider`.
   A module path is accepted from the variable only: a path in a tracked config is one person's.
 - Any other value, a config that is not one JSON object, and a failed lookup stop the run before
   anything is sent. `--soft` softens none of them.
@@ -1291,7 +1291,7 @@ A validator is a pack plus an extractor.
 ### Hand-over
 
 - With no classifier (`none`, or an adapter without its key), `handover.ts` writes the questions
-  to a file under `os.tmpdir()/core-workflow-handover/`, named by a hash of the validator and of
+  to a file under `os.tmpdir()/pdex-handover/`, named by a hash of the validator and of
   what picks its items, and stops with exit 9. `--soft` does not change that.
 - Before it writes, it removes an answers file left at that path: a subagent cannot overwrite a
   file it may not read. A file it cannot remove or write stops the run with exit 3.
@@ -1304,7 +1304,7 @@ A validator is a pack plus an extractor.
   whichever way a Noul leans: check a floor you add or raise against the three. A pack question
   that is neither choice nor noul stops the hand-over with exit 6.
 - A skill answers exit 9 by one procedure,
-  `plugins/core-workflow/skills/review/references/agent-judge.md`: one judgment-tier subagent
+  `plugins/pdex/skills/review/references/agent-judge.md`: one judgment-tier subagent
   reads the hand-over file, follows it, writes the answers file and reads nothing else; then the
   same command runs with `--answers`. Every skill and reference that runs a validator points to
   that file. None restates it.
@@ -1390,7 +1390,7 @@ absent, through the missing-field check)
 
 | State | `update` does |
 | ----- | ------------- |
-| absent | Step 2 reports `missing_field: classifier`. Step 4 offers `decider` (the default), `typesafe` or `none`. Until answered, `CORE_WORKFLOW_CLASSIFIER` applies, then `decider` |
+| absent | Step 2 reports `missing_field: classifier`. Step 4 offers `decider` (the default), `typesafe` or `none`. Until answered, `PDEX_CLASSIFIER` applies, then `decider` |
 | present & current | leaves it. `null` is a recorded answer and means `decider` to a validator. "No classifier" is the value `none` |
 | stale | never re-opened. A value that names no adapter stops each validator run with a line that names the config and the value. The owner fixes it |
 | hand-edited since | leaves it: the config's value wins over the variable |
@@ -1457,7 +1457,7 @@ Neither skill writes the project's `CLAUDE.md` in personal scope. The states are
   changes no line leaves the block `current`. A newer template, a changed config value and a
   changed skill list each make it stale.
 - **A change that removes or rewords a sentence of `workflow-block.md` adds the earlier sentence
-  to `plugins/core-workflow/skills/init/scripts/workflow-retired.txt` in the same change.** Write
+  to `plugins/pdex/skills/init/scripts/workflow-retired.txt` in the same change.** Write
   each value that differs between projects as `{*}`. A `` `{*}` `` with a backtick on both sides
   matches only a list of backticked names; write any other backticked value so that the wildcard
   does not touch both backticks.
@@ -1492,7 +1492,7 @@ Scopes: project, `.claude/settings.json`; personal: none.
 | absent | adds it, resolving the `@<marketplace>` half by the ordered lookup of `plugin-enablement.md` item 1, never assuming the canonical name |
 | present & current | leaves it |
 | stale | a dead key (its marketplace half names nothing installed): reports both names and asks. Step 2 records it from `inspect`'s non-interactive lookups only, and nothing on `dead_key: unknown` |
-| no longer backed | matches `core-workflow@` by prefix, never adds a second, and repairs a pair by asking which to keep |
+| no longer backed | matches `pdex@` by prefix, never adds a second, and repairs a pair by asking which to keep |
 
 **A `"hooks"` block in `settings.json`**
 
@@ -1662,7 +1662,7 @@ neither skill writes the file or the entry)
   schema-regenerate hook is an advisory, never wired: it is tied to one project's schema path.
 - **The `## Workflow` section names the plugin before any command** and tells an agent without
   it to skip the section. The next-task subsection sits inside that section and has no opening
-  of its own, so it names no `/core-workflow:` command. No rendered template outside that
+  of its own, so it names no `/pdex:` command. No rendered template outside that
   section names one (asserted).
 - **The comments-style section lives in the text file, not in a pack**: it is tied to no file
   path. Its detection is a heuristic list of heading names, so it is offered, never appended
@@ -1679,7 +1679,7 @@ neither skill writes the file or the entry)
 - **The decision profile lives in the plugin, not in machine-local memory.** `lead` carries
   "briefs forbid ranking; verdicts stay with the orchestrator" and "probe a subagent's claim with
   an input it did not choose". The agent rules that `personal-setup` writes
-  (`plugins/core-workflow/skills/personal-setup/references/imprint.md`) carry the two conduct
+  (`plugins/pdex/skills/personal-setup/references/imprint.md`) carry the two conduct
   defaults: research gates building, and a delegated decision takes the conservative, reversible
   option, recorded so the owner can veto it.
 
@@ -1710,7 +1710,7 @@ neither skill writes the file or the entry)
 **Order**
 
 - In the multi-section shape the sequence file's order of first mention is the task order.
-  `plugins/core-workflow/skills/lead/scripts/count-tasks.sh` computes `first_open:` in it. The
+  `plugins/pdex/skills/lead/scripts/count-tasks.sh` computes `first_open:` in it. The
   other shapes sort file names bytewise.
 - The sequence file has three writers. `plan` adds a mention, after the sections already named: a
   mention added earlier makes the new section the frontier. The tick and `finalize-plan` Step 8
@@ -1721,7 +1721,7 @@ neither skill writes the file or the entry)
 - The file's format stays the project's. `plan` converts a numbered list, asking first, at the
   moment it would insert into it. `update` only reports one: converting would make it a ledger
   writer. The order rule and the conversion live in
-  `plugins/core-workflow/skills/plan/references/sequence-order.md`.
+  `plugins/pdex/skills/plan/references/sequence-order.md`.
 - `plan`'s file-name prefix applies only when there is no sequence file. `plan` names each
   startable task by its text, never as "the first box" or a `file:line` (asserted).
 - `finalize-plan` Step 8 keeps the `- [ ]` boxes where `plan` put them and adds no second
@@ -1754,7 +1754,7 @@ neither skill writes the file or the entry)
 
 ### The next task, the frontier and the stamp gate
 
-These rules live in `plugins/core-workflow/skills/lead/references/task-ledger.md` and, in short,
+These rules live in `plugins/pdex/skills/lead/references/task-ledger.md` and, in short,
 in the `## Workflow` block. The two state one rule, for a session with `lead` and one without, so
 a change to the next-task rule is a minor version bump.
 
@@ -1788,7 +1788,7 @@ a change to the next-task rule is a minor version bump.
 
 ### A project whose tasks live in an outside tracker
 
-`docs.tracker` records the tracker. `plugins/core-workflow/skills/plan/references/tracker.md`
+`docs.tracker` records the tracker. `plugins/pdex/skills/plan/references/tracker.md`
 holds the procedure. `init` Step 5 is the one place the field is asked.
 
 - The tool that talks to the tracker stays outside the plugin. The plugin ships no client, holds
@@ -1809,7 +1809,7 @@ holds the procedure. `init` Step 5 is the one place the field is asked.
 
 ## The comment-style rule: one dedicated file, three kinds of reader
 
-`plugins/core-workflow/skills/review/references/comment-style.md` is the whole rule for comments
+`plugins/pdex/skills/review/references/comment-style.md` is the whole rule for comments
 and documentation prose: future-facing, never narrating, very short, simple terms, never
 redundant. It is its own file because it has readers in three positions, and each loads only it.
 
@@ -1864,7 +1864,7 @@ Under `"style": "agentic"` a comment block in code is one line in one of three f
 - A carriage return at a line's end is white space. A line that starts with `#` and an
   exclamation mark is no comment. A separator line fits no form.
 
-**One scan.** `plugins/core-workflow/hooks/scripts/comment-forms.awk` is the one implementation:
+**One scan.** `plugins/pdex/hooks/scripts/comment-forms.awk` is the one implementation:
 the comment family per file extension, the excluded folders (`node_modules`, `dist`), block
 grouping, the trailing test, the default mode's noise test, the three forms and the doc-comment
 check. Callers load it with `awk -f` and pick an entry point with `-v CF_MAIN`: `hook` or `list`.
@@ -1872,7 +1872,7 @@ Its directive expression is the only copy, and the default mode's noise test cal
 is matched in awk against the whole path (`**` crosses `/`, `*` does not), never as a shell
 pattern or an unescaped regular expression.
 
-**The ESLint mirror.** `plugins/core-workflow/tools/eslint/agentic-comments.mjs` ports the awk's
+**The ESLint mirror.** `plugins/pdex/tools/eslint/agentic-comments.mjs` ports the awk's
 tests line for line.
 
 - A change to a form, the directive list, the glob or the block grouping changes both files in
@@ -1884,7 +1884,7 @@ tests line for line.
   parser changes nothing.
 - `help` alone runs `install-rule.sh` to write; `update` runs only `--check`. The interview
   reference of `init` and the report of `comment-audit` point an `agentic` project with an
-  `eslint.config.*` file to `/core-workflow:help`; `comment-audit` only when git tracks no
+  `eslint.config.*` file to `/pdex:help`; `comment-audit` only when git tracks no
   `agentic-comments.mjs`.
 - `help` adds the printed lines only to an ES-module config. For `none` or a CommonJS config it
   shows them. When the mode is not `agentic` it adds nothing and says the rule is for `agentic`.
@@ -1924,7 +1924,7 @@ tests line for line.
 - **Only the judgment tier judges, and no agent edits.** Batches are cut by file. The brief
   carries the rule's section and the globs, because the agent runs no lookup.
 - **Truth first, form second.**
-  `plugins/core-workflow/skills/comment-audit/references/audit-brief.md` tests every claim
+  `plugins/pdex/skills/comment-audit/references/audit-brief.md` tests every claim
   against the code before any rule of the mode applies. A false comment rewritten into an allowed
   form passes every form test.
 - **Every comment is judged**, in agentic mode too: Step 2 runs `list-comments.sh --all`.
@@ -1945,7 +1945,7 @@ tests line for line.
 
 ## The finding format: one shape for the finder and the reporter
 
-`plugins/core-workflow/skills/review/references/finding-format.md` is the shape every reviewer
+`plugins/pdex/skills/review/references/finding-format.md` is the shape every reviewer
 returns and `review` Step 4 reports: a one-sentence headline, **What** (artifact, line, the wrong
 thing), **Why** (the concrete consequence), **Fix**. `review` injects the file into every
 reviewer prompt. No agent carries a copy; the suite greps the labels out of the agents folder.
@@ -1999,7 +1999,7 @@ reviewer prompt. No agent carries a copy; the suite greps the labels out of the 
   stays untagged and blocking. It is a tag, never a fourth severity. The cases are
   `evals/cases/review-preexisting` and `evals/cases/review-untouched-consumer`.
 - `--range`, `--worktree` and `--report` are read from
-  `plugins/core-workflow/skills/review/references/arguments.md` only when the arguments carry
+  `plugins/pdex/skills/review/references/arguments.md` only when the arguments carry
   one. Free text that names a range or a worktree counts as the flag.
 - `--report` is opt-in, and its folder is never inside the work tree. The summary carries each
   Critical whole and one line per Warning.
@@ -2007,7 +2007,7 @@ reviewer prompt. No agent carries a copy; the suite greps the labels out of the 
   `subagent_type: "fork"` is a different mechanism.
 - `review` pins `model: opus`: a forked skill otherwise inherits the session's model, and Steps
   2, 2.5 and 4 are judgment. `review` is the only forked skill.
-- The bundled `/code-review` and `/core-workflow:review` coexist. Nothing suppresses, shadows or
+- The bundled `/code-review` and `/pdex:review` coexist. Nothing suppresses, shadows or
   wraps the bundled one. A plain review request in a plugin session reaches ours
   (`evals/cases/review-routing`). Revisit only on a run that shows the bundled skill taking one.
   Three alternatives stay out: a `skillOverrides` entry, a project skill named `code-review` that
@@ -2017,8 +2017,8 @@ reviewer prompt. No agent carries a copy; the suite greps the labels out of the 
 
 A verification kit is one app's launch-and-drive recipe: a `SKILL.md` and one
 `features/<feature>.md` per feature, in the folder `resolve-config.sh --path kit --name <app>`
-prints. The contract is `plugins/core-workflow/skills/verify-kit/references/kit-contract.md`. The
-gate that uses a kit is `plugins/core-workflow/skills/lead/references/runtime-evidence.md`.
+prints. The contract is `plugins/pdex/skills/verify-kit/references/kit-contract.md`. The
+gate that uses a kit is `plugins/pdex/skills/lead/references/runtime-evidence.md`.
 
 - **The folder** is `.claude/skills/verifier-<app>/` in both scopes, from the `kit` row of
   `scope-files.tsv`. `verify-kit`'s body and its `kit-contract.md` and `refresh.md` take it from
@@ -2031,10 +2031,10 @@ gate that uses a kit is `plugins/core-workflow/skills/lead/references/runtime-ev
   runs before every commit.
 - **Shape.** The frontmatter has `name: verifier-<app>`. The first body line is `Status: draft`
   or `Status: proven YYYY-MM-DD`.
-- **Evidence** goes under `/tmp/core-workflow-evidence/<project key>/<app>/<run-id>/`. A kit and
+- **Evidence** goes under `/tmp/pdex-evidence/<project key>/<app>/<run-id>/`. A kit and
   a debug log write the literal `<project key>`, and each drive works the key out: a resolved key
   holds the writer's home-folder path. The suite holds that no `SKILL.md` and no reference holds
-  `/Users/` or `/tmp/core-workflow-evidence/-`.
+  `/Users/` or `/tmp/pdex-evidence/-`.
 - **A run finds a kit by Glob or `ls`, never Grep**, which skips gitignored files.
 - **Writers.** `verify-kit` creates a kit (detect, confirm with the owner, write, prove once) and
   refreshes one. A task's drive may patch a mechanical failure inside the kit: files in the kit
@@ -2054,7 +2054,7 @@ gate that uses a kit is `plugins/core-workflow/skills/lead/references/runtime-ev
 
 | State | What happens | Owner |
 | ----- | ------------ | ----- |
-| absent | the task ticks with `Observed: SKIP — none — no kit`, and the run reports `No runtime evidence: no kit — run /core-workflow:verify-kit` once | the owner, by running `verify-kit` |
+| absent | the task ticks with `Observed: SKIP — none — no kit`, and the run reports `No runtime evidence: no kit — run /pdex:verify-kit` once | the owner, by running `verify-kit` |
 | present | the gate uses it, `draft` or `proven` | the gate |
 | stale | a drive patches a mechanical failure; a refresh checks every feature file against the source and drives every feature | the drive; `verify-kit` Step 5 |
 | hand-edited | the owner's edit stands | the owner |
@@ -2088,7 +2088,7 @@ the model pick one, invisibly.
   modifier skill copies that line. With a led skill, `lead`'s Steps 2 to 6 apply inside the led
   skill's steps, in its order; `lead` never restates a led skill's flow.
 - **References.** Step 2 reads
-  `plugins/core-workflow/skills/lead/references/ground-decide-verify.md` whole. The ledger rules
+  `plugins/pdex/skills/lead/references/ground-decide-verify.md` whole. The ledger rules
   live in `task-ledger.md`, which Step 1 reads only for a file under `docs.tasks`.
   `ground-decide-verify.md` carries no ledger mechanics (asserted).
 - **Models.** The tier table names no model. Each tier's model comes from the `## Agents` section
@@ -2128,7 +2128,7 @@ the model pick one, invisibly.
   not a decision and is never filed.
 - Step 6 appends the tier to the led skill's own per-item line; it adds no second line.
 - Step 6's `Rounds:` line is the run's own count: a skill has no path to its session's log.
-  `plugins/core-workflow/skills/lead/scripts/agent-time.sh` measures a session's logs by a path a
+  `plugins/pdex/skills/lead/scripts/agent-time.sh` measures a session's logs by a path a
   person gives it. No skill names it. "Round" has three definitions that give different numbers:
   the `Rounds:` line's, `agent-time.sh`'s (its `--help`) and the `lead-rounds` oracle's (its top
   comment).
@@ -2146,7 +2146,7 @@ every small change and be unreachable from a cold context.
 
 A change to what a person does or sees is specified from the owner's own stories, one at a time,
 each statement acknowledged. The procedure is
-`plugins/core-workflow/skills/plan/references/story-interview.md`, read at `plan` Phase 0 on that
+`plugins/pdex/skills/plan/references/story-interview.md`, read at `plan` Phase 0 on that
 branch only.
 
 - For such a feature the Interview record, Decision log and Gap candidates go in the stories
@@ -2170,7 +2170,7 @@ branch only.
 
 A finalized plan leaves its executor no product questions. A question the stories, a confirmed
 mock or an engineer's call settles is not asked again. The rule is
-`plugins/core-workflow/skills/finalize-plan/references/sources-of-truth.md`, read by
+`plugins/pdex/skills/finalize-plan/references/sources-of-truth.md`, read by
 `finalize-plan` Step 2.5 and by `ground-decide-verify.md` § Decision points.
 
 - Every piece of that reference must change the outcome of a cold run.
@@ -2193,7 +2193,7 @@ Status column refuses whole. A gate that looks for `open` misses every unusual s
 ### One field block for the task specs
 
 `plan` and `finalize-plan` both read the one field block in
-`plugins/core-workflow/skills/plan/references/task-spec-fields.md` (`plan` Phase 4,
+`plugins/pdex/skills/plan/references/task-spec-fields.md` (`plan` Phase 4,
 `finalize-plan` Step 7). No skill carries a second field vocabulary or a near-synonym field name.
 
 ### Counts, and the reuse-inventory slot
@@ -2206,7 +2206,7 @@ Status column refuses whole. A gate that looks for `open` misses every unusual s
 ## Reviewing this repo: what counts as a finding
 
 `/workspace-review` runs this section. It is the review tool for a change to skills, packs and
-hooks; `/core-workflow:review` is for application code. It lives in `.claude/skills/`, so it
+hooks; `/pdex:review` is for application code. It lives in `.claude/skills/`, so it
 travels with a clone and never ships. It reads this section and carries no copy of it. The suite
 caps its prose. Its procedure: run the suite first, so covered classes stay out of scope; review
 the contract pair; give every observation a disposal; one round per change.
@@ -2338,7 +2338,7 @@ A case is `evals/cases/<name>/`:
   - It gets a throwaway `HOME` and a `CLAUDE_CONFIG_DIR` inside it, so no user-scope plugin, hook
     or setting loads. Auto memory is off. It gets a fresh fixture copy with no history.
   - The home's `CLAUDE.md` is what the arm's own
-    `plugins/core-workflow/skills/personal-setup/scripts/imprint.sh` writes. Arm `none` gets
+    `plugins/pdex/skills/personal-setup/scripts/imprint.sh` writes. Arm `none` gets
     none. `--profile <dir>` puts a copy of the folder in its place.
   - The session gets none of the caller's `CLAUDE_*` or `CLAUDECODE*` variables but the three the
     runner sets, and none of `GIT_AUTHOR_*`, `GIT_COMMITTER_*`, `GIT_CONFIG_GLOBAL`, `ZDOTDIR`.
@@ -2365,13 +2365,13 @@ A case is `evals/cases/<name>/`:
 
 ## Publishing a change
 
-A contributor never changes the version. A change under `plugins/core-workflow/` adds its lines,
+A contributor never changes the version. A change under `plugins/pdex/` adds its lines,
 written for a consumer, under the `## Unreleased` heading at the top of `CHANGELOG.md`. A change to
 the dev docs, the dev tools at the repository root or a `tests` folder needs none.
 
 - On `dev` the first heading of `CHANGELOG.md` is `## Unreleased`, empty or not; in a release
   commit it is the `plugin.json` version (asserted).
-- The version lives in `"version"` of `plugins/core-workflow/.claude-plugin/plugin.json`. The
+- The version lives in `"version"` of `plugins/pdex/.claude-plugin/plugin.json`. The
   marketplace entry holds no `version` key (asserted). `configVersion` in the config example of
   `config-schema.md`, the stamp `init` writes into a project, equals it (asserted).
 - The ESLint rule's `VERSION` stamp moves only when the rule's installed copy changes. On `dev` a
@@ -2391,14 +2391,14 @@ The maintainer releases from an up-to-date `dev`:
 
 ### Which digit
 
-The digit tells a human whether a project must run `/core-workflow:update`. Nothing in the plugin
+The digit tells a human whether a project must run `/pdex:update`. Nothing in the plugin
 branches on it: `update` decides staleness by drift, never by comparing versions. A project whose
 `configVersion` only lags takes `update`'s restamp-only path.
 
 | Digit | When | Consumer does |
 | ----- | ---- | ------------- |
 | **patch** | only files a project gets from the cache changed: skills, agents, references, hook scripts, slot templates, the mods folder. A behaviour change inside a skill, however large, is a patch | refresh the plugin or start a fresh session |
-| **minor** | something `init` writes into a project changed: a stack pack, a `config-schema.md` field or default, `claude-md-sections.md`, `workflow-block.md`, `hooks.json` (its `modules` list included) or the settings wiring, `imprint.md`, a new command, a new skill folder | run `/core-workflow:update`; for a changed imprint, `/core-workflow:personal-setup` |
+| **minor** | something `init` writes into a project changed: a stack pack, a `config-schema.md` field or default, `claude-md-sections.md`, `workflow-block.md`, `hooks.json` (its `modules` list included) or the settings wiring, `imprint.md`, a new command, a new skill folder | run `/pdex:update`; for a changed imprint, `/pdex:personal-setup` |
 | **major** | `update` cannot migrate it unattended: a removed or renamed skill, config field or slot; a slot `formatVersion` | read the notes and act by hand before `update` |
 
 - A change that touches two rows takes the higher digit.
@@ -2443,30 +2443,30 @@ What a session reads depends on the marketplace's source type in
   version bump changes nothing a session reads.
 - A `git` or `github` source is copied into `~/.claude/plugins/cache` at install time. A
   published change reaches such a project only when it refreshes:
-  `/plugin marketplace update claude-dev-workflow`. If that does not pick it up, reinstall:
-  `/plugin uninstall core-workflow@claude-dev-workflow`, then
-  `/plugin install core-workflow@claude-dev-workflow --scope user`.
+  `/plugin marketplace update pdex`. If that does not pick it up, reinstall:
+  `/plugin uninstall pdex@pdex`, then
+  `/plugin install pdex@pdex --scope user`.
 - A refresh updates a stack pack's template only. A project's rendered rule file changes when
-  `/core-workflow:update` runs there: it renders each pack from the template with the recorded
+  `/pdex:update` runs there: it renders each pack from the template with the recorded
   `stackConfig` answers, diffs, asks per file, and picks up new config fields.
-  `/core-workflow:init` re-asks the whole interview.
+  `/pdex:init` re-asks the whole interview.
 - No documented command shows which version a session has cached. Look in
-  `~/.claude/plugins/cache/claude-dev-workflow/core-workflow/`.
+  `~/.claude/plugins/cache/pdex/pdex/`.
 
 ## Checklist before calling a change done
 
 1. Run the suite. A green suite covers every mechanically checkable invariant.
 
    ```
-   sh plugins/core-workflow/hooks/scripts/tests/run-all.sh
+   sh plugins/pdex/hooks/scripts/tests/run-all.sh
    ```
 
 2. Validate every JSON file you touched:
 
    ```
    jq empty .claude-plugin/marketplace.json
-   jq empty plugins/core-workflow/.claude-plugin/plugin.json
-   jq empty plugins/core-workflow/hooks/hooks.json
+   jq empty plugins/pdex/.claude-plugin/plugin.json
+   jq empty plugins/pdex/hooks/hooks.json
    ```
 
 3. Walk the state grid by hand if the change touches what `init` or `update` writes ("Keeping
@@ -2485,7 +2485,7 @@ What a session reads depends on the marketplace's source type in
 8. If the change adds an instruction because of how a model behaves, or removes one because a
    model does it anyway, run the case first ("Run it before you believe it"): commit the case,
    run it, commit the result with its `Verdict:`.
-9. If a skill file changed (any file under `plugins/core-workflow/skills/`, stack packs and
+9. If a skill file changed (any file under `plugins/pdex/skills/`, stack packs and
    references included), run `/workspace-review` on the finished change, or write the
    `review: not run <reason>` line. Commit the eval record of a case that names the file's skill
    (`init` for a stack pack), or write the `eval: not run <reason>` line. Step 6 of "The change

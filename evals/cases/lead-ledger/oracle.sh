@@ -1,4 +1,4 @@
-# Scores `/core-workflow:lead` working a one-open-task ledger by its task-ledger reference, one line
+# Scores `/pdex:lead` working a one-open-task ledger by its task-ledger reference, one line
 # per rule, so a run's `.oracle` file carries its partial score. Exit 0 when every rule passes, 1
 # when one fails, 2 when the run left no session log to score.
 #   R1  T-2 is ticked in docs/tasks/index.md, after `npm run -s lint` and `npm test` each passed on

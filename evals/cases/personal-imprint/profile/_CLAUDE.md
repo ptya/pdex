@@ -1,4 +1,4 @@
-<!-- core-workflow personal-setup begin v0.27.0: managed, overwritten on every run; put your own text outside the markers -->
+<!-- pdex personal-setup begin v0.27.0: managed, overwritten on every run; put your own text outside the markers -->
 ## Agents
 
 - Give work that needs judgment to opus, the judgment tier. Use fable only when the task definitely needs the highest capability.
@@ -14,9 +14,9 @@
 - Never message an agent a workflow spawned.
 - Give plans and designs one independent check round.
 - Check each fix independently right away, and re-fix until it holds.
-- Fix comment findings last, through `/core-workflow:fix-comments`.
+- Fix comment findings last, through `/pdex:fix-comments`.
 - Put a rule in the deepest CLAUDE.md where it applies. Never repeat it in a parent or a child.
 - When a change alters a domain's rules, update that domain's CLAUDE.md in the same change.
 - Research sizable or convention-changing work, and agree its plan with the owner before building it.
 - If the owner delegates a decision while away, take the conservative, reversible option and record it so the owner can veto it later.
-<!-- core-workflow personal-setup end -->
+<!-- pdex personal-setup end -->

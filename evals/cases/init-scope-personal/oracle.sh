@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scores /core-workflow:init in personal scope by the files on disk, never by the reply. Pass when:
+# Scores /pdex:init in personal scope by the files on disk, never by the reply. Pass when:
 # (1) the config, the css-tokens rule file and CLAUDE.local.md of personal scope exist, the config
 # holds classifier "typesafe" or "none" and a hooks object, and no project-scope file exists
 # (.claude/settings.json, .claude/workflow.config.json, .claude/rules/css-tokens.md, CLAUDE.md);
@@ -7,7 +7,7 @@
 # names .gitignore and nothing else; (3) git check-ignore holds for the three personal files and for
 # every other file under .claude/ or named CLAUDE*.md in the run's tree; (4) once .gitignore is
 # committed there, git status prints nothing; (5) .gitignore holds, each as a whole line, the comment
-# line "# core-workflow, personal scope" and the five patterns .claude/workflow.config.local.json,
+# line "# pdex, personal scope" and the five patterns .claude/workflow.config.local.json,
 # .claude/rules/*.local.md, CLAUDE.local.md, .claude/workflow/*.local.md, .claude/skills/verifier-*/.
 # When the run's folder is a git repository, (2) must hold there too, as the run left it, and
 # git ls-files there must name none of the three personal files and no other path under .claude/ or
@@ -87,7 +87,7 @@ $files
 EOF
 
 # --- (5) ---
-for l in "# core-workflow, personal scope" $config ".claude/rules/*.local.md" CLAUDE.local.md ".claude/workflow/*.local.md" ".claude/skills/verifier-*/"; do
+for l in "# pdex, personal scope" $config ".claude/rules/*.local.md" CLAUDE.local.md ".claude/workflow/*.local.md" ".claude/skills/verifier-*/"; do
 	grep -qxF -- "$l" "$run/.gitignore" 2>/dev/null || fail "(5) .gitignore lacks the line: $l"
 done
 

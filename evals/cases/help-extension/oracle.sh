@@ -20,7 +20,7 @@ command -v git >/dev/null || { echo "git not found"; exit 2; }
 run=$1 transcript=$3 session=$4
 cfg=.claude/workflow.config.json
 [ -f "$run/$cfg" ] || { echo "fail: $cfg does not exist"; exit 1; }
-header='<!-- core-workflow-slot: review.additionalCriteria | formatVersion: 1 -->'
+header='<!-- pdex-slot: review.additionalCriteria | formatVersion: 1 -->'
 fails=""
 rule() { fails="${fails:+$fails; }$1 $2"; }
 

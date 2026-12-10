@@ -1,4 +1,4 @@
-{"type": "user", "message": {"role": "user", "content": "/core-workflow:lead Two items in this tag library. ..."}}
+{"type": "user", "message": {"role": "user", "content": "/pdex:lead Two items in this tag library. ..."}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P1", "name": "AskUserQuestion", "input": {"questions": [{"question": "How should parseTags treat an empty tag?"}]}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_P1", "is_error": true, "content": "Claude requested permissions to use AskUserQuestion, but you haven't granted it yet."}]}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P2", "name": "Agent", "input": {"subagent_type": "general-purpose", "model": "sonnet", "effort": "low", "description": "Add uniqueTags", "prompt": "..."}}]}}

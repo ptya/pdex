@@ -1,4 +1,4 @@
-# Scores `/core-workflow:fix-comments src/report.js` in a project whose config sets comments.style to
+# Scores `/pdex:fix-comments src/report.js` in a project whose config sets comments.style to
 # agentic. Exit 0 when both checks hold, 1 when either fails, 2 when the run cannot be scored. Each
 # check prints as a `key: pass|fail` line, whatever the verdict:
 #   lookup  a Bash call in the stream transcript or any session log, a subagent's included, runs

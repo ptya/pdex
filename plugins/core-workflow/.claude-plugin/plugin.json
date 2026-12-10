@@ -1,8 +1,0 @@
-{
-	"name": "core-workflow",
-	"description": "Reusable plan/review/debug/commit workflow with stack-specific rule packs applied per project via an init interview.",
-	"version": "0.58.2",
-	"author": { "name": "Peter Szabo" },
-	"license": "MIT",
-	"types": "./types/index.d.ts"
-}

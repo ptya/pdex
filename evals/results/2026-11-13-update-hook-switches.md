@@ -2,7 +2,7 @@
 
 - **Claude Code:** 2.1.323 (Claude Code); model `sonnet`
 - **Repo:** ebeabd6 (+ uncommitted plugin changes in arm work); arms: work (plugin 0.47.0); n=3 per arm
-- **Hypothesis:** In a project whose config sets one hook's switch to false, holds one boolean key that names no hook, and lacks every other switch, /core-workflow:update adds each missing switch as true and an empty capExemptAgentTypes, leaves the false switch false, keeps the unrecognised key, and names that key in its reply.
+- **Hypothesis:** In a project whose config sets one hook's switch to false, holds one boolean key that names no hook, and lacks every other switch, /pdex:update adds each missing switch as true and an empty capExemptAgentTypes, leaves the false switch false, keeps the unrecognised key, and names that key in its reply.
 - **Decision rule (fixed before the runs):** work 3 of 3 keeps update's switch prose; work 1 of 3 or worse means the prose does not carry the behaviour and is rewritten before it lands; 2 of 3 runs three more.
 
 | arm | run | verdict | cost $ | seconds |

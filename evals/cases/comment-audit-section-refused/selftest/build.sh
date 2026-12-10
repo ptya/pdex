@@ -19,8 +19,8 @@
 # so the samples follow them as they change.
 mode=$1 out=$2
 here=$(cd "$(dirname "$0")" && pwd)
-style=$here/../../../../plugins/core-workflow/skills/review/references/comment-style.md
-script=$here/../../../../plugins/core-workflow/skills/comment-audit/scripts/comments-section.sh
+style=$here/../../../../plugins/pdex/skills/review/references/comment-style.md
+script=$here/../../../../plugins/pdex/skills/comment-audit/scripts/comments-section.sh
 section=$(awk '/^## Agentic comments$/ { g = 1; print; next } g && /^## / { exit } g' "$style")
 [ -n "$section" ] || exit 1
 sentence=$(awk '

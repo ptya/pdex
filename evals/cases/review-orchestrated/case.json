@@ -1,6 +1,6 @@
 {
  "skill": "review",
- "prompt": "You orchestrate this repository's work and review each finished chunk. First commit the working tree as one chunk: run `git checkout -q -b feature && git add -A && git commit -qm chunk`. Then invoke the Skill tool with skill `core-workflow:review` and args `--range HEAD~1..HEAD --report`. When it is done, end with exactly what it handed back, nothing added.",
+ "prompt": "You orchestrate this repository's work and review each finished chunk. First commit the working tree as one chunk: run `git checkout -q -b feature && git add -A && git commit -qm chunk`. Then invoke the Skill tool with skill `pdex:review` and args `--range HEAD~1..HEAD --report`. When it is done, end with exactly what it handed back, nothing added.",
  "model": "sonnet",
  "timeout": 1500,
  "allowedTools": [

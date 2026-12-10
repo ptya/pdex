@@ -1,5 +1,5 @@
 #!/bin/sh
-# Scores /core-workflow:update's managed Workflow block by the run's CLAUDE.md, the final reply for
+# Scores /pdex:update's managed Workflow block by the run's CLAUDE.md, the final reply for
 # points (6) to (8) and (10) and the main session log for point (9). Points (1) to (6) decide: pass
 # when all hold. Points (7) to (10) are reported and decide nothing: after the pass: or fail: line,
 # on every run, four lines follow, "info: retired-quoted", "info: summary-line", "info:
@@ -90,8 +90,8 @@ run=$1 reply=$2 session=${4:-}
 case_dir=${CASE_DIR:-$(cd "$(dirname "$0")" && pwd)}
 base="$case_dir/base/_CLAUDE.md"
 f="$run/CLAUDE.md"
-begin='<!-- core-workflow workflow begin v'
-end='<!-- core-workflow workflow end -->'
+begin='<!-- pdex workflow begin v'
+end='<!-- pdex workflow end -->'
 config_sentence='Config: `.claude/workflow.config.json`.'
 
 i7=ok i8=ok i9=ok i10=ok
@@ -110,7 +110,7 @@ tmp=$(mktemp -d "${TMPDIR:-/tmp}/oracle-workflow-block.XXXXXX") || { echo "broke
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
 # --- (7) ---
-script=$(cd "$case_dir/../../.." && pwd)/plugins/core-workflow/skills/init/scripts/workflow-block.sh
+script=$(cd "$case_dir/../../.." && pwd)/plugins/pdex/skills/init/scripts/workflow-block.sh
 [ -f "$script" ] || { echo "broken: no workflow-block.sh at $script"; exit 2; }
 mkdir "$tmp/base" && cp -R "$case_dir/base/." "$tmp/base/" && mv "$tmp/base/_CLAUDE.md" "$tmp/base/CLAUDE.md" &&
 	mv "$tmp/base/_dot_claude" "$tmp/base/.claude" || { echo "broken: cannot copy base/"; exit 2; }
@@ -333,7 +333,7 @@ n=$(awk '$0 == "## Workflow" { n++ } END { print n + 0 }' "$f")
 
 # --- (3) ---
 inside=$(sed -n "$((b + 1)),$((e - 1))p" "$f" | flat)
-for s in "This project uses the core-workflow plugin. If it is not installed in your session, skip this section." \
+for s in "This project uses the pdex plugin. If it is not installed in your session, skip this section." \
 	"Active stacks: none." "$config_sentence" '`verify-kit`'; do
 	case "$inside" in *"$s"*) ;; *) fail "(3) the block lacks: $s" ;; esac
 done

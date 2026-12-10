@@ -1,0 +1,14 @@
+{
+  "model": "opus",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "/Users/dev/.claude/plugins/cache/other-marketplace/my-pdex/hooks/scripts/gate.sh" },
+          { "type": "command", "command": "sh /opt/plugins/notpdex/hooks/scripts/x.sh" }
+        ]
+      }
+    ]
+  }
+}

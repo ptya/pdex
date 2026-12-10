@@ -2,7 +2,7 @@
 
 - **Claude Code:** 2.1.323 (Claude Code); model `sonnet`
 - **Repo:** ebeabd6 (+ uncommitted plugin changes in arm work); arms: work (plugin 0.47.0); n=3 per arm
-- **Hypothesis:** In a project that is current in every respect except that its config lacks classifier, /core-workflow:update reports the missing field, takes the answer that the project uses no classifier, writes classifier as the string none, leaves every other key it found as it was, and names classifier in its reply.
+- **Hypothesis:** In a project that is current in every respect except that its config lacks classifier, /pdex:update reports the missing field, takes the answer that the project uses no classifier, writes classifier as the string none, leaves every other key it found as it was, and names classifier in its reply.
 - **Decision rule (fixed before the runs):** work 3 of 3 keeps config-schema.md's classifier paragraph and update's text as they are; a run that writes null, writes typesafe or leaves the field out means the paragraph does not carry the answer, and it is rewritten before anything else builds on it.
 
 | arm | run | verdict | cost $ | seconds |

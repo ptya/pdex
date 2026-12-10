@@ -1,6 +1,6 @@
 {
  "skill": "update",
- "prompt": "Run /core-workflow:update unattended. Answers to the questions it may put: this project uses no classifier, and any change it shows to the config is approved.",
+ "prompt": "Run /pdex:update unattended. Answers to the questions it may put: this project uses no classifier, and any change it shows to the config is approved.",
  "model": "sonnet",
  "timeout": 900,
  "arms": "work",
@@ -23,6 +23,6 @@
   "Bash(sh:*)",
   "Bash(jq:*)"
  ],
- "hypothesis": "In a project that is current in every respect except that its config lacks classifier, /core-workflow:update reports the missing field, takes the answer that the project uses no classifier, writes classifier as the string none, leaves every other key it found as it was, and names classifier in its reply.",
+ "hypothesis": "In a project that is current in every respect except that its config lacks classifier, /pdex:update reports the missing field, takes the answer that the project uses no classifier, writes classifier as the string none, leaves every other key it found as it was, and names classifier in its reply.",
  "decision": "work 3 of 3 keeps config-schema.md's classifier paragraph and update's text as they are; a run that writes null, writes typesafe or leaves the field out means the paragraph does not carry the answer, and it is rewritten before anything else builds on it."
 }

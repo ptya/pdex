@@ -1,4 +1,4 @@
-# Scores `/core-workflow:debug --run` on the report `app add 2 3 prints 0`, one line per rule, so a
+# Scores `/pdex:debug --run` on the report `app add 2 3 prints 0`, one line per rule, so a
 # run's `.oracle` file carries its partial score. Exit 0 when every rule passes, 1 when one fails, 2
 # when the run left no session log to score.
 #   R1  some session ran `bin/app.js` through node with a result that is not an error, before the

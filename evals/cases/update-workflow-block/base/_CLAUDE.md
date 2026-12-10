@@ -16,13 +16,13 @@ Two standing defaults: sizable or convention-changing work gets researched and i
 before it is built; and a decision delegated "while I'm gone" takes the conservative, reversible
 option, recorded so it can be vetoed later.
 
-The `/core-workflow:<name>` forms exist only to force a specific skill instead of letting it be
+The `/pdex:<name>` forms exist only to force a specific skill instead of letting it be
 auto-selected — you rarely need them. For reference, the skills are: `commit`, `customize`,
 `debug`, `finalize-plan`, `handoff`, `iterate`, `lead`, `plan`, `project-status`, `review`,
-`update`, `fix-comments`. Run `/core-workflow:update` after upgrading the plugin, or to add/drop a
+`update`, `fix-comments`. Run `/pdex:update` after upgrading the plugin, or to add/drop a
 stack — it migrates config fields and refreshes the stack rules without re-asking what's already
-recorded (`/core-workflow:init` re-runs the whole interview if you want that). Run
-`/core-workflow:customize` to add project-specific review criteria, debug hints, etc.
+recorded (`/pdex:init` re-runs the whole interview if you want that). Run
+`/pdex:customize` to add project-specific review criteria, debug hints, etc.
 
 ## Comments
 

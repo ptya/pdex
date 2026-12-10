@@ -30,7 +30,7 @@ trap 'exit 1' HUP INT TERM
 	sh "$here/units.sh" "$result" | awk 'NF >= 4 { n++; printf "- D%d: %s\n", n, $0 }'
 } >"$doc"
 
-out=$(CLAUDE_PLUGIN_ROOT="$repo/plugins/core-workflow" node "$repo/plugins/core-workflow/tools/validate/cli.ts" conflicts "$doc")
+out=$(CLAUDE_PLUGIN_ROOT="$repo/plugins/pdex" node "$repo/plugins/pdex/tools/validate/cli.ts" conflicts "$doc")
 status=$?
 printf '%s\n' "$out"
 case $status in

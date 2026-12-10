@@ -4,7 +4,7 @@
 # under the plugin's skills whose content no /workspace-review read.
 #
 # Usage: check-workspace-review.sh [--message <file>]   (.githooks/commit-msg)
-#   always     HEAD vs the index: the staged paths under plugins/core-workflow/skills
+#   always     HEAD vs the index: the staged paths under plugins/pdex/skills
 #   --message  a commit message: a line opening with `review: not run <reason>` waives the review
 #
 # The stamp .claude/.workspace-review-stamp is written by review-stamp.sh, the review's last step: a
@@ -17,7 +17,7 @@
 # Exit 1: one does not; the message names up to five.
 
 root=${CLAUDE_PROJECT_DIR:-$(pwd)}
-skills=plugins/core-workflow/skills
+skills=plugins/pdex/skills
 
 [ -d "$root/$skills" ] || exit 0
 # -e, not -d: in a worktree `.git` is a file.

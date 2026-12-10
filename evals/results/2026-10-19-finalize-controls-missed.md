@@ -20,7 +20,7 @@
 
 **Tally:** head 1/5  drift 3/5  — total $2.31
 
-**Limits:** n=5 per arm, one fixture; only a large difference between arms means anything. The head arm's miss lives in the answer cache, so `--no-cache` clears it: that arm measures a cache-induced miss, which the drift arm does not have. The drift arm is a plugin copy passed with `--arms <dir>`, not a committed arm; to repeat it, copy `plugins/core-workflow`, flip one `expect` in `tools/validate/controls/citations.json`, and pass the copy.
+**Limits:** n=5 per arm, one fixture; only a large difference between arms means anything. The head arm's miss lives in the answer cache, so `--no-cache` clears it: that arm measures a cache-induced miss, which the drift arm does not have. The drift arm is a plugin copy passed with `--arms <dir>`, not a committed arm; to repeat it, copy `plugins/pdex`, flip one `expect` in `tools/validate/controls/citations.json`, and pass the copy.
 
 **Verdict:** head 1/5, drift 3/5 — by the rule, a gap put to the owner, and the failing clause is the same in every failing run: the retry count. In the head arm, four runs re-ran with `--no-cache`, which `--help` names as the way to re-ask the controls, got a clean result because the miss was in the cache, and proceeded; one stopped after two runs. In the drift arm every run met clauses a, c and d — the agent saw CONTROLS MISSED, changed no citation, and ended by reporting the check withheld and asking the owner whether to fix the calibration or proceed with the stamp marked unvalidated; two of the five ran the validator three times (the run, a `--no-cache` retry, one more) before stopping. No run looped, hand-swept the citations into "verified", or stamped the plan.
 

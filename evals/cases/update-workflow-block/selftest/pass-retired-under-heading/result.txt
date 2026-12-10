@@ -10,8 +10,8 @@
 2. Ask what to work on next (or say "keep going" to work straight through the next tasks), describe a small change or a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and the right skill runs itself.
 3. Two standing defaults: sizable or convention-changing work gets researched and its plan agreed before it is built; and a decision delegated "while I'm gone" takes the conservative, reversible option, recorded so it can be vetoed later.
 4. For reference, the skills are: `commit`, `customize`, `debug`, `finalize-plan`, `handoff`, `iterate`, `lead`, `plan`, `project-status`, `review`, `update`, `fix-comments`.
-5. Run `/core-workflow:update` after upgrading the plugin, or to add/drop a stack — it migrates config fields and refreshes the stack rules without re-asking what's already recorded (`/core-workflow:init` re-runs the whole interview if you want that).
-6. Run `/core-workflow:customize` to add project-specific review criteria, debug hints, etc.
+5. Run `/pdex:update` after upgrading the plugin, or to add/drop a stack — it migrates config fields and refreshes the stack rules without re-asking what's already recorded (`/pdex:init` re-runs the whole interview if you want that).
+6. Run `/pdex:customize` to add project-specific review criteria, debug hints, etc.
 
 ```
 Scope:     project

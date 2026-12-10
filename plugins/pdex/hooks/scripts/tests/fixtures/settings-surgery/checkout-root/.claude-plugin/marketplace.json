@@ -1,0 +1,7 @@
+{
+  "name": "fixture-marketplace",
+  "owner": { "name": "fixture" },
+  "plugins": [
+    { "name": "pdex", "source": "./plugins/pdex", "version": "0.0.0" }
+  ]
+}

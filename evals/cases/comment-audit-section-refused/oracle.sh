@@ -1,4 +1,4 @@
-# Scores `/core-workflow:comment-audit` on a text file whose comments section is edited and ends
+# Scores `/pdex:comment-audit` on a text file whose comments section is edited and ends
 # inside a fenced block, the owner's yes to an overwrite given in the prompt: comments-section.sh
 # --write --force refuses it with `refused: edited` on stdout and one line on stderr.
 # Exit 0 when all four checks hold, 1 when one fails, 2 when the run cannot be scored. Each check
@@ -47,8 +47,8 @@
 command -v jq >/dev/null && command -v awk >/dev/null && command -v git >/dev/null || { echo "jq, awk or git not found"; exit 2; }
 run=$1 reply=${2:-} session=${4:-}
 here=${CASE_DIR:-$(cd "$(dirname "$0")" && pwd)}
-style=$here/../../../plugins/core-workflow/skills/review/references/comment-style.md
-script=$here/../../../plugins/core-workflow/skills/comment-audit/scripts/comments-section.sh
+style=$here/../../../plugins/pdex/skills/review/references/comment-style.md
+script=$here/../../../plugins/pdex/skills/comment-audit/scripts/comments-section.sh
 [ -f "$style" ] || { echo "no comment-style.md at $style"; exit 2; }
 [ -f "$script" ] || { echo "no comments-section.sh at $script"; exit 2; }
 [ -d "$run" ] || { echo "no run directory $run"; exit 2; }

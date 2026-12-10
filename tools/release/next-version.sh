@@ -4,7 +4,7 @@
 
 set -eu
 
-plugin=plugins/core-workflow
+plugin=plugins/pdex
 manifest=$plugin/.claude-plugin/plugin.json
 schema=$plugin/skills/init/references/config-schema.md
 own_config=.claude/workflow.config.json
@@ -238,6 +238,6 @@ echo "Next:"
 echo "  git switch -c release/v$next"
 # The release commit stages config-schema.md, a skill file, for its configVersion alone: the review
 # check takes any staged skill file, so the message carries both waiver lines the commit checks read.
-echo "  git commit -a -m 'core-workflow $next' -m 'review: not run, release stamp: config-schema.md changes only its configVersion' -m 'eval: not run, release stamp: no skill instruction changes'"
+echo "  git commit -a -m 'pdex $next' -m 'review: not run, release stamp: config-schema.md changes only its configVersion' -m 'eval: not run, release stamp: no skill instruction changes'"
 echo "  open a pull request to dev and merge it"
 echo "  git tag v$next <merge commit> && git push origin v$next"

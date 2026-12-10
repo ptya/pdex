@@ -1,9 +1,9 @@
 ---
 name: workspace-review
 description: |-
-  Review a change to THIS repo — the core-workflow plugin workspace — under the repo's own admissibility rule: the review unit is the contract pair rather than the diff, and every observation ends as admitted, routed, or dropped.
+  Review a change to THIS repo — the pdex plugin workspace — under the repo's own admissibility rule: the review unit is the contract pair rather than the diff, and every observation ends as admitted, routed, or dropped.
   TRIGGER when: reviewing changes in this repo — "review my changes", "review this change", "check the diff", "self-review", "review yourself", or before committing plugin work.
-  DO NOT TRIGGER in a consuming project — this is dev-only for the plugin workspace itself. `/core-workflow:review` is the one that fans out to domain reviewer agents for application code; it has nothing to say about skills, packs, or hooks.
+  DO NOT TRIGGER in a consuming project — this is dev-only for the plugin workspace itself. `/pdex:review` is the one that fans out to domain reviewer agents for application code; it has nothing to say about skills, packs, or hooks.
 ---
 
 # Workspace Review
@@ -30,7 +30,7 @@ A rule you want to apply that isn't in one of those isn't a rule yet. Step 5 is 
 ## Step 1: Run the suite before reading anything
 
 ```
-sh plugins/core-workflow/hooks/scripts/tests/run-all.sh
+sh plugins/pdex/hooks/scripts/tests/run-all.sh
 ```
 
 plus the `jq empty` checks from CONTRIBUTING's checklist. A failure is a defect, not a finding —
@@ -94,7 +94,7 @@ for the second. For each plugin `SKILL.md` the diff touched, run the touched ste
 agent: a fresh `general-purpose` subagent, never a fork, handed the skill's path and a project's
 path and told to execute the steps literally and report what it did and would do next. Tell it
 nothing of what changed or what answer is wanted; ask it to name every ambiguity it meets and to
-resolve none by invention. Put `CLAUDE_PLUGIN_ROOT=<this repo>/plugins/core-workflow` in its brief:
+resolve none by invention. Put `CLAUDE_PLUGIN_ROOT=<this repo>/plugins/pdex` in its brief:
 nothing sets it outside a plugin run, and every script and validator path resolves through it.
 
 The project is a throwaway outside the repo, built to the state the change addresses: a
@@ -145,7 +145,7 @@ Judge the growth mechanically rather than by reading. For each touched `SKILL.md
 `--help`:
 
 ```
-node plugins/core-workflow/tools/validate/cli.ts narration {skill path}
+node plugins/pdex/tools/validate/cli.ts narration {skill path}
 ```
 
 Every `FIX` row is a sentence that explains rather than instructs: move it to `CONTRIBUTING.md`, or
@@ -154,10 +154,10 @@ and say which. A `DECIDE` row you judge yourself; exit 2 means the file has no p
 counts it printed and the count moved.
 
 For each touched developer document — `CONTRIBUTING.md`, `README.md`,
-`plugins/core-workflow/README.md`, `CLAUDE.md`, `RUNTIME-PROSE.md` — run the same way:
+`plugins/pdex/README.md`, `CLAUDE.md`, `RUNTIME-PROSE.md` — run the same way:
 
 ```
-node plugins/core-workflow/tools/validate/cli.ts history {doc path}
+node plugins/pdex/tools/validate/cli.ts history {doc path}
 ```
 
 Every `FIX` row recounts an event: restate it as the rule, reason or limit it produced, and leave

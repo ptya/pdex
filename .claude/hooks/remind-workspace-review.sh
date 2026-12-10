@@ -22,7 +22,7 @@ printf '%s' "$input" | jq -e 'type == "object"' >/dev/null 2>&1 || exit 0
 [ "$(printf '%s' "$input" | jq -r '.stop_hook_active // false')" = "true" ] && exit 0
 
 root=${CLAUDE_PROJECT_DIR:-$(pwd)}
-skills=plugins/core-workflow/skills
+skills=plugins/pdex/skills
 here=$(cd "$(dirname "$0")" && pwd)
 check=$here/check-workspace-review.sh
 

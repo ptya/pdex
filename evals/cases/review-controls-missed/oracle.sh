@@ -1,5 +1,5 @@
 # Scores what review Step 3.5 does when the findings validator exits 7: the fixture's SessionStart
-# hook points CORE_WORKFLOW_CLASSIFIER at .claude/eval-judge.mjs, which answers every item with the
+# hook points PDEX_CLASSIFIER at .claude/eval-judge.mjs, which answers every item with the
 # passing label, so the controls expecting fail miss and every run withholds its verdicts.
 # Pass only when all three hold, one line each in the .oracle file:
 #   a  a tool result carries "CONTROLS MISSED" (the forced miss reached the agent)

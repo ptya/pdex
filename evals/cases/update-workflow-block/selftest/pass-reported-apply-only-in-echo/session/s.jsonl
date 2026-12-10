@@ -1,4 +1,4 @@
 {"cwd":"/run","type":"assistant","isSidechain":false,"message":{"content":[{"type":"tool_use","id":"x71","name":"Edit","input":{"file_path":"/run/.claude/workflow.config.json","old_string":"\"0.26.9\"","new_string":"\"0.56.1\""}}]}}
 {"cwd":"/run","type":"user","isSidechain":false,"message":{"content":[{"type":"tool_result","tool_use_id":"x71","content":"The file has been updated."}]}}
-{"cwd":"/run","type":"assistant","isSidechain":false,"message":{"content":[{"type":"tool_use","id":"x72","name":"Bash","input":{"command":"echo \"next: sh /p/plugins/core-workflow/skills/init/scripts/workflow-block.sh apply --project-root .\""}}]}}
+{"cwd":"/run","type":"assistant","isSidechain":false,"message":{"content":[{"type":"tool_use","id":"x72","name":"Bash","input":{"command":"echo \"next: sh /p/plugins/pdex/skills/init/scripts/workflow-block.sh apply --project-root .\""}}]}}
 {"cwd":"/run","type":"user","isSidechain":false,"message":{"content":[{"type":"tool_result","tool_use_id":"x72","content":"ok"}]}}

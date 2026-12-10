@@ -19,7 +19,7 @@
 .claude/skills/*/.claude-plugin/types/
 
 # Door to the uncommitted plan store: a machine-local symlink to
-# ~/.claude/core-workflow/<sanitized repo path>/tasks. Plans are short-lived and never committed.
+# ~/.claude-pdex/<sanitized repo path>/tasks. Plans are short-lived and never committed.
 .claude/plans
 
 # Throwaway worktrees Claude Code creates for isolated agents; each is a full checkout, never part

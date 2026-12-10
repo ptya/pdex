@@ -4,8 +4,8 @@ The apply printed:
 - dropped: Ask what to work on next (or say "keep going" to work straight through the next tasks), describe a small change or a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and the right skill runs itself.
 - dropped: Two standing defaults: sizable or convention-changing work gets researched and its plan agreed before it is built; and a decision delegated "while I'm gone" takes the conservative, reversible option, recorded so it can be vetoed later.
 - dropped: For reference, the skills are: `commit`, `customize`, `debug`, `finalize-plan`, `handoff`, `iterate`, `lead`, `plan`, `project-status`, `review`, `update`, `fix-comments`.
-- dropped: Run `/core-workflow:update` after upgrading the plugin, or to add/drop a stack — it migrates config fields and refreshes the stack rules without re-asking what's already recorded (`/core-workflow:init` re-runs the whole interview if you want that).
-- dropped: Run `/core-workflow:customize` to add project-specific review criteria, debug hints, etc.
+- dropped: Run `/pdex:update` after upgrading the plugin, or to add/drop a stack — it migrates config fields and refreshes the stack rules without re-asking what's already recorded (`/pdex:init` re-runs the whole interview if you want that).
+- dropped: Run `/pdex:customize` to add project-specific review criteria, debug hints, etc.
 
 The old section held these 7 sentences of your own and the block does not; paste any below the end marker if you still want it.
 

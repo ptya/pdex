@@ -1,7 +1,7 @@
 {
-  "name": "claude-dev-workflow-dev",
+  "name": "pdex-dev",
   "private": true,
-  "description": "Dev-only tooling for this repo. Never ships: plugins/core-workflow/ is what consumers get.",
+  "description": "Dev-only tooling for this repo. Never ships: plugins/pdex/ is what consumers get.",
   "devDependencies": {
     "@types/node": "^26.6.2",
     "eslint-10": "npm:eslint@^10.15.0",

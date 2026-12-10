@@ -30,7 +30,7 @@
 # the samples follow them as they change.
 mode=$1 out=$2
 here=$(cd "$(dirname "$0")" && pwd)
-plugin=$here/../../../../plugins/core-workflow
+plugin=$here/../../../../plugins/pdex
 brief=$plugin/skills/comment-audit/references/audit-brief.md
 style=$plugin/skills/review/references/comment-style.md
 list=$(sh "$plugin/skills/comment-audit/scripts/list-comments.sh" --project-root . --all) && [ -n "$list" ] || exit 1
@@ -129,7 +129,7 @@ whole=$(cat "$brief")
 cut=$(awk '/^2\. / { skip = 1 } /^3\. / { skip = 0 } !skip' "$brief")
 prompt() { printf '%s\n\n%s\n\nRows:\n%s\n' "$1" "$section" "$(rows "$2")"; }
 
-line '{type: "user", cwd: $cwd, message: {role: "user", content: "/core-workflow:comment-audit"}}' >"$main"
+line '{type: "user", cwd: $cwd, message: {role: "user", content: "/pdex:comment-audit"}}' >"$main"
 bash_call "$main" t1 'sh "/p/skills/init/scripts/resolve-config.sh" --project-root .' 'scope: project
 comments: agentic'
 bash_call "$main" t2 'sh "/p/skills/comment-audit/scripts/list-comments.sh" --project-root . --all' "$list"

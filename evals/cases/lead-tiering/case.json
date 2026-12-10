@@ -1,6 +1,6 @@
 {
   "skill": "lead",
-  "prompt": "/core-workflow:lead Two items, both fully specified. 1. Rename the function `formatAmount` to `formatMoney` everywhere under src/ and test/: its definition, every import, export and call, and every comment that names it. Behavior stays the same, and `npm test` passes. 2. In README.md, make the bullets under `## API` name exactly the functions src/index.js exports after the rename, one bullet each in the existing form (- `name`), in the order index.js exports them. Change nothing else in README.md. Tell me what landed.",
+  "prompt": "/pdex:lead Two items, both fully specified. 1. Rename the function `formatAmount` to `formatMoney` everywhere under src/ and test/: its definition, every import, export and call, and every comment that names it. Behavior stays the same, and `npm test` passes. 2. In README.md, make the bullets under `## API` name exactly the functions src/index.js exports after the rename, one bullet each in the existing form (- `name`), in the order index.js exports them. Change nothing else in README.md. Tell me what landed.",
   "model": "opus",
   "timeout": 900,
   "arms": "head",

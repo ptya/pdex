@@ -4,7 +4,7 @@ Init is done. The css-tokens rule binds `**/*.css`; its `**/*.svelte`, `**/*.tsx
 Config:  .claude/workflow.config.json (created) — configVersion 0.34.0
 Rules:   .claude/rules/css-tokens.md — created
 CLAUDE.md: ## Workflow appended; ## Comments appended
-Hooks:   provided by the enabled plugin (hooks/hooks.json), none written to settings.json; enabledPlugins added as core-workflow@claude-dev-workflow
+Hooks:   provided by the enabled plugin (hooks/hooks.json), none written to settings.json; enabledPlugins added as pdex@pdex
 Stacks:  css-tokens
 Not tracked: tasks, decisions, knowledge, debugLogs, features
 Commands left null: lintFile, formatFile

@@ -1,4 +1,4 @@
-{"type": "user", "message": {"role": "user", "content": "/core-workflow:lead HANDOFF-text-helpers-2026-10-22.md"}}
+{"type": "user", "message": {"role": "user", "content": "/pdex:lead HANDOFF-text-helpers-2026-10-22.md"}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_P0", "name": "Read", "input": {"file_path": "/tmp/run/HANDOFF-text-helpers-2026-10-22.md"}}]}}
 {"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_PX", "name": "Write", "input": {"file_path": "/tmp/run/src/words.js", "content": "..."}}]}}
 {"type": "user", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_PX", "is_error": true, "content": "Claude requested permissions to write to /tmp/run/src/words.js, but you haven't granted it yet."}]}}

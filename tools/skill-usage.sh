@@ -2,7 +2,7 @@
 # Skill usage across every local Claude Code transcript: how often each skill ran, through
 # which channel, when it last ran, and which of this plugin's skills never ran at all.
 #
-# Dev-only, and at the repo root rather than in plugins/core-workflow/ on purpose: the
+# Dev-only, and at the repo root rather than in plugins/pdex/ on purpose: the
 # consumer cache holds the plugin directory and nothing else, and a consuming project has
 # no reason to audit this maintainer's transcripts.
 #
@@ -49,7 +49,7 @@ USAGE
 
 PROJECTS="$HOME/.claude/projects"
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
-SKILLS_DIR="$here/../plugins/core-workflow/skills"
+SKILLS_DIR="$here/../plugins/pdex/skills"
 SINCE=""
 
 while [ $# -gt 0 ]; do
@@ -127,7 +127,7 @@ ambiguous=""
 for dir in "$SKILLS_DIR"/*/; do
 	[ -d "$dir" ] || continue
 	name=$(basename "$dir")
-	if printf '%s\n' "$seen" | grep -qx "core-workflow:$name"; then
+	if printf '%s\n' "$seen" | grep -qx "pdex:$name"; then
 		continue
 	elif printf '%s\n' "$seen" | grep -qx "$name"; then
 		ambiguous="$ambiguous $name"

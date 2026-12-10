@@ -1,0 +1,24 @@
+# Sentences of earlier ## Workflow templates, one per line; {*} stands for one or more characters, `{*}` for a list of names in backticks.
+# workflow-block.sh apply prints a removed sentence that matches a line as retired:, not dropped:.
+(Saying "status" or asking how far along you are shows the same snapshot; `/pdex:project-status` forces it explicitly if you ever want to.)
+Ask what to work on next, describe a small change or a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and the right skill runs itself.
+For reference, the skills are: `{*}`.
+Re-run `/pdex:init` to add a stack or update commands/paths.
+Re-run `/pdex:init` to add a stack or update commands/paths; run `/pdex:customize` to add project-specific review criteria, debug hints, etc.
+This project uses the `pdex` plugin (`/pdex:*` skills — {*}).
+To pick up work, just ask what's next (or say you want to start the next task) — the assistant takes the first `[ ]` item in the lowest-numbered incomplete {*} (never pulling a later or backlog item forward), implements it, ticks its box in the same commit that lands it, and keeps the project's hard rules satisfied.
+To pick up work, just ask what's next (or say you want to start the next task) — the assistant takes the first `[ ]` item in the lowest-numbered incomplete {*} (never pulling a later or backlog item forward), implements it, ticks its box — leaving the change uncommitted for review — and keeps the project's hard rules satisfied.
+To pick up work: run `/pdex:status`, take the first `[ ]` item in the lowest-numbered incomplete {*} (never pull a later or backlog item forward), implement it, tick its box in the same commit that lands it, and keep the project's hard rules satisfied.
+Two standing defaults: sizable or convention-changing work gets researched and its plan agreed before it is built; and a decision delegated "while I'm gone" takes the conservative, reversible option, recorded so it can be vetoed later.
+Run `/pdex:customize` to add project-specific review criteria, debug hints, etc.
+To pick up work, just ask what's next (or say you want to start the next task) — the assistant takes the first `[ ]` item in the first incomplete {*} (never pulling a later or backlog item forward), implements it, ticks its box — leaving the change uncommitted for review — and keeps the project's hard rules satisfied.
+When several items there can start, it proposes the one that, completed first, makes the others easier, and asks you before starting it in place of the first.
+(Saying "status" or asking how far along you are shows the same snapshot.)
+Just describe what you want in plain language — the workflow skills trigger automatically, so you don't need to remember their command names.
+Run `/pdex:update` after upgrading the plugin, or to add/drop a stack — it migrates config fields and refreshes the stack rules without re-asking what's already recorded (`/pdex:init` re-runs the whole interview if you want that).
+Ask what to work on next (or say "keep going" to work straight through the next tasks), describe a small change or a feature to plan, report a bug, ask for a review of your changes, or ask to commit, and the right skill runs itself.
+- If a task's plan document has no finalize stamp, read it, report that it is not finalized and what is wrong in it, and write no code.
+- Tick a task's box only after its own Verification and the project's checks pass, in the same change as its work.
+When several items there can start, propose the one that, done first, makes the others easier, and ask first.
+When several items there can start and one after the first makes the others easier, propose it and ask first.
+If a "Picking up the next task" part follows, work the next task by its rules.

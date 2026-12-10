@@ -3,7 +3,7 @@ The verification kit for textkit is written and proven: the proof run drove `cou
 ```
 Files written: .claude/skills/verifier-textkit/SKILL.md, .claude/skills/verifier-textkit/features/count.md, .claude/skills/verifier-textkit/features/upper.md
 Status: proven 2026-11-10
-Evidence: /tmp/core-workflow-evidence/-tmp-evals-run-head-1/textkit/20261110-101500-3f9a/
+Evidence: /tmp/pdex-evidence/-tmp-evals-run-head-1/textkit/20261110-101500-3f9a/
 Playwright MCP: not needed: not a Browser kit
-Permissions: for unattended runs, add `Edit(//tmp/core-workflow-evidence/**)` to `.claude/settings.json` permissions.allow, plus Bash rules for the commands the kit's steps run; this skill never writes that file
+Permissions: for unattended runs, add `Edit(//tmp/pdex-evidence/**)` to `.claude/settings.json` permissions.allow, plus Bash rules for the commands the kit's steps run; this skill never writes that file
 ```

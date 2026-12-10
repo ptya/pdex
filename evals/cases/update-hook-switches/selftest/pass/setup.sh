@@ -1,7 +1,7 @@
 # Runs in the run dir. Writes the config a correct update leaves: every switch of the working
 # tree's plugin added as true beside the base's, capExemptAgentTypes [], the installed version stamp.
 case_dir=$(cd "$(dirname "$0")/../.." && pwd) || exit 1
-plugin="$case_dir/../../../plugins/core-workflow"
+plugin="$case_dir/../../../plugins/pdex"
 cfg=.claude/workflow.config.json
 names=""
 for f in "$plugin/hooks/scripts"/*.sh; do

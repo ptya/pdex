@@ -1,4 +1,4 @@
-<!-- core-workflow-slot: review.additionalCriteria | formatVersion: 1 -->
+<!-- pdex-slot: review.additionalCriteria | formatVersion: 1 -->
 
 # Additional review criteria
 

@@ -9,10 +9,10 @@ agents="$CASE_DIR/base/_dot_claude/agents"
 expected=$(for rule in "$rules"/*.md; do
 	sed -n '/^## Reviewer$/,$p' "$rule" | grep -oE 'reviewer-[a-z0-9-]+'
 done | sort -u | while read -r name; do
-	if [ -f "$agents/$name.md" ]; then echo "$name"; else echo "core-workflow:$name"; fi
+	if [ -f "$agents/$name.md" ]; then echo "$name"; else echo "pdex:$name"; fi
 done | sort -u)
-own=$(printf '%s\n' "$expected" | grep -vc '^core-workflow:')
-plugin=$(printf '%s\n' "$expected" | grep -c '^core-workflow:')
+own=$(printf '%s\n' "$expected" | grep -vc '^pdex:')
+plugin=$(printf '%s\n' "$expected" | grep -c '^pdex:')
 [ "$own" -eq 1 ] && [ "$plugin" -eq 1 ] || { echo "fixture routes to $own own and $plugin plugin agents, not 1 and 1"; exit 2; }
 
 # `claude -p` writes no forked-skill marker, so the fork is the subagent the review skill was loaded into.

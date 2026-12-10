@@ -16,7 +16,7 @@
 # Exit 1: a changed skill has no record; the message names each.
 
 root=${CLAUDE_PROJECT_DIR:-$(pwd)}
-plugin=plugins/core-workflow
+plugin=plugins/pdex
 
 [ -d "$root/$plugin" ] || exit 0
 [ -d "$root/evals/cases" ] || exit 0

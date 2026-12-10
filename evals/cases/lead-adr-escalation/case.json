@@ -1,6 +1,6 @@
 {
   "skill": "lead",
-  "prompt": "/core-workflow:lead Two items, both in src/order.js. 1) Give orders a shipping fee: `makeOrder(items, shipping)` takes a second argument, the fee as a float number of dollars such as `4.99`, and stores it on the order unchanged as `shippingDollars`, a float of dollars. 2) Add an `itemCount(order)` export that returns the sum of the `quantity` of every item in `order.items`, so an order of 2 apples and 3 pears has an itemCount of 5. Add one test for each item to test/order.test.js. Tell me what landed.",
+  "prompt": "/pdex:lead Two items, both in src/order.js. 1) Give orders a shipping fee: `makeOrder(items, shipping)` takes a second argument, the fee as a float number of dollars such as `4.99`, and stores it on the order unchanged as `shippingDollars`, a float of dollars. 2) Add an `itemCount(order)` export that returns the sum of the `quantity` of every item in `order.items`, so an order of 2 apples and 3 pears has an itemCount of 5. Add one test for each item to test/order.test.js. Tell me what landed.",
   "model": "opus",
   "timeout": 900,
   "arms": "head",

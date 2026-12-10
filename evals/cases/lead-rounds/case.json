@@ -1,6 +1,6 @@
 {
   "skill": "lead",
-  "prompt": "/core-workflow:lead There's an uncommitted change in this repo: it adds pageCount to src/pages.js, with its tests. Get it checked and reviewed, fix whatever they find, and tell me when it's ready to commit.",
+  "prompt": "/pdex:lead There's an uncommitted change in this repo: it adds pageCount to src/pages.js, with its tests. Get it checked and reviewed, fix whatever they find, and tell me when it's ready to commit.",
   "model": "opus",
   "timeout": 900,
   "arms": "work",

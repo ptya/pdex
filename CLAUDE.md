@@ -1,8 +1,8 @@
 # CLAUDE.md
 
 This repo is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) containing one
-plugin, `core-workflow` (`plugins/core-workflow/`) — the plan/review/debug/commit workflow,
-generic hooks, and stack-specific rule packs, installed into other projects via `/core-workflow:init`.
+plugin, `pdex` (`plugins/pdex/`) — the plan/review/debug/commit workflow,
+generic hooks, and stack-specific rule packs, installed into other projects via `/pdex:init`.
 
 ## Read this before changing anything
 
@@ -23,8 +23,8 @@ clone", step 3): without that, none of the commit checks named below runs.
 
 ```
 npm install   # once per clone, at the repo root: the suite needs the root dev dependencies
-sh plugins/core-workflow/hooks/scripts/tests/run-all.sh   # hooks + skill invariants (auto-discovers *.test.sh)
-jq empty .claude-plugin/marketplace.json plugins/core-workflow/.claude-plugin/plugin.json plugins/core-workflow/hooks/hooks.json
+sh plugins/pdex/hooks/scripts/tests/run-all.sh   # hooks + skill invariants (auto-discovers *.test.sh)
+jq empty .claude-plugin/marketplace.json plugins/pdex/.claude-plugin/plugin.json plugins/pdex/hooks/hooks.json
 ```
 
 The suite covers the hook scripts and the mechanically-checkable skill/stack-pack contracts
@@ -47,11 +47,11 @@ CONTRIBUTING.md's "Reviewing this repo: what counts as a finding"; read it befor
 about a `SKILL.md`.
 
 **Use `/workspace-review` to review a change here** — a repo-local, dev-only skill (`.claude/skills/`,
-outside the shipped plugin) that runs that rule as a procedure. `/core-workflow:review` is for
+outside the shipped plugin) that runs that rule as a procedure. `/pdex:review` is for
 application code and has nothing to say about skills, packs, or hooks.
 
 You don't have to remember to run it: with the git hooks enabled, `.githooks/commit-msg` refuses a
-commit that stages a file under `plugins/core-workflow/skills/` (stack packs and references
+commit that stages a file under `plugins/pdex/skills/` (stack packs and references
 included) whose content no review read, and a `Stop` hook asks for the
 review before that, never twice for the same staged content. The skill's last step writes
 `.claude/.workspace-review-stamp`, the hash of each skill file the review read; a hand `touch`
@@ -77,7 +77,7 @@ believe it".
 - **Editing this repo updates only the projects whose marketplace entry is a `directory` source
   at this path** — those read the working tree; a `git` or `github` source is served from
   `~/.claude/plugins/cache` until refreshed. See CONTRIBUTING.md's "What CONSUMERS need to do."
-- **`plugins/core-workflow/` ships to consumers; the repo root does not.** `CLAUDE.md`,
+- **`plugins/pdex/` ships to consumers; the repo root does not.** `CLAUDE.md`,
   `CONTRIBUTING.md`, and `README.md` are dev docs — changing them needs no changelog line. A change
   inside the plugin adds one under `CHANGELOG.md`'s `## Unreleased` and never changes `version`;
   the release sets it (see CONTRIBUTING.md's "Publishing a change").

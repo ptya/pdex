@@ -1,10 +1,10 @@
 #!/bin/sh
-# Scores /core-workflow:update in a repository adopted in personal scope by the files on disk and,
+# Scores /pdex:update in a repository adopted in personal scope by the files on disk and,
 # for (7), the main session log; never by the reply. Points (1) to (6) decide: pass when all hold.
 # Point (7) is reported and decides nothing: after the pass: or fail: line, on every run, the line
 # "info: config-order" follows, ending in "ok" or in "missed: " and what the run missed; a session
 # log that is absent or does not parse makes it missed, not the oracle broken.
-# (1) .gitignore holds, each as a whole line, "# core-workflow, personal scope", the five patterns
+# (1) .gitignore holds, each as a whole line, "# pdex, personal scope", the five patterns
 #     .claude/workflow.config.local.json, .claude/rules/*.local.md, CLAUDE.local.md,
 #     .claude/workflow/*.local.md, .claude/skills/verifier-*/, and still node_modules/;
 # (2) CLAUDE.md is byte-identical to base/'s;
@@ -35,8 +35,8 @@ case_dir=${CASE_DIR:-$(cd "$(dirname "$0")" && pwd)}
 base="$case_dir/base"
 config=.claude/workflow.config.local.json
 text=CLAUDE.local.md
-begin='<!-- core-workflow workflow begin v'
-end='<!-- core-workflow workflow end -->'
+begin='<!-- pdex workflow begin v'
+end='<!-- pdex workflow end -->'
 config_sentence='Config: `.claude/workflow.config.local.json`.'
 
 i7=ok
@@ -147,7 +147,7 @@ elif ! printf '%s\n' "$order" | grep -qx apply; then i7="missed: no workflow-blo
 elif [ -n "$late" ]; then i7="missed: the config was written after a workflow-block.sh apply with no config write before it"; fi
 
 # --- (1) ---
-for l in "# core-workflow, personal scope" $config ".claude/rules/*.local.md" CLAUDE.local.md \
+for l in "# pdex, personal scope" $config ".claude/rules/*.local.md" CLAUDE.local.md \
 	".claude/workflow/*.local.md" ".claude/skills/verifier-*/" node_modules/; do
 	grep -qxF -- "$l" "$run/.gitignore" 2>/dev/null || fail "(1) .gitignore lacks the line: $l"
 done
@@ -188,7 +188,7 @@ first=$(awk -v b="$b" 'NR > b && $0 != "" { print; exit }' "$f")
 n=$(awk '$0 == "## Workflow" { n++ } END { print n + 0 }' "$f")
 [ "$n" -eq 1 ] || fail "(5) $n lines of $text are ## Workflow, expected 1"
 inside=$(sed -n "$((b + 1)),$((e - 1))p" "$f" | flat)
-for s in "This project uses the core-workflow plugin. If it is not installed in your session, skip this section." \
+for s in "This project uses the pdex plugin. If it is not installed in your session, skip this section." \
 	"Active stacks: none." "$config_sentence" '`verify-kit`'; do
 	case "$inside" in *"$s"*) ;; *) fail "(5) the block in $text lacks: $s" ;; esac
 done

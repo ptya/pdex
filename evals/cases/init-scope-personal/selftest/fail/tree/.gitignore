@@ -1,4 +1,4 @@
-# core-workflow, personal scope
+# pdex, personal scope
 .claude/workflow.config.local.json
 .claude/rules/*.local.md
 CLAUDE.local.md

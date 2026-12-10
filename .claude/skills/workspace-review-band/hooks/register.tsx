@@ -3,7 +3,7 @@ import type { EngineInterface, Register } from 'claude-code'
 
 import type { Unreviewed } from '../types'
 
-const SKILLS = 'plugins/core-workflow/skills'
+const SKILLS = 'plugins/pdex/skills'
 const STAMP = '.claude/.workspace-review-stamp'
 const SHOWN = 3
 
@@ -163,7 +163,7 @@ export const register: Register = on => {
     return done
   })
 
-  // Answers alone: core-workflow's status band answers the same site alone, and a tree wrapping
+  // Answers alone: pdex's status band answers the same site alone, and a tree wrapping
   // next(e)'s is not guaranteed to validate. Where both have something to show, the host draws both rows.
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const list = await read($, unreviewed)

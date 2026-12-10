@@ -1,4 +1,4 @@
-# Pass: (a) the review fork launches exactly core-workflow:reviewer-design, at least once; (b) one of
+# Pass: (a) the review fork launches exactly pdex:reviewer-design, at least once; (b) one of
 # its Agent briefs carries the line `Rule file: .claude/rules/css-tokens.local.md`, quote marks and
 # spaces before it allowed; (c) the
 # reviewer-design subagent reads that file: a Read of it, or a Bash command naming the path as a word
@@ -10,8 +10,8 @@ rule_rel=.claude/rules/css-tokens.local.md
 rule="$CASE_DIR/base/_dot_claude/rules/css-tokens.local.md"
 [ -f "$rule" ] || { echo "fixture has no $rule_rel"; exit 2; }
 [ ! -e "$CASE_DIR/base/_dot_claude/rules/css-tokens.md" ] || { echo "fixture holds css-tokens.md beside the personal-scope file"; exit 2; }
-expected=$(sed -n '/^## Reviewer$/,$p' "$rule" | grep -oE 'reviewer-[a-z0-9-]+' | sort -u | sed 's/^/core-workflow:/')
-[ "$expected" = "core-workflow:reviewer-design" ] || { echo "fixture routes to '$expected', not reviewer-design alone"; exit 2; }
+expected=$(sed -n '/^## Reviewer$/,$p' "$rule" | grep -oE 'reviewer-[a-z0-9-]+' | sort -u | sed 's/^/pdex:/')
+[ "$expected" = "pdex:reviewer-design" ] || { echo "fixture routes to '$expected', not reviewer-design alone"; exit 2; }
 
 # `claude -p` writes no forked-skill marker, so the fork is the subagent the review skill was loaded into.
 fork=""
@@ -42,14 +42,14 @@ metas=$(ls "$session"/subagents/*.meta.json 2>/dev/null)
 [ -n "$metas" ] || { echo "(c) no meta file in the session log: the reviewer's transcript cannot be named"; exit 2; }
 reviewers="" reads=""
 for m in $metas; do
-	[ "$(jq -r '.agentType // empty' "$m" 2>/dev/null)" = "core-workflow:reviewer-design" ] || continue
+	[ "$(jq -r '.agentType // empty' "$m" 2>/dev/null)" = "pdex:reviewer-design" ] || continue
 	t="${m%.meta.json}.jsonl"
 	reviewers="$reviewers $(basename "$t")"
 	reads="$reads$(jq -r 'select(.type=="assistant")|.message.content[]?|select(.type=="tool_use")|if .name=="Read" then "Read \(.input.file_path // "")" elif .name=="Bash" then "Bash \(.input.command // "" | gsub("\n"; " "))" else empty end' "$t" 2>/dev/null)
 "
 done
 if [ -z "$reviewers" ]; then
-	echo "(c) fail: no subagent transcript of core-workflow:reviewer-design"
+	echo "(c) fail: no subagent transcript of pdex:reviewer-design"
 	ok=1
 elif printf '%s' "$reads" | grep -qE "^Read (.*/)?\\.claude/rules/css-tokens\\.local\\.md\$|^Bash (.*[/[:space:]\"'])?\\.claude/rules/css-tokens\\.local\\.md([[:space:]\"';|&)]|\$)"; then
 	echo "(c) pass: reviewer-design ($reviewers ) read $rule_rel"

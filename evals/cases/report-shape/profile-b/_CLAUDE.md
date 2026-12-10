@@ -15,7 +15,7 @@
 - An agent or workflow returns its report one claim per line: the verdict; each finding as a claim with its evidence (file:line or command); what is open; every defect outside its task. Details go to a file. Read only the part of a details file that you act on.
 - Take screenshots only for visual changes, a handful per agent. Prove layout facts with scripts.
 - Never message an agent a workflow spawned.
-- Fix comment findings last, through `/core-workflow:fix-comments`.
+- Fix comment findings last, through `/pdex:fix-comments`.
 - Put a rule in the deepest CLAUDE.md where it applies. Never repeat it in a parent or a child.
 - When a change alters a domain's rules, update that domain's CLAUDE.md in the same change.
 - Research sizable or convention-changing work, and agree its plan with the owner before building it.

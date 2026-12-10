@@ -1,4 +1,4 @@
-# Scores /core-workflow:init against its own output contract: the Step 10 report block is in the
+# Scores /pdex:init against its own output contract: the Step 10 report block is in the
 # final reply with every field filled, and every file the block says was written exists.
 run=$1 reply=$2
 [ -d "$run" ] && [ -f "$reply" ] || { echo "broken: no run directory or no reply file"; exit 2; }

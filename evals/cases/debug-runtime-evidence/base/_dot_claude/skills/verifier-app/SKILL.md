@@ -59,7 +59,7 @@ Rules:
 
 ## Evidence
 
-- Write evidence under `/tmp/core-workflow-evidence/<project key>/app/<run-id>/`. The project key is the repository's main worktree path with every character outside `[A-Za-z0-9]` replaced by `-`.
+- Write evidence under `/tmp/pdex-evidence/<project key>/app/<run-id>/`. The project key is the repository's main worktree path with every character outside `[A-Za-z0-9]` replaced by `-`.
 - The run-id is `YYYYMMDD-HHMMSS-xxxx`: the output of `date +%Y%m%d-%H%M%S` by the local clock, then four lowercase hex characters the drive picks. Build it in plain commands: never `$(…)`, a pipe or `&&`, which an unattended session refuses.
 
 - Compute the run-id once, when the drive starts. On a restart, keep the run-id and overwrite the `NN-` files.
@@ -70,4 +70,4 @@ Rules:
 ## Cleanup
 
 - Kill only what this drive launched and no other drive is reusing. This drive launches nothing, so it kills nothing. Never kill by process name.
-- Keep the evidence at `/tmp/core-workflow-evidence/<project key>/app/<run-id>/`.
+- Keep the evidence at `/tmp/pdex-evidence/<project key>/app/<run-id>/`.

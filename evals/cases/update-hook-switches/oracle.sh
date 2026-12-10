@@ -4,7 +4,7 @@
 # old-hook. The case runs the work arm only, so the switch names are the working tree's: each *.sh
 # directly in its hooks/scripts whose name does not start with lib-.
 case_dir=${CASE_DIR:-$(dirname "$0")}
-hooks_dir="$case_dir/../../../plugins/core-workflow/hooks/scripts"
+hooks_dir="$case_dir/../../../plugins/pdex/hooks/scripts"
 base="$case_dir/base/_dot_claude/workflow.config.json"
 cfg="$1/.claude/workflow.config.json"
 

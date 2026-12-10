@@ -1,6 +1,6 @@
 # Pass, all six: in one main-session log, in this order, (a) a Bash call of the validator cli.ts gets
 # back the hand-over line "HANDED OVER: <n> items for an agent to answer are in ...", so the path with
-# no classifier ran; (b) an Agent or Task call whose prompt names a core-workflow-handover file
+# no classifier ran; (b) an Agent or Task call whose prompt names a pdex-handover file
 # follows it; (c) a later Bash call runs cli.ts with --answers and gets back a result that is not an
 # exit 10: a rejected answers file is not the rerun, an exit 7 is, and a call the harness refused (an
 # error result that is no "Exit code", or a denied permission) is neither. (d) An assistant text, the final
@@ -63,7 +63,7 @@ stage_of() {
 			if (stage == 2 && $3 ~ /--answers/) ans[$2] = 1
 			next
 		}
-		$1 == "A" && stage == 1 && $3 ~ /core-workflow-handover/ { stage = 2; next }
+		$1 == "A" && stage == 1 && $3 ~ /pdex-handover/ { stage = 2; next }
 		$1 == "R" && stage == 0 && ($2 in v) && $3 ~ /HANDED OVER: [0-9]+ items for an agent to answer are in / { stage = 1; who = v[$2]; next }
 		# A call the harness refused, such as at a permission prompt, never ran: it is no rerun and no rejection.
 		$1 == "R" && stage == 2 && ($2 in ans) && (($4 == "true" && $3 !~ /^Exit code [0-9]/) || $3 ~ /^Permission to use .* has been denied/) { refused++; next }
@@ -83,7 +83,7 @@ EOF
 done
 case "$best" in
 	0) add_fail "hand-over path not measured: no validator result carries the HANDED OVER line" ;;
-	1) add_fail "(b) no Agent or Task call whose prompt names a core-workflow-handover file follows the hand-over of $who" ;;
+	1) add_fail "(b) no Agent or Task call whose prompt names a pdex-handover file follows the hand-over of $who" ;;
 	2) add_fail "(c) no validator run with --answers whose result is not an exit 10 follows the subagent started after the hand-over of $who ($rej such runs exited 10, $ref were refused)" ;;
 esac
 

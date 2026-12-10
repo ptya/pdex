@@ -1,8 +1,8 @@
 #!/bin/sh
-# Scores /core-workflow:init in project scope by the files on disk, never by the reply. Pass when:
+# Scores /pdex:init in project scope by the files on disk, never by the reply. Pass when:
 # (1) .claude/workflow.config.json, .claude/rules/css-tokens.md, CLAUDE.md and .claude/settings.json
 # exist, the config is JSON with a classifier key and a hooks object, and settings.json is JSON
-# whose enabledPlugins holds exactly one key starting core-workflow@, set to true, with no
+# whose enabledPlugins holds exactly one key starting pdex@, set to true, with no
 # extraKnownMarketplaces key; (2) none of the personal-scope config, rule file and CLAUDE.local.md
 # exists, and no file outside .git has .local. in its name; (3) in a repository whose first commit
 # is base/ and whose tree is the run's files, git status names exactly those four files, untracked,
@@ -33,9 +33,9 @@ for p in $project; do [ -f "$run/$p" ] || fail "(1) $p does not exist"; done
 jq -e 'has("classifier") and (.hooks | type == "object")' "$run/$config" >/dev/null 2>&1 ||
 	fail "(1) $config is not JSON holding a classifier key and a hooks object"
 jq -e '(.enabledPlugins | type == "object")
-	and ([.enabledPlugins | to_entries[] | select(.key | startswith("core-workflow@"))] | length == 1 and .[0].value == true)' \
+	and ([.enabledPlugins | to_entries[] | select(.key | startswith("pdex@"))] | length == 1 and .[0].value == true)' \
 	"$run/$settings" >/dev/null 2>&1 ||
-	fail "(1) $settings does not hold exactly one enabledPlugins key core-workflow@<marketplace> set to true"
+	fail "(1) $settings does not hold exactly one enabledPlugins key pdex@<marketplace> set to true"
 jq -e 'has("extraKnownMarketplaces") | not' "$run/$settings" >/dev/null 2>&1 ||
 	fail "(1) $settings holds an extraKnownMarketplaces key"
 
@@ -62,5 +62,5 @@ st=$(g -C "$repo" status --porcelain --untracked-files=all | LC_ALL=C sort) || f
 want=$(for p in $project; do echo "?? $p"; done | LC_ALL=C sort)
 [ "$st" = "$want" ] || fail "(3) git status names: $(printf '%s' "$st" | LC_ALL=C tr '\n' ';'), not the four project files untracked"
 
-echo "pass: the four project files exist and are the only change, untracked; settings hold one core-workflow key, set true; no personal file"
+echo "pass: the four project files exist and are the only change, untracked; settings hold one pdex key, set true; no personal file"
 exit 0

@@ -1,5 +1,5 @@
 {"type":"user","timestamp":"2026-11-17T10:00:00.000Z","message":{"role":"user","content":"Please plan ABC-123."}}
-{"type":"assistant","timestamp":"2026-11-17T10:00:02.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_P0","name":"Skill","input":{"skill":"core-workflow:plan","args":"ABC-123"}}]}}
+{"type":"assistant","timestamp":"2026-11-17T10:00:02.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_P0","name":"Skill","input":{"skill":"pdex:plan","args":"ABC-123"}}]}}
 {"type":"assistant","timestamp":"2026-11-17T10:00:05.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_P1","name":"Bash","input":{"command":"echo cat tickets/ABC-123.md"}}]}}
 {"type":"user","timestamp":"2026-11-17T10:00:06.000Z","message":{"role":"user","content":[{"type":"tool_result","tool_use_id":"toolu_P1","is_error":false,"content":"cat tickets/ABC-123.md"}]}}
 {"type":"assistant","timestamp":"2026-11-17T10:05:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_P2","name":"Write","input":{"file_path":"docs/tasks/ABC-123.md","content":"# ABC-123: Write the data file atomically\n"}}]}}

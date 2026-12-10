@@ -1,6 +1,6 @@
-# claude-dev-workflow
+# pdex
 
-A Claude Code marketplace that holds one plugin, `core-workflow`: one place for the plan/review/debug/commit
+A Claude Code marketplace that holds one plugin, `pdex`: one place for the plan/review/debug/commit
 workflow, generic hooks, and stack-specific rule packs (the full list is
 under "Bootstrap a project" below) — installed once per project via a short
 interview instead of hand-copying `.claude/` scaffolding into every new repo.
@@ -28,7 +28,7 @@ confirms it uses.
 
 ```
 /plugin marketplace add <owner>/<repo>
-/plugin install core-workflow@claude-dev-workflow --scope user
+/plugin install pdex@pdex --scope user
 ```
 
 The marketplace tracks the repository's default branch, `main`, built from `dev` at each release.
@@ -40,7 +40,7 @@ install it.
 In any project's Claude Code session:
 
 ```
-/core-workflow:init
+/pdex:init
 ```
 
 This asks the scope first, project or personal, then interviews you about the project — package
@@ -64,7 +64,7 @@ In personal scope it writes the gitignored personal counterparts of the first th
 lines to `.gitignore`, and leaves `.claude/settings.json` alone.
 
 It's safe to re-run — it asks before overwriting anything — but once a project is initialized,
-`/core-workflow:update` is the cheaper way to add a stack, fill in a command, or pick up a plugin
+`/pdex:update` is the cheaper way to add a stack, fill in a command, or pick up a plugin
 upgrade: it migrates from the answers already in the config instead of re-asking them (see
 [Upgrading](#upgrading)).
 
@@ -78,13 +78,13 @@ Two steps, and the first is easy to forget: Claude Code serves a plugin installe
 of a local cache, so a new version reaches a session only after you refresh it. In any session:
 
 ```
-/plugin marketplace update claude-dev-workflow
+/plugin marketplace update pdex
 ```
 
 Then, in each project that already ran `init`, in either scope:
 
 ```
-/core-workflow:update
+/pdex:update
 ```
 
 It diagnoses the drift and reports it before asking anything: config fields a newer version added,
@@ -103,7 +103,7 @@ an explicit "skip, I'll decide later" leaves a field unanswered and re-asked.
 
 `configVersion` in the config records which plugin version last wrote it, and shows up in that
 summary. It's a report line, not a gate: the checks themselves read what's on disk, so a hand-edited
-rule file or a stale cache is caught whatever the stamp says. `/core-workflow:init` remains the full
+rule file or a stale cache is caught whatever the stamp says. `/pdex:init` remains the full
 re-interview — use it when you actually want every question again.
 
 Version notes are in [`CHANGELOG.md`](CHANGELOG.md).
@@ -111,23 +111,23 @@ Version notes are in [`CHANGELOG.md`](CHANGELOG.md).
 ## Using it day to day
 
 ```
-/core-workflow:plan     scope a new feature (interview → ground → compartmentalize → sequence)
-/core-workflow:finalize-plan    harden a written plan into a spec a fresh, zero-context agent can execute
-/core-workflow:review    fan out to the relevant reviewer sub-agents for your current diff
+/pdex:plan     scope a new feature (interview → ground → compartmentalize → sequence)
+/pdex:finalize-plan    harden a written plan into a spec a fresh, zero-context agent can execute
+/pdex:review    fan out to the relevant reviewer sub-agents for your current diff
                          (--range <base>..<head>, --worktree <dir>, --report [<dir>]: a commit range, another checkout, report to files + short summary)
-/core-workflow:fix-comments    fix the comments in question until every claim they make is true of the code
-/core-workflow:comment-audit    judge every comment in the project against the config's comment mode into a findings file, changing none; bring the comments section of CLAUDE.md to the mode
-/core-workflow:debug     triage and fix a bug, write a debug log (if configured); with a verification kit, observes the failure in the running app before the fix and the fix after it
-/core-workflow:verify-kit    create or refresh the per-app verification kit that launches and drives the app; create proves it once, refresh re-checks every feature against source and live
-/core-workflow:commit    draft and make a commit
-/core-workflow:handoff    bundle this session's open findings into a disposable brief another session can execute
-/core-workflow:help    how the plugin works and which skill takes a request; writes a slot extension on request
-/core-workflow:lead    run another skill, or a brief, as the lead — tiered delegation, no assumptions, escalate instead of guessing; with a verification kit, a verifier agent drives the app before each tick
-/core-workflow:personal-setup    write the plugin's agent rules into your personal CLAUDE.md, and check user-scope enablement
-/core-workflow:update    migrate this project onto a newer plugin version (see Upgrading)
+/pdex:fix-comments    fix the comments in question until every claim they make is true of the code
+/pdex:comment-audit    judge every comment in the project against the config's comment mode into a findings file, changing none; bring the comments section of CLAUDE.md to the mode
+/pdex:debug     triage and fix a bug, write a debug log (if configured); with a verification kit, observes the failure in the running app before the fix and the fix after it
+/pdex:verify-kit    create or refresh the per-app verification kit that launches and drives the app; create proves it once, refresh re-checks every feature against source and live
+/pdex:commit    draft and make a commit
+/pdex:handoff    bundle this session's open findings into a disposable brief another session can execute
+/pdex:help    how the plugin works and which skill takes a request; writes a slot extension on request
+/pdex:lead    run another skill, or a brief, as the lead — tiered delegation, no assumptions, escalate instead of guessing; with a verification kit, a verifier agent drives the app before each tick
+/pdex:personal-setup    write the plugin's agent rules into your personal CLAUDE.md, and check user-scope enablement
+/pdex:update    migrate this project onto a newer plugin version (see Upgrading)
 ```
 
-Slots extend a skill per project — the content lives in your project as a file `/core-workflow:help`
+Slots extend a skill per project — the content lives in your project as a file `/pdex:help`
 writes on request, or you write by hand, from the slot's definition and register in the project's config, and it's additive only: a slot adds criteria, hints or
 conventions the consuming skill applies, and can never relax its built-in gates or verdicts. See the
 plugin `README.md` for the shipped slot list.
@@ -138,15 +138,15 @@ after changing anything here.
 
 ## Adding a new stack pack later
 
-1. Add `plugins/core-workflow/skills/init/stacks/<name>.md` — YAML frontmatter with a `paths:`
+1. Add `plugins/pdex/skills/init/stacks/<name>.md` — YAML frontmatter with a `paths:`
    glob list (using `{{PLACEHOLDER}}` tokens for anything project-specific), the actual rule
    content, and a `## Reviewer` section naming which agent(s) review it.
-2. If it needs a dedicated reviewer agent, add `plugins/core-workflow/agents/reviewer-<name>.md`.
+2. If it needs a dedicated reviewer agent, add `plugins/pdex/agents/reviewer-<name>.md`.
 3. That's it — `init` discovers new stack-pack files automatically (it lists the `stacks/`
    directory rather than hardcoding names), and `review` finds the reviewer for each stack the
    project's config lists by reading the `## Reviewer` section of that stack's rendered rule file,
    whose path the config lookup prints. In a project that already ran `init`,
-   `/core-workflow:update` lists the new pack and renders it when asked. Add the changelog line
+   `/pdex:update` lists the new pack and renders it when asked. Add the changelog line
    CONTRIBUTING's "Publishing a change" asks for; what a project that installed the plugin does to see
    the change is its "What CONSUMERS need to do".
 
@@ -154,7 +154,7 @@ after changing anything here.
 
 ```
 .claude-plugin/marketplace.json      — the marketplace definition
-plugins/core-workflow/
+plugins/pdex/
   .claude-plugin/plugin.json         — the plugin manifest
   skills/
     init/                            — the bootstrap/interview skill + stack-pack library
