@@ -447,6 +447,88 @@ open(p,'"'"'w'"'"').write(s)
 EOF
 pnpm exec prettier --write docs/tasks/code-comments.md docs/tasks/index.md >/dev/null 2>&1; grep -n '"'"'C-1 \|C-2 \|Frontier'"'"' docs/tasks/code-comments.md | tail -4; git status --short' 0
 
+# ─── A new line ends a command as ';' does: the last line's command owns the exit code ───
+assert_exit "a command on the line after the run" "$HOOK" \
+	'pnpm test
+echo done' 2
+assert_exit "an exit-code echo on the line after the run" "$HOOK" \
+	'pnpm test
+echo "exit $?"' 2
+assert_exit "a command after the run's line, past a cd line" "$HOOK" \
+	'cd app
+pnpm check
+true' 2
+assert_exit "a command on the line after an && chain" "$HOOK" \
+	'pnpm test && echo ok
+echo done' 2
+assert_exit "the run on the last line" "$HOOK" \
+	'cd app
+pnpm check' 0
+assert_exit "the run followed by a trailing new line" "$HOOK" \
+	'pnpm test
+' 0
+assert_exit "the run followed by blank and comment-only lines" "$HOOK" \
+	'pnpm test
+
+# done
+' 0
+assert_exit "the run continued onto the last line" "$HOOK" \
+	'pnpm vitest \
+  run' 0
+assert_exit "an && chain on the last line" "$HOOK" \
+	'cd app
+pnpm check && echo passed' 0
+assert_exit "a subshell over several lines, the run last inside it" "$HOOK" \
+	'(
+cd app
+pnpm test
+)' 0
+assert_exit "a brace group over several lines, the run last inside it" "$HOOK" \
+	'{
+cd app
+pnpm test
+}' 0
+assert_exit "a one-line for loop whose body is the run" "$HOOK" \
+	'for p in a b; do pnpm --filter $p test; done' 0
+assert_exit "a command on the line after a subshell holding the run" "$HOOK" \
+	'(
+pnpm test
+)
+echo done' 2
+assert_exit "a command after the run and ';'" "$HOOK" \
+	'pnpm test; true' 2
+assert_exit "a subshell holding the run, its closer redirected" "$HOOK" \
+	'(
+cd app
+pnpm test
+) 2>&1' 0
+assert_exit "a subshell holding the run, its closer piped to tee" "$HOOK" \
+	'(
+pnpm test
+) | tee log' 0
+assert_exit "an if with an else branch, the run in the then branch" "$HOOK" \
+	'if [ -f a ]; then
+pnpm test
+else
+echo skip
+fi' 0
+assert_exit "the run as an if condition, another command in its body" "$HOOK" \
+	'if pnpm test; then echo ok; fi' 2
+assert_exit "a subshell holding the run, its closer followed by &&" "$HOOK" \
+	'(
+  cd web
+  pnpm test
+) && echo ok' 0
+assert_exit "an if holding the run, its fi followed by &&" "$HOOK" \
+	'if [ -d x ]; then pnpm test; fi && echo ok' 0
+assert_exit "an if with an else branch, then the run masked by || true" "$HOOK" \
+	'if [ -f a ]; then
+echo a
+else
+echo b
+fi
+pnpm test || true' 2
+
 assert_exit "empty command" "$HOOK" \
 	"" 0
 
@@ -527,5 +609,5 @@ expect_acts "a config, logging PATH"
 check_contains "awk" "$(cat "$STUB_LOG")" "a config, logging PATH: awk is logged, so the stubs are in use"
 
 rm -rf "$T"
-require_min_assertions 162
+require_min_assertions 183
 report_and_exit

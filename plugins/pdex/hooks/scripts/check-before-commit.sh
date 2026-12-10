@@ -243,9 +243,15 @@ case "$mode" in
 			fi
 			exit 2
 		fi
+		# The check is the project root's, so it runs there, not in the session's current folder.
+		if ! (cd -- "$CLAUDE_PROJECT_DIR") 2>/dev/null; then
+			printf "BLOCKED: '%s' could not run — the project folder '%s' cannot be entered — fix before committing.\n" \
+				"$full_cmd" "$CLAUDE_PROJECT_DIR" >&2
+			exit 2
+		fi
 		# Both streams: only stderr reaches the model on exit 2, and linters write diagnostics to stdout.
 		# The runner prefixes sh, so no runner word is read as shell syntax (invariant 6).
-		out=$($HOOK_RUNNER sh -c "$check_cmd" 2>&1)
+		out=$(cd -- "$CLAUDE_PROJECT_DIR" && $HOOK_RUNNER sh -c "$check_cmd" 2>&1)
 		rc=$?
 		[ "$rc" -eq 0 ] && exit 0
 		if [ -n "$out" ]; then

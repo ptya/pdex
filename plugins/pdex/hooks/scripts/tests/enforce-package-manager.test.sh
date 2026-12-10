@@ -136,6 +136,29 @@ npm install'
 assert_exit_with_project "a herestring doesn't swallow a real npm install on the next line" "$HOOK" "$ARRAY_POLICY_DIR" \
 	"$herestring_then_real" 2
 
+# ─── a forbidden name blocks only where a command starts ───
+for c in 'which npm' 'grep -rn npm src' 'git log -S npm --oneline' 'pnpm why npm' 'command -v npx' \
+	'cat package.json | grep npm' 'echo $(which npm)' 'npm-run-all' 'pnpm i' 'echo hi # ; npm i'; do
+	assert_exit_with_project "an argument, not a command: $c" "$HOOK" "$ARRAY_POLICY_DIR" "$c" 0
+done
+for c in 'npm i' 'sudo npm i' 'FOO=1 npm i' 'FOO=1 BAR=2 npm i' 'env -i FOO=1 npm i' 'xargs -0 npm i' \
+	'time -p npm i' 'nohup npm i' 'exec npm i' 'sudo env FOO=1 npm i' 'cd x && npm i' 'a || npm i' \
+	'a & npm i' '(npm i)' 'echo $(npm -v)' 'if npm test; then :; fi' 'npm;' "sudo \\
+npm i" 'echo "a
+b" && npm i'; do
+	assert_exit_with_project "a command: $c" "$HOOK" "$ARRAY_POLICY_DIR" "$c" 2
+done
+for c in 'sudo -u root npm i -g foo' 'env -u CI npm test' 'xargs -I {} npm i {}' \
+	'case $pm in npm) npm i ;; esac' 'case "$pm" in
+  x) npm i ;;
+esac'; do
+	assert_exit_with_project "the name later in a wrapper's command or in a case arm: $c" "$HOOK" "$ARRAY_POLICY_DIR" "$c" 2
+done
+assert_exit_with_project "a case pattern names no command" "$HOOK" "$ARRAY_POLICY_DIR" 'case "$pm" in
+  npm) echo "use pnpm" ;;
+  *) pnpm i ;;
+esac' 0
+
 rm -rf "$PNPM_POLICY_DIR" "$NO_POLICY_DIR" "$NO_CONFIG_DIR" "$ARRAY_POLICY_DIR" "$LEGACY_ALT_DIR"
 
 # ─── the hook acts only in a project with a config, found through the lookup ───
@@ -214,5 +237,5 @@ check 2 "$log_rc" "a config, logging PATH: npm install is blocked"
 check_contains "grep" "$(cat "$STUB_LOG")" "a config, logging PATH: grep is logged, so the stubs are in use"
 
 rm -rf "$T"
-require_min_assertions 53
+require_min_assertions 88
 report_and_exit
