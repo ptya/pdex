@@ -57,8 +57,13 @@ Enumerate two sources into one list:
    didn't scan** — its
    `section_missing:` and `fallback:` lines name exactly that, and so do `file_unreadable:`,
    `file_skipped:` and a `totals_complete: no` line, whose files have no `open:` lines at all.
-   Exit 4 or 6 means there's nothing to read:
-   this session's findings are the whole list.
+   Act on these exits:
+
+   | Exit | Do |
+   | ---- | -- |
+   | 3, 4 or 6 | Nothing to read: this session's findings are the whole list |
+   | 5, and the config records `docs.tasks` as `uncommitted` | Tell the owner that the plan store is not on this machine and that `/pdex:update` creates it. This session's findings are the whole list |
+   | 1, 2, or 5 otherwise | Show the owner its message. This session's findings are the whole list |
 
 Present the list with a proposed **easiest-first** ordering, one line each, and say what makes the
 order. **Write nothing until the user confirms the set and the order** — including anything they
@@ -76,6 +81,7 @@ in filename order (section files only). A new decision record is drafted from
 `{docs.decisions}{docs.decisionsAdrTemplateFile}` and listed in
 `{docs.decisions}{docs.decisionsIndexFile}` when those fields are set.
 
+When Step 1 found the plan store missing, a task entry's home counts as absent.
 Only when an item's kind of home is `null` or absent, **ask the user once** where that kind is
 tracked here, and use the answer for this run only — a location no item needs is never asked about.
 Don't invent a path, and don't write it to the config. `/pdex:update` records it
