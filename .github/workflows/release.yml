@@ -13,6 +13,8 @@ jobs:
   release:
     name: release
     runs-on: ubuntu-latest
+    # The deploy key lives only in this environment, which waits for the owner's approval.
+    environment: release
     steps:
       # main's rule lets only deploy keys write it; the push goes out over this key.
       - uses: actions/checkout@v4

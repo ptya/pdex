@@ -2506,8 +2506,10 @@ branches on it: `update` decides staleness by drift, never by comparing versions
   `plugin.json`'s version, or not greater than `main`'s version by numeric `X.Y.Z` order; a
   version not in `X.Y.Z` form is refused. It builds the tag with the `build-main.sh` beside
   itself and pushes the build as one `main` commit.
-  It pushes over the deploy key in the repository secret `RELEASE_DEPLOY_KEY`: `main`'s ruleset
-  lets only deploy keys write it, and `dev`'s lets none.
+  It pushes over the deploy key in the `release` environment's secret `RELEASE_DEPLOY_KEY`:
+  `main`'s ruleset lets only deploy keys write it, and `dev`'s lets none. The environment admits
+  only `v*` tags and waits for the owner's approval of each run, and the `release tags` ruleset
+  lets only repository admins create, move or delete a `v*` tag.
 - `.github/workflows/suite.yml` runs `tools/ci/run-suite.sh`, which reruns each failed file alone.
 - `tools/release/build-main.sh` builds the tree. It copies only files git tracks, from the
   working tree, with their modes: the marketplace file, `plugins/` without any folder named
