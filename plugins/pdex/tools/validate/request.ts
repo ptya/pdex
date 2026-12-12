@@ -1,9 +1,11 @@
-/** The HTTP classifier the adapters share: one POST per state, retried on a timeout, a rate limit, a server error or a lost connection. */
+/** The HTTP classifier the adapters share: one POST per state, retried on a timeout, a rate limit, a server error other than 501 and 505, or a lost connection. */
 import { EXIT, ExitError } from "./types.ts";
 import { mapLimit, type Classifier, type Questions, type Transport } from "./classifier.ts";
 
 const TIMEOUT_MS = 20_000;
 const MAX_RETRY_AFTER_MS = 30_000;
+// 501 and 505 refuse the request itself, so a retry gets the same reply.
+const retried = (status: number) => status === 408 || status === 429 || (status >= 500 && status !== 501 && status !== 505);
 
 export interface Service {
 	/** The provider as messages name it. */
@@ -48,7 +50,7 @@ export function httpClassifier(service: Service, conn: Connection): Classifier {
 				const text = await res.text();
 				if (res.ok) return accept(name, text, questions, service.typeAnswers);
 				if (res.status === 401) throw new ExitError(EXIT.noApiKey, `${name} rejected the API key in ${service.keyVariable}.`);
-				if (res.status !== 408 && res.status !== 429 && res.status < 500)
+				if (!retried(res.status))
 					throw new ExitError(EXIT.apiFailed, redact(`${name} request failed with status ${res.status}${errorMessage(text)}`), { answered: true });
 				failure = res.status === 429 ? "rate limit (status 429)" : `status ${res.status}`;
 				waitMs = retryAfterMs(res.headers.get("retry-after"));

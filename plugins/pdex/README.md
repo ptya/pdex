@@ -216,7 +216,7 @@ cannot remove stops the run with exit 3 and names it. Under `--json` the line go
 stdout stays empty. Without the key nothing else is printed, except that `conflicts` with more than 40
 decisions also prints its "will be slow" warning to stderr; `--out` is not written. A rejected key,
 a classifier that gives no answer after its retries, or any other classifier error, such as a 4xx
-reply other than 401, 408 and 429 or a body that is not JSON, hands over the same way, and an answer
+reply other than 401, 408 and 429, a 501 or 505, or a body that is not JSON, hands over the same way, and an answer
 the classifier gave before it failed is kept and its item not handed over. Such a run prints more
 on the hand-over line's stream: above that line, one line naming the failure, `KEY REJECTED: …`,
 `CLASSIFIER UNREACHABLE: …` or `CLASSIFIER ERROR: …`, and above that, a `conflicts` run without

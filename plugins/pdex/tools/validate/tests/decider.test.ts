@@ -112,11 +112,24 @@ test("a persistent 429 fails after maxAttempts calls, naming the status", async 
 	assert.equal(calls, 3);
 });
 
-test("a 5xx is retried", async () => {
-	let calls = 0;
-	await ask(async () => (++calls === 1 ? json(503, {}) : ok({ who: choice })));
-	assert.equal(calls, 2);
-});
+for (const status of [500, 502, 503, 504]) {
+	test(`a ${status} is retried`, async () => {
+		let calls = 0;
+		await ask(async () => (++calls === 1 ? json(status, {}) : ok({ who: choice })));
+		assert.equal(calls, 2);
+	});
+}
+
+for (const status of [501, 505]) {
+	test(`a ${status} fails at once as an answered error, naming the status`, async () => {
+		let calls = 0;
+		await assert.rejects(
+			ask(async () => { calls++; return json(status, { error: { message: "not supported" } }); }),
+			(e: ExitError) => e.code === EXIT.apiFailed && e.answered && e.message.includes(String(status)) && /not supported/.test(e.message),
+		);
+		assert.equal(calls, 1);
+	});
+}
 
 test("a fetch that throws is retried, then fails naming the cause", async () => {
 	let calls = 0;

@@ -550,6 +550,7 @@ const LABELLED_REPLIES = [
 	["a 401", () => new Response("{}", { status: 401 }), "KEY REJECTED: TypeSafe rejected the API key in TYPESAFE_API_KEY."],
 	["a 503 after the retries", () => new Response("{}", { status: 503 }), "CLASSIFIER UNREACHABLE: TypeSafe request failed after 1 attempt: status 503"],
 	["a 400", () => new Response(JSON.stringify({ error: { message: "bad questions" } }), { status: 400 }), "CLASSIFIER ERROR: TypeSafe request failed with status 400: bad questions"],
+	["a 501", () => new Response("{}", { status: 501 }), "CLASSIFIER ERROR: TypeSafe request failed with status 501"],
 	["a 200 whose body is not JSON", () => new Response("<html>", { status: 200 }), "CLASSIFIER ERROR: TypeSafe returned a body that is not JSON"],
 ] as const;
 for (const [what, reply, line] of LABELLED_REPLIES)

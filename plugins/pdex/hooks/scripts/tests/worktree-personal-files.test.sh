@@ -115,8 +115,10 @@ wt_run() {
 	[ "$w_before" = "$(main_state)" ] && [ -z "$(find "$MAIN" -name .git -prune -o -newer "$T/stamp" -print)" ] \
 		|| { MAIN_SAME=no; MAIN_CHANGED="$MAIN_CHANGED [$*]"; }
 }
+# The payload is read from a file: a hook that exits unread must not fail a pipe's writer.
 run_path() {
-	HOOK_OUT=$(payload SubagentStart "$WT" | PATH="$1" CLAUDE_PROJECT_DIR="$WT" /bin/sh "$HOOK" 2>"$T/err")
+	payload SubagentStart "$WT" >"$T/payload"
+	HOOK_OUT=$(PATH="$1" CLAUDE_PROJECT_DIR="$WT" /bin/sh "$HOOK" <"$T/payload" 2>"$T/err")
 	HOOK_RC=$?
 	HOOK_ERR=$(cat "$T/err")
 }
