@@ -5,6 +5,12 @@ described by its commit message.
 
 ## Unreleased
 
+- `update`'s summary gains a `Notes:` line: every Step 3 line that is not drift, each
+  `unverified` check with its lines, so the final report carries what the run found.
+- `render-pack.sh --format` with an `--out` outside the project leaves no empty `.claude/rules/`
+  or `.claude/` folder behind in the project, so `update`'s scratch renders no longer create one.
+- A validator's classifier reply of HTTP 501 or 505 is not retried: it hands over at once under
+  `CLASSIFIER ERROR:`. 500, 502, 503 and 504 are retried as before.
 - Under dash, a hook finds `node`, `jq` or the runner through an empty `PATH` entry (the
   working directory), and `hook-switches.sh check` prints only its own line for a broken config
   when `SIGPIPE` is ignored.

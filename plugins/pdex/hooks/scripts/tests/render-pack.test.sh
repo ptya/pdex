@@ -1025,6 +1025,18 @@ esac
 cmp -s "$WORK/scratch-auth.md" "$REPO/.claude/rules/auth.md"
 record "…so the scratch render is byte-identical to the landed one" $?
 
+mkdir -p "$WORK/bare/.claude"
+run auth --config "$WORK/fmt.json" --template "$STACKS/auth.md" \
+	--out "$WORK/bare-auth.md" --project-root "$WORK/bare" --format
+expect_out "a scratch render into a project with no .claude/rules/ is formatted" "formatted: yes"
+[ -d "$WORK/bare/.claude" ] && [ ! -e "$WORK/bare/.claude/rules" ]
+record "…and leaves no .claude/rules/ folder behind" $? "$(find "$WORK/bare" | tr '\n' ' ')"
+rm -rf "$WORK/bare/.claude"
+run auth --config "$WORK/fmt.json" --template "$STACKS/auth.md" \
+	--out "$WORK/bare-auth.md" --project-root "$WORK/bare" --format
+[ ! -e "$WORK/bare/.claude" ]
+record "…nor a .claude/ folder in a project that had none" $? "$(find "$WORK/bare" | tr '\n' ' ')"
+
 run auth --config "$WORK/fmt.json" --template "$STACKS/auth.md" --out "$WORK/plain-auth.md"
 expect_out "without --format the summary says so" "formatted: not requested"
 

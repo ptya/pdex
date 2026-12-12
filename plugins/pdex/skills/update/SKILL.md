@@ -204,8 +204,8 @@ lists on every exit below, and never ask about them.
 - **Nothing drifted, but `configVersion` is *newer*** — write nothing at all. Say the stamp stays
   where it is: the installed plugin is behind this project, and a restamp here would lower it.
 
-Every stopping case above is off when the user came here to change something specific — Step 5 handles
-that even with no drift at all.
+Every stopping case above is off when the user came to change something specific: Step 5 handles
+that even with no drift.
 
 ## Step 4: Ask only about what's genuinely new or changed
 
@@ -372,6 +372,7 @@ Available: {packs not installed, or "none" — adopt one by asking}
 Declined:  {N hunk(s) suppressed from packDeclines ({stacks}) — re-open by asking|none}
 Left as-is: {fields skipped for now, anything the user chose not to migrate}
 Ignore:    {added {patterns}|already complete|not written — {its line}}{; commit .gitignore}
+Notes:     {Step 3's non-drift lines, `unverified` checks with their lines|none}
 ```
 
 Write the `Ignore:` line in personal scope only.

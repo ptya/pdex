@@ -212,10 +212,10 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 
    Add a ninth only for a skill that is useful with no config at all, and update the asserted
    list.
-3. A config that is present and does not parse: a reading skill goes on as if every field were
-   `null` and says the config is corrupt. A skill that writes the config (`init`, `update`, `help`,
-   each at its Step 0) stops, because a merge computed from a partial read drops the project's
-   other keys.
+3. A config that is present and does not parse: a skill that writes the config (`init`, `update`,
+   `help`, each at its Step 0) stops, because a merge computed from a partial read drops the
+   project's other keys. A reading skill needs no rule for it until a run shows it misbehaving
+   (`handoff` has one: it goes on as if every field were `null` and says so).
 4. Every project-specific value is a config field, never hardcoded prose. The rule the suite pins
    in these words: "add it to config-schema.md AND to init's interview steps so it actually gets
    asked". Every skill but the writers reads only, and treats `null` like absent ("Who writes
@@ -1322,14 +1322,15 @@ A validator is a pack plus an extractor.
 - No config switches the checks off. A run with no classifier hands its questions over and
   exits 9, so every check is answered by a classifier or by an agent.
 - A rejected key, a classifier still unreachable after its retries, an HTTP error other than
-  401, 408, 429 and 5xx, a 200 whose body is not JSON, or an error the classifier throws that is
-  no `ExitError` hands over the same way, with or without `--soft`. The line above
-  `HANDED OVER:` names what happened (`FAILURE_LABELS` in `jev.ts`): `KEY REJECTED: …` when the
-  service refused the key (401); `CLASSIFIER UNREACHABLE: …` when no answer came after the
-  retries (no connection, a time-out, 408, 429 or 5xx); `CLASSIFIER ERROR: …` for the other HTTP
-  errors, a body that is not JSON, and a thrown error. The skill quotes the line in its report:
-  the check is done and the owner learns the classifier failed. Nothing remembers the failure;
-  each run tries the key again.
+  401, 408, 429 and a 5xx (501 and 505 count as such an error: a retry gets the same reply), a
+  200 whose body is not JSON, or an error the classifier throws that is no `ExitError` hands over
+  the same way, with or without `--soft`. The line above `HANDED OVER:` names what happened
+  (`FAILURE_LABELS` in `jev.ts`): `KEY REJECTED: …` when the service refused the key (401);
+  `CLASSIFIER UNREACHABLE: …` when no answer came after the retries (no connection, a time-out,
+  408, 429 or a 5xx other than 501 and 505); `CLASSIFIER ERROR: …` for the other HTTP errors, a
+  body that is not JSON, and a thrown error. The skill quotes the line in its report: the check is
+  done and the owner learns the classifier failed. Nothing remembers the failure; each run tries
+  the key again.
 - A 200 whose JSON has the wrong shape is a broken answer: the run exits 6, with no label and no
   hand-over.
 - An answer the classifier returned before a run fails, with exit 9 or exit 6, is kept once the

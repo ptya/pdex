@@ -153,7 +153,8 @@ Hand-over
   and its item is not handed over. Above the HANDED OVER line, on the same stream, the run prints
   one line naming the failure, and a conflicts run its header before that:
     KEY REJECTED: <the service's message, naming the key variable>
-    CLASSIFIER UNREACHABLE: <the last failure: no connection, a time-out, 408, 429 or 5xx>
+    CLASSIFIER UNREACHABLE: <the last failure: no connection, a time-out, 408, 429 or a 5xx
+      other than 501 and 505>
     CLASSIFIER ERROR: <the service's other error, the reply that is not JSON, or the error thrown>
   Nothing records the failure: the next run asks the classifier again
 

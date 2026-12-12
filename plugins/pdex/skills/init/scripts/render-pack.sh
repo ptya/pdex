@@ -679,12 +679,18 @@ if [ "$format" -eq 1 ]; then
 		formatted="skipped (commands.formatExtensions does not list .md)"
 	else
 		root_abs=$(cd "$project_root" && pwd -P)
+		# A folder made here only to hold the copy is removed on exit unless --out landed in it.
+		made_claude=0 made_rules=0
+		[ -d "$root_abs/.claude" ] || made_claude=1
+		[ -d "$root_abs/.claude/rules" ] || made_rules=1
 		mkdir -p "$root_abs/.claude/rules" 2>/dev/null
 		FMT=$(mktemp -d "$root_abs/.claude/rules/.render-pack.XXXXXX") || {
 			err "cannot create a temp dir under $root_abs/.claude/rules"
 			exit $EX_USAGE
 		}
-		trap 'rm -rf "$TMP" "$FMT"' EXIT HUP INT TERM
+		trap 'rm -rf "$TMP" "$FMT"
+			[ "$made_rules" -eq 0 ] || rmdir "$root_abs/.claude/rules" 2>/dev/null
+			[ "$made_claude" -eq 0 ] || rmdir "$root_abs/.claude" 2>/dev/null' EXIT HUP INT TERM
 		cp "$TMP/rendered" "$FMT/$stack.md"
 		set -f
 		set -- $runner
