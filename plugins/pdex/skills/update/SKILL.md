@@ -61,7 +61,7 @@ Its report lines carry Steps 2 and 3 as well; keep them. Then respond to what yo
 | `config_parses: no` | Report its quoted `jq:` error; stop. **Never** say "run init". (The rule folder and, in project scope, `.claude/settings.json`: absent is normal, unparseable is Step 2's to record, neither stops.) |
 | Valid, `stacks` non-empty, but the rule folder missing or empty | Partial install. Say so and continue; Step 2 records it, unless a recorded skip explains it. |
 | Project scope: valid, but `.claude/settings.json` has no `pdex@…` entry, or more than one (match that prefix — the marketplace half varies by install) | No hook of this plugin's has ever fired here, or every one is registered twice. Say so and continue; Step 2 records it, Step 9 fixes it. |
-| `version_relation: newer` | The installed plugin is behind the project — most likely a stale cache. Say so, point at `/plugin marketplace update <marketplace>`, and stop. Continue only if the user asks, and then never lower the stamp and treat every template-side difference as suspect. |
+| `version_relation: newer` | The installed plugin is behind the project — most likely a stale cache. Say so, point at `/plugin`'s Installed tab and `/reload-plugins`, and stop. Continue only if the owner asks, and then never lower the stamp and treat every template-side difference as suspect. |
 
 ## Step 1: Read what Step 0 didn't
 

@@ -5,6 +5,12 @@ described by its commit message.
 
 ## Unreleased
 
+- `update`, when the installed plugin is older than the project, and `init`, when a stack
+  template in the plugin is damaged, point the owner at `/plugin`'s Installed tab and
+  `/reload-plugins` to update the plugin, in place of `/plugin marketplace update`, which can
+  leave the installed plugin at its version.
+- `finalize-plan` reports an exit 2 from the citations validator, a plan document that cites no
+  `file:line`, as nothing to check and goes on, in place of fixing and re-running.
 - `update`'s summary gains a `Notes:` line: every Step 3 line that is not drift, each
   `unverified` check with its lines, so the final report carries what the run found.
 - `render-pack.sh --format` with an `--out` outside the project leaves no empty `.claude/rules/`

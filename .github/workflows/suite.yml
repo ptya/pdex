@@ -14,7 +14,11 @@ jobs:
     name: suite
     runs-on: ubuntu-latest
     steps:
+      # The whole history with its tags: the changelog check reads whether the v<version> tag of
+      # CHANGELOG.md's first heading exists.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24

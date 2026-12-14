@@ -63,7 +63,7 @@ diff review only samples:
 | `skills/init/stacks/<pack>.md` | `agents/reviewer-<pack>.md`, `references/config-schema.md`'s mapping table and example |
 | any `SKILL.md` | `README.md`'s and CONTRIBUTING's skill lists, `skills/init/references/workflow-block.md`'s `## Workflow` template |
 | `skills/init/references/slots/` | the consuming skill's Step 0.5 include and injection sentence |
-| `hooks/scripts/` | `hooks/hooks.json`, that script's `.test.sh`, `README.md`'s Hooks table |
+| `hooks/scripts/` | `hooks/hooks.json`, `<name>.test.sh` and spec `hooks/scripts/<name>.md`, `README.md`'s Hooks table |
 | anything under `plugins/` | changelog `Unreleased` lines; version untouched |
 
 ## Step 3: Read as an executor, not a proofreader

@@ -83,6 +83,7 @@ back() {
 # ── The digit ─────────────────────────────────────────────────────────────────────────────────
 back
 run "$R" "$TOOL"
+check_contains "open a pull request to dev that adds an empty ## Unreleased above ## " "$OUT" "the next steps end with the pull request that reopens ## Unreleased"
 check "0 0.5.1" "$RC $(first_line)" "a changelog-only change since the tag is a patch"
 check_contains "since v0.5.0" "$OUT" "the reason names the tag compared with"
 

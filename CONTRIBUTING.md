@@ -2606,7 +2606,8 @@ written for a consumer, under the `## Unreleased` heading at the top of `CHANGEL
 the dev docs, the dev tools at the repository root or a `tests` folder needs none.
 
 - On `dev` the first heading of `CHANGELOG.md` is `## Unreleased`, empty or not; in a release
-  commit it is the `plugin.json` version (asserted).
+  commit it is the `plugin.json` version (asserted), and only until the tag `v<version>` exists
+  (asserted; the suite workflow fetches the tags).
 - The version lives in `"version"` of `plugins/pdex/.claude-plugin/plugin.json`. The
   marketplace entry holds no `version` key (asserted). `configVersion` in the config example of
   `config-schema.md`, the stamp `init` writes into a project, equals it (asserted).
@@ -2624,6 +2625,9 @@ The maintainer releases from an up-to-date `dev`:
    or empty `## Unreleased`.
 3. Commit that on a branch with the printed message, merge its pull request into `dev`, tag the
    merge commit `v<version>` and push the tag. "Building `main`" takes it from there.
+4. Open a pull request to `dev` that adds an empty `## Unreleased` above `## <version>`. Once the
+   tag exists, the suite refuses a `CHANGELOG.md` whose first heading is a tagged version, so no
+   later change lands its lines under a released heading.
 
 ### Which digit
 
@@ -2683,11 +2687,13 @@ What a session reads depends on the marketplace's source type in
 - A `directory` source is served from that folder's working tree. An edit needs no refresh, and a
   version bump changes nothing a session reads.
 - A `git` or `github` source is copied into `~/.claude/plugins/cache` at install time. A
-  published change reaches such a project only when it refreshes:
-  `/plugin marketplace update pdex`. If that does not pick it up, reinstall:
-  `/plugin uninstall pdex@pdex`, then
-  `/plugin install pdex@pdex --scope user`.
-- A refresh updates a stack pack's template only. A project's rendered rule file changes when
+  published change reaches such a project only when the installed plugin is updated: `/plugin`,
+  the Installed tab's "Update now", or `claude plugin update pdex@pdex` from a shell. The new
+  version loads in the next session or after `/reload-plugins`. `claude plugin marketplace update`
+  from a shell refreshes the listing only. Auto-update is off by default for a third-party
+  marketplace; `/plugin`'s Marketplaces tab switches it on. If an update does not pick the version
+  up, reinstall: `/plugin uninstall pdex@pdex`, then `/plugin install pdex@pdex --scope user`.
+- An update changes a stack pack's template only. A project's rendered rule file changes when
   `/pdex:update` runs there: it renders each pack from the template with the recorded
   `stackConfig` answers, diffs, asks per file, and picks up new config fields.
   `/pdex:init` re-asks the whole interview.
