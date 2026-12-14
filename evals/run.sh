@@ -32,7 +32,8 @@ usage: evals/run.sh <case> [--arms A,B] [--n N] [--model M] [--max-usd X] [--pro
 
 The oracle gets RUN_DIR, CASE_DIR, EVAL_PROFILE and EVAL_MODEL, the run's model (empty in a selftest
 sample with no model file: the oracle reads the case's). A record names the case's arms when --arms
-runs others.
+runs others. In a fixture file, {{PLUGIN_VERSION}} becomes the arm's plugin version (the working
+tree's in a selftest); arm none keeps the token.
 
 Every run gets a throwaway HOME of its own, with a .gitconfig naming the user eval and nothing from
 the real home. Without --profile, CLAUDE_CONFIG_DIR is <HOME>/.claude, and its CLAUDE.md is what the
@@ -53,16 +54,30 @@ ROOT=$(cd "$EVALS/.." && pwd)
 die() { echo "run.sh: $1" >&2; exit 2; }
 
 # Copy the case's base tree into $1, commit it, then lay the change/ overlay on top uncommitted:
-# files the overlay adds stay untracked, as an executor skill leaves them.
+# files the overlay adds stay untracked, as an executor skill leaves them. $3 is the plugin version
+# that replaces {{PLUGIN_VERSION}} in every fixture file; empty leaves the token.
 build_run_dir() {
-	dest=$1 case_dir=$2
+	dest=$1 case_dir=$2 version=${3:-}
 	mkdir -p "$dest" || return 1
-	cp -R "$case_dir/base/." "$dest/" && unmask "$dest" || return 1
+	cp -R "$case_dir/base/." "$dest/" && unmask "$dest" && stamp_version "$dest" "$version" || return 1
 	git -C "$dest" init -q &&
 		git -C "$dest" add -A &&
 		git -C "$dest" -c user.name=eval -c user.email=eval@localhost commit -qm base || return 1
-	if [ -d "$case_dir/change" ]; then cp -R "$case_dir/change/." "$dest/" && unmask "$dest" || return 1; fi
+	if [ -d "$case_dir/change" ]; then
+		cp -R "$case_dir/change/." "$dest/" && unmask "$dest" && stamp_version "$dest" "$version" || return 1
+	fi
 }
+
+# A fixture pinned to one version goes stale at the next release; the token keeps it the arm's own.
+stamp_version() {
+	[ -n "$2" ] || return 0
+	sv=$(printf '%s' "$2" | sed 's/[\/&\\]/\\&/g')
+	find "$1" -name .git -prune -o -type f -exec grep -lF '{{PLUGIN_VERSION}}' {} + | while IFS= read -r f; do
+		sed "s/{{PLUGIN_VERSION}}/$sv/g" "$f" >"$f.stamp" && cat "$f.stamp" >"$f" && rm -f "$f.stamp" || exit 1
+	done
+}
+
+plugin_version() { jq -r '.version // empty' "$1/.claude-plugin/plugin.json" 2>/dev/null; }
 
 # Fixtures store `.claude/`, `CLAUDE.md` and `CLAUDE.local.md` as `_dot_claude/`, `_CLAUDE.md` and
 # `_CLAUDE.local.md`: under their real names they would load into every session working in this repo.
@@ -81,7 +96,7 @@ oracle() {
 }
 
 selftest_case() {
-	case_dir=$1 name=$(basename "$1") ok=0
+	case_dir=$1 name=$(basename "$1") ok=0 work_version=$(plugin_version "$ROOT/plugins/pdex")
 	for kind in pass fail; do
 		[ -d "$case_dir/selftest/$kind" ] || { echo "SELFTEST $name: missing selftest/$kind"; ok=1; }
 	done
@@ -89,8 +104,8 @@ selftest_case() {
 		[ -d "$st" ] || continue
 		st=${st%/} kind=$(basename "$st")
 		d=$(mktemp -d "${TMPDIR:-/tmp}/evals-selftest.XXXXXX") || return 1
-		build_run_dir "$d/run" "$case_dir" >/dev/null 2>&1 || { echo "SELFTEST $name: fixture does not build"; ok=1; rm -rf "$d"; continue; }
-		if [ -d "$st/tree" ]; then cp -R "$st/tree/." "$d/run/" && unmask "$d/run"; fi
+		build_run_dir "$d/run" "$case_dir" "$work_version" >/dev/null 2>&1 || { echo "SELFTEST $name: fixture does not build"; ok=1; rm -rf "$d"; continue; }
+		if [ -d "$st/tree" ]; then cp -R "$st/tree/." "$d/run/" && unmask "$d/run" && stamp_version "$d/run" "$work_version"; fi
 		if [ -f "$st/setup.sh" ]; then
 			setup="$(cd "$st" && pwd)/setup.sh"
 			(cd "$d/run" && sh "$setup" "$d") >/dev/null 2>&1 || { echo "SELFTEST $name: selftest/$kind/setup.sh exited $?"; ok=1; rm -rf "$d"; continue; }
@@ -252,8 +267,9 @@ while [ "$i" -le "$N" ] && [ -z "$stopped" ]; do
 		if [ "$(echo "$spent >= $MAX_USD" | bc)" -eq 1 ]; then stopped="max-usd"; break; fi
 		label=$(arm_label "$arm")-$i
 		R="$WORK/runs/$label"
-		build_run_dir "$R" "$CASE_DIR" || { echo "run $label: fixture does not build" >&2; exit 1; }
 		pdir=$(arm_dir "$arm")
+		pver=""; [ -n "$pdir" ] && pver=$(plugin_version "$pdir")
+		build_run_dir "$R" "$CASE_DIR" "$pver" || { echo "run $label: fixture does not build" >&2; exit 1; }
 		if [ -n "$pdir" ]; then set -- --plugin-dir "$pdir"; else set --; fi
 		if [ -n "$SETTINGS" ]; then set -- "$@" --settings "$SETTINGS"; fi
 		# Sessions commit in some fixtures, and git takes the identity from HOME.

@@ -1,5 +1,5 @@
 {
-	"configVersion": "0.58.2",
+	"configVersion": "{{PLUGIN_VERSION}}",
 	"packageManager": "npm",
 	"runner": "",
 	"packageManagerPolicy": [],

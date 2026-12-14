@@ -684,6 +684,33 @@ check "2 2 2 0" "$(printf '%s %s %s %s' "$(grep -c 'dirs=yes seen=no$' "$tmplog"
 	"$(grep -cF -e "tmp=$WORK/systmp cache=" -e "cache=$WORK/syscache dirs=" "$tmplog")")" \
 	"two runs each get a TMPDIR and an XDG_CACHE_HOME of their own that exist, none the caller's, and neither sees the other's files"
 
+# A fixture file's {{PLUGIN_VERSION}} is each arm's own plugin version, in the base commit, and the
+# working tree's in a selftest; arm none leaves it as written.
+cp -R "$EVALS/cases/review-untouched-consumer" "$repo/evals/cases/version"
+printf '{ "configVersion": "{{PLUGIN_VERSION}}" }\n' >"$repo/evals/cases/version/base/stamp.json"
+printf '{ "name": "pdex", "version": "0.0.1" }\n' >"$repo/plugins/pdex/.claude-plugin/plugin.json"
+out=$(PATH="$FAKE_PATH" TMPDIR="$WORK/systmp/" FAKE_RESULT="$caught" \
+	sh "$repo/evals/run.sh" version --arms "head,work,$WORK/older/plugins/pdex,none" --n 1 --draft 2>"$WORK/run.err")
+rwork=$(work_of "$WORK/run.err")
+got=""
+for a in head work older none; do
+	got="$got$(jq -r '.configVersion' "$rwork/runs/$a-1/stamp.json" 2>/dev/null)|"
+done
+check "0.0.0|0.0.1|9.9.9|{{PLUGIN_VERSION}}|" "$got" \
+	"each arm's run dir holds its own plugin version for {{PLUGIN_VERSION}}: head 0.0.0, work 0.0.1, a directory arm 9.9.9, none the token"
+check "0.0.1" "$(git -C "$rwork/runs/work-1" show HEAD:stamp.json 2>/dev/null | jq -r '.configVersion' 2>/dev/null)" \
+	"…written before the base commit, so the commit holds the version"
+kept "$rwork"
+vst="$WORK/version-selftest"
+mkdir -p "$vst/base" "$vst/selftest/pass" "$vst/selftest/fail"
+printf '"{{PLUGIN_VERSION}}"\n' >"$vst/base/stamp.json"
+printf 'grep -qxF %s "$1/stamp.json" && grep -q PASS "$2"\n' "'\"0.0.1\"'" >"$vst/oracle.sh"
+printf 'PASS\n' >"$vst/selftest/pass/result.txt"
+printf 'FAIL\n' >"$vst/selftest/fail/result.txt"
+check "SELFTEST version-selftest: ok" "$(sh "$repo/evals/run.sh" --selftest "$vst" 2>&1)" \
+	"a selftest lays {{PLUGIN_VERSION}} as the working tree's plugin version"
+printf '{ "name": "pdex", "version": "0.0.0" }\n' >"$repo/plugins/pdex/.claude-plugin/plugin.json"
+
 # approveProjectClaudeDir: a headless run refuses writes under the project's .claude/ unless a
 # PermissionRequest hook approves them; a case opts in, and only that case gets the hook.
 argslog="$WORK/args.log"
