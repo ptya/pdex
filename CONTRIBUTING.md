@@ -214,6 +214,27 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 - No skill reads another skill's `SKILL.md`. Skills share procedure only through a file under one
   skill's `references/`, which each reader names at the step that uses it (asserted).
 
+### The shipped skills
+
+The front page's command list gives each skill one line. This table is the fuller roster, and the
+suite holds both to the skills folder.
+
+| Skill | Purpose |
+| ----- | ------- |
+| `init` | Ask the scope (project or personal), interview the project, and write the config, the rule files and the text file's sections |
+| `update` | Migrate an initialized project onto the installed plugin version: new config fields, re-rendered packs, hook wiring, without re-asking recorded answers |
+| `plan` | Scope a new feature: interview, ground, compartmentalize, sequence. A user-facing feature is specified stories first, one story at a time, into the permanent spec under `docs.features` |
+| `finalize-plan` | Harden a written plan into a spec a zero-context agent can execute, and stamp it |
+| `review` | Run reviewer agents over the current diff, a commit range (`--range`) or another worktree (`--worktree`); `--report` writes the report to files and returns a short summary |
+| `comment-audit` | Judge every comment in the project's tracked source files against the comment mode, in batches cut by file, and bring the text file's comments section to the mode. The verdicts go to `COMMENT-AUDIT-<date>.md`; no comment changes |
+| `debug` | Triage and fix a bug, optionally with a debug log; with a verification kit, see the failure in the running app before the fix and the fix after it |
+| `verify-kit` | Create or refresh a project's verification kit: the per-app launch-and-drive recipe under `.claude/skills/verifier-<app>/`. Create proves it once; refresh checks every feature file against source and drives every feature live |
+| `commit` | Draft and make a commit, and say what was verified and what was not |
+| `handoff` | Package this session's open findings into a self-destructing brief for a later session |
+| `help` | Answer how the plugin works and which skill takes a request, from the plugin's own files; write a slot extension and its config entry on request |
+| `lead` | Run another skill, or a brief, as the responsible lead: tiered delegation, assumption gates, escalation. With a verification kit, a verifier agent drives the app before each tick |
+| `personal-setup` | Write the agent rules into the personal `CLAUDE.md` between two markers, and report whether the plugin is enabled at user scope |
+
 ### Adding a new skill
 
 1. Create `plugins/pdex/skills/<name>/SKILL.md`.
@@ -235,8 +256,9 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
      `config-schema.md`'s extensions section.
    - `personal-setup`: it reads no project config and runs in any directory.
 
-   Add a ninth only for a skill that is useful with no config at all, and update the asserted
-   list.
+   Such a run leaves no trace of the plugin in the repository, except a handoff brief it is asked
+   to write. Add a ninth only for a skill that
+   is useful with no config at all, and update the asserted list.
 3. A config that is present and does not parse: a skill that writes the config (`init`, `update`,
    `help`, each at its Step 0) stops, because a merge computed from a partial read drops the
    project's other keys. A reading skill needs no rule for it until a run shows it misbehaving
@@ -267,7 +289,8 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
    comment-style rule"). A skill that writes neither goes into `comment_style_exempt` in
    `skills-invariants.test.sh` with its reason. The suite fails a skill that does neither, and an
    exempt skill that cites.
-7. Add the skill to the skill tables of both READMEs.
+7. Add the skill to the front page's command list (`README.md`) and to the table in "The shipped
+   skills" (the suite checks both).
 8. Add a `skill_budget` entry in `skills-invariants.test.sh`, a little above the file's real word
    count. A skill with no entry has a cap of `0` and fails.
 9. Add an eval case that names the skill ("Run it before you believe it").
@@ -276,7 +299,8 @@ finding") and a run of the skill's eval case ("Run it before you believe it").
 A skill only this repository needs goes in `.claude/skills/<name>/`, never under
 `plugins/pdex/skills/`. `/workspace-review` is the worked example. Of the rules above only
 two bind it: a `dev_skill_cap` entry in the suite, and a name equal to its directory. Repo-wide
-invariants (7 among them) bind it too. It has no README row and reads no workflow config.
+invariants (7 among them) bind it too. It has no entry in the front page's command list or in
+"The shipped skills", and reads no workflow config.
 
 ### A SKILL.md is a runtime prompt — rationale belongs here instead
 
@@ -370,7 +394,8 @@ The anti-split rule:
 ### Shared references of `init` and `update`
 
 `plugins/pdex/skills/init/references/` holds what `init` and `update` both need. Each
-skill names a file at the step that needs it.
+skill names a file at the step that needs it. `plugins/pdex/skills/init/references/config-schema.md`
+documents every config field.
 
 | File | Holds |
 | ---- | ----- |
@@ -539,6 +564,11 @@ codes. This guide holds only the rules a change to a script must keep.
   `.claude/settings.json` and never writes the project's `CLAUDE.md`.
 - The download reference (`settings-surgery.sh enable --share`) is written only for a `github` or
   `git` marketplace source: a local folder gives a teammate no address.
+- `update` writes only what the config's scope allows. In personal scope it repairs a partial or
+  missing ignore block and reminds the owner to commit `.gitignore`: until it is committed, a new
+  worktree does not ignore the personal files. In project scope it adds a missing download
+  reference. In a linked worktree whose config is the main checkout's, it names the main checkout,
+  tells the owner to run it there, and writes nothing.
 - The scope question has no default: no fact in the repository tells which scope the owner wants.
   So an eval prompt that runs `init` unattended names the scope ("Scope: project.").
 
@@ -574,9 +604,11 @@ codes. This guide holds only the rules a change to a script must keep.
 - The commands a project's `CLAUDE.md` lists are a `{skills}` token that `workflow-block.sh`
   fills by listing the skills and commands folders.
 - Each stack pack declares its `label:` inside its `<!-- placeholders: … -->` comment, which the
-  render strips. The suite reads the labels to check both READMEs' pack lists.
-- README lists stay hand-written. The suite checks coverage only: every skill, pack, agent, slot
-  and wired hook is named where a README claims to list them.
+  render strips. The suite reads the labels to check the front page's pack list.
+- The lists a person reads stay hand-written. The suite checks coverage only: every skill and
+  command in the front page's command list, every pack in its Supported stacks list and every
+  wired hook in its Hooks table; every skill, command, agent, slot and validator in its table in
+  this guide.
 
 ### Design reasons kept out of `update` and `init`
 
@@ -656,14 +688,19 @@ codes. This guide holds only the rules a change to a script must keep.
 ## Adding a prompt shorthand
 
 A prompt the owner would otherwise type by hand goes in
-`plugins/pdex/commands/<name>.md`, not under the skills folder.
+`plugins/pdex/commands/<name>.md`, not under the skills folder. A user invokes it as
+`/pdex:<name>`.
+
+| Command | Prompt |
+| ------- | ------ |
+| `fix-comments` | Fix the comments in question; re-read each with its code and rewrite until every claim is true |
 
 - The file holds the owner's prompt verbatim and a frontmatter `description` with its TRIGGER
   lines. Nothing else: no steps, no scope table.
 - The skill rules do not apply to a command, and no runtime-prose rule rewords it. The shorthand
   is worth having only while it says what the owner would have typed.
 - The suite enforces: no headings, at most 200 words, relative paths that resolve from the
-  commands folder, a row in both READMEs.
+  commands folder, an entry in the front page's command list and a row in the table below.
 - A command reads no config. One exception: `fix-comments` runs the lookup
   (`resolve-config.sh --project-root .`, named through `${CLAUDE_PLUGIN_ROOT}`, because a command
   body carries no path to its own file) and reads one line, `comments:`. A command has no Step 0
@@ -681,7 +718,7 @@ in `plugins/pdex/skills/init/stacks/`, then hold its work to the steps below.
 1. Add `plugins/pdex/skills/init/stacks/<name>.md`.
    - Its authoring comment lists its `{{PLACEHOLDER}}` tokens, or `none` once you have verified it
      needs no substitution ([invariant 3](#before-you-start-the-design-invariants)), and holds a
-     `label:` line: the name both READMEs list the pack under. The render strips the comment.
+     `label:` line: the name the front page lists the pack under. The render strips the comment.
    - Its YAML frontmatter holds a `paths:` glob list in which no entry subsumes another
      (asserted). A match is a boolean OR, so a subsumed glob adds nothing, and it costs: the
      render's exit 7 fires per unbound entry, and `update` Step 2 counts an entry that binds
@@ -709,10 +746,30 @@ in `plugins/pdex/skills/init/stacks/`, then hold its work to the steps below.
    section of each installed pack's rendered rule file, whose path the config lookup prints.
    Neither hardcodes pack names or a reviewer table. In a project that already ran `init`,
    `/pdex:update` lists the new pack as available and renders it when asked.
-5. Add the pack's `label:` to the pack paragraph of both READMEs (the suite checks each).
+5. Add the pack's `label:` to the front page's Supported stacks list (asserted).
 6. A pack is rendered into projects, so the change is a minor version bump. Add its changelog line
    ("Publishing a change"); "What CONSUMERS need to do" says how a project that installed the
    plugin sees the change.
+
+### The shipped reviewer agents
+
+`review` runs these read-only reviewers. Each installed stack pack's `## Reviewer` section names
+the reviewer for its files. Every reviewer also gets the comment rule of
+`plugins/pdex/skills/review/references/comment-style.md` ("The comment-style rule").
+
+| Agent | Reviews |
+| ----- | ------- |
+| `reviewer-api` | Server route handlers, load functions, server-side services and request validators: auth guards, input validation, error handling, HTTP semantics |
+| `reviewer-auth` | Authentication routes, sessions, OAuth flows and security middleware: session security, CSRF, cookie settings |
+| `reviewer-database` | Schema definitions, migrations and query patterns, from a DBA's view, in any stack |
+| `reviewer-design` | CSS and component styles: design tokens, `!important`, accessibility, responsive design |
+| `reviewer-django` | Django and DRF code: views, serializers, URLs, OpenAPI schema, service layer, data access, logging, tests |
+| `reviewer-e2e` | End-to-end tests: real UI paths, locators, waits, test isolation |
+| `reviewer-react` | React: rules of hooks, effects and state, context providers, client services, accessibility |
+| `reviewer-svelte` | Svelte 5: component patterns, client services, real-time-sync queries in components |
+| `reviewer-zero` | The whole Zero sync setup: queries, mutators, their endpoints and permissions, schema, client lifecycle |
+
+A new agent gets a row here (asserted).
 
 ### Reviewer names are bare in the packs
 
@@ -728,6 +785,14 @@ in `plugins/pdex/skills/init/stacks/`, then hold its work to the steps below.
   `.claude/agents/<name>.md` exists in the project, `review` gives that agent the stack's files
   and launches it by its bare name. When no such file exists, `review` treats the stack's coverage
   as unknown and asks. No config key holds this routing.
+- `review` looks each stack's rule file up with `resolve-config.sh --path rule` and names it on a
+  `Rule file:` line of the reviewer's brief. With none named, a reviewer lists `.claude/rules/`
+  with Glob or `ls` and reads each file whose name begins with a stack name the agent gives, then
+  a dot.
+- When an allowlist of models blocks an agent's pinned `model: sonnet`, Claude Code runs the agent
+  on the inherited model and shows a warning. `review` itself pins `model: opus`: a
+  `context: fork` skill runs on `general-purpose` unless it names an `agent:`, and that inherits
+  the calling session's model.
 - Every reviewer returns the format's `## Nothing to report` line as its one no-op result. Do not
   reintroduce per-agent `Checklist Results`, `Positive Notes` or "no relevant changes" blocks
   ("The finding format").
@@ -772,6 +837,21 @@ Each of these is settled. Do not file it as a defect.
 A slot lets a project extend a workflow skill additively. Its content lives in the project, never
 in the plugin. Invariant 4 binds slot templates and examples as it binds packs.
 
+| Slot | Consuming skill | What it adds |
+| ---- | --------------- | ------------ |
+| `review.additionalCriteria` | `review` | Extra project criteria appended to every reviewer prompt |
+| `debug.extraDomainHints` | `debug` | Extra routing hints for a bug's root-cause domain |
+| `commit.messageConvention` | `commit` | Project commit-message convention applied when drafting it |
+| `finalize-plan.reuseInventory` | `finalize-plan` | Project-pinned reusables added to a finalized plan's Working Rules |
+
+- The project's file is registered under `extensions.skills.<skill>.<slotId>` in the config. Its
+  format is the slot definition in `plugins/pdex/skills/init/references/slots/`.
+- To extend a skill, the owner asks `/pdex:help`, or writes the file by hand in the form the
+  extensions section of `config-schema.md` gives, with a worked example.
+- A slot only adds. It never relaxes, skips or overrides a skill's own steps, gates or verdicts;
+  content that tries is ignored and noted in the skill's output.
+- With no `extensions` block, every skill behaves as it ships.
+
 Adding a slot needs no change to `init` or `update`: `help` reads `config-schema.md`'s extensions
 section, which names `plugins/pdex/skills/init/references/slots/`, and `update`'s
 stale-slot check reads that folder by path. If a slot needs an edit to either skill, the slot
@@ -788,7 +868,7 @@ definition is wrong.
 3. Add one injection sentence at the target step ("If Step 0.5 loaded a `<skill>.<slotId>`
    extension, …"). That sentence and the definition file are the only per-slot artifacts. The
    owner writes the extension file and its config entry, or `help` does on request.
-4. Update the Slots list in `plugins/pdex/README.md`, add the slot's kind of request to
+4. Add the slot's row to the table above (asserted), add the slot's kind of request to
    `help`'s TRIGGER line and to the extension row of its table, and add the changelog line.
 
 ### Bumping a slot's `formatVersion`
@@ -865,9 +945,14 @@ Claude Code documents none of these in one place.
   - The switch is `hooks.<name>`, the wrapper's file name without `.sh`. Only the JSON value
     `false` stops the hook. A config `jq` cannot read leaves the hook on with no runner, so a
     broken config never silences a guard.
-  - Name the switch in `config-schema.md` and in the hook's entry in the plugin README
+  - Name the switch in `config-schema.md` and in the hook's row of the front page's Hooks table
     (asserted). A new hook needs no entry in a list of switches: `update` adds the switch to a
     project's config.
+  - `init` writes every switch as `true`. A repository adopted in project scope has no per-person
+    switch: its committed config wins over a personal one, so it decides each hook for everyone.
+  - The lookup finds the project config, else the personal one, and in a linked worktree the
+    personal config of its main checkout.
+  - A hook does nothing when a field it needs is absent.
   - Before a command that `runner` may prefix, the wrapper calls `hook_runner_ready <command>`.
     On a nonzero return the commit gate (`check-before-commit.sh` under `block`) blocks with
     exit 2 and names the missing word: a check that cannot run is a failed check. Every other
@@ -875,6 +960,8 @@ Claude Code documents none of these in one place.
   - `hook_runner_ready` counts only an executable regular file, never a builtin, keyword or
     function. So a config value never runs `exit` or `eval` in the hook's shell.
   - The wrapper runs `set -f` before it expands `$HOOK_RUNNER` unquoted.
+  - In a project with a config, the lookup and the switch read add about 10 to 15 ms to each
+    hook call that reaches them. In a project without one, a hook starts one `sh` and stops.
   - `hook-config.test.sh` holds what the library decides. `skills-invariants.test.sh` holds that
     every hook script sources it and names neither the config, `resolve-config.sh` nor
     `command -v`.
@@ -899,8 +986,12 @@ Claude Code documents none of these in one place.
     by line number when a pattern will not bite.
   - Never put a command substitution earlier in an argument list than the `$?` you record: it
     resets `$?` to 0. The suite greps itself for that shape.
-- **README.** Update the Hooks section of `plugins/pdex/README.md`: where a hook finds
-  the config, what each hook reads from it, each hook's switch.
+- **Spec file and front page.** The hook's full specification is
+  `plugins/pdex/hooks/scripts/<name>.md` beside the script, in the shape of
+  `block-env-file-read.md`: what it does or blocks, what it misses, what it reads from the
+  config, its switch. The Hooks section of the front page, `README.md`, states the rules every
+  hook shares once, and gives each hook one table row: its name linked to the spec file, what it
+  does in one line, its switch. The suite asserts each row's name and switch.
 - **This repository's config.** Decide the new switch there in the same change ("This
   repository's own workflow config").
 
@@ -1039,21 +1130,24 @@ agent just produced. A skill runs it at a named step, and a classifier answers i
 Decider by default, or TypeSafe's Jev (https://docs.typesafe.ai). A bare file name in this section
 is a file in that folder.
 
-| Validator | Asks |
-| --------- | ---- |
-| `citations` | each `file:line` a plan cites, against the source at that location |
-| `specs` | whether a task spec has machine-checkable acceptance criteria and a runnable verification command |
-| `findings` | a review finding, against the code it accuses |
-| `comments` | each comment a diff added, against the code it sits above |
-| `restatement` | whether a template's text is already carried by a project's pack |
-| `provenance` | whether each `Dn` of a decision log says what the owner's cited `An` say |
-| `conflicts` | whether each pair of `Dn` can hold at once |
-| `gaps` | whether each `Gn` the planner suspects was never asked is settled or out of scope |
-| `ownership` | whose call each choice was that an agent settled without asking |
-| `narration` | whether each sentence of a skill instructs or explains |
-| `history` | whether each sentence of a developer document states the system or recounts an event |
-| `material` | whether an implementer would build differently on each run a finalized plan gained or lost |
-| `dispositions` | whether the cited statements support each disposition of a re-specification |
+| Validator | Asks | Run by |
+| --------- | ---- | ------ |
+| `citations` | each `file:line` a plan cites, against the source at that location | `finalize-plan` |
+| `specs` | whether a task spec has machine-checkable acceptance criteria and a runnable verification command | `finalize-plan` |
+| `findings` | a review finding, against the code it accuses | `review` |
+| `comments` | each comment a diff added, against the code it sits above | `review` |
+| `restatement` | whether a template's text is already carried by a project's pack | `update` |
+| `provenance` | whether each `Dn` of a decision log says what the owner's cited `An` say | `plan` |
+| `conflicts` | whether each pair of `Dn` can hold at once | `plan` |
+| `gaps` | whether each `Gn` the planner suspects was never asked is settled or out of scope | `plan` |
+| `ownership` | whose call each choice was that an agent settled without asking | `finalize-plan`, `lead` |
+| `narration` | whether each sentence of a skill instructs or explains | `/workspace-review` |
+| `history` | whether each sentence of a developer document states the system or recounts an event | `/workspace-review` |
+| `material` | whether an implementer would build differently on each run a finalized plan gained or lost | `lead` |
+| `dispositions` | whether the cited statements support each disposition of a re-specification | `plan` |
+
+A classifier key is optional: without one, a judgment-tier subagent of the user's own session
+answers ("Hand-over"). A new validator gets a row here (asserted).
 
 ### Adding or changing a validator
 
@@ -1071,7 +1165,7 @@ A validator is a pack plus an extractor.
   `conflicts` and `gaps`; `sentences.ts` serves `narration` and `history`; `choices.ts` serves
   `ownership`. `diff.ts` and `source.ts` are helpers, not extractors.
 - A new validator is a pack, an extractor (new or shared), a `collect()` arm, a `--help` line,
-  fixtures, and a row in the plugin README's Validators section.
+  fixtures, and a row in the table above, with the skill that runs it.
 
 **Dependencies and tests**
 
@@ -1150,7 +1244,8 @@ A validator is a pack plus an extractor.
   not done, as `unverified`, and name `--no-cache` as the owner's way to ask again (asserted; the
   dev-only `workspace-review` carries the rule itself). Without it, the generic "fix and re-run"
   row applies, and the pass runs the validator again and again: the document's author cannot fix
-  a missed control.
+  a missed control. Exit 7 is a calibration defect, for the user to report at the repository's
+  issues.
 - Exit 6 (a bad pack, or a classifier answer of the wrong shape) has that rule in the same file,
   except that the owner gets the run's message as a defect to report in place of `--no-cache`.
   Exit 6 is a plugin or classifier defect, which the document's author cannot fix and a cached
@@ -1347,6 +1442,13 @@ A validator is a pack plus an extractor.
   folder and then each parent, and only when an item has no kept answer. A value the config sets
   wins over `PDEX_CLASSIFIER`; absent or `null`, the variable applies, then `decider`.
   A module path is accepted from the variable only: a path in a tracked config is one person's.
+  `PDEX_CLASSIFIER` names an adapter under `adapters/`, or the path of a module that exports
+  `adapter`. `none` sends nothing, whether or not a key is set, and gives the outcome of a
+  missing key.
+- An adapter returns its answers in the order of the items it was given and owns its own
+  timeouts. The port, `classifier.ts`, sets none.
+- `update`'s `restatement` check only removes redundant hunks from what it shows the owner, so a
+  check it reports `unverified` leaves every hunk offered.
 - A config `classifier` naming no adapter stops the run with exit 8, "the project config stops
   this check": the skill reports the check not done and tells the owner to fix the value, never
   re-runs it and never changes the config's `classifier` value; a skill whose job writes other
@@ -1427,6 +1529,20 @@ A validator is a pack plus an extractor.
 - `plan` prints its report block as its last text, after the finalize pass. A session writes no
   report between two tool calls, so the block's `Finalize:` line carries the pass's outcome.
 - An agent's answers are measured against labels on `citations` only.
+- The hand-over line names the hand-over file and the answers file to write, the same path ending
+  `.answers.json`, and says to run the same command again with `--answers <that file>`. One
+  validator on one input names the same file on every run. Under `--json` the line goes to stderr
+  and stdout stays empty.
+- A run without the key prints nothing else and writes no `--out`, except that `conflicts` with
+  more than 40 decisions also prints its "will be slow" warning to stderr. A run handed over after
+  a classifier failure prints the failure line above the hand-over line, on the same stream, and
+  a `conflicts` run without `--json` prints its header line above that.
+- A run given `--answers` sends nothing. It judges the answers as a classifier's: floors, `FIX` and
+  `DECIDE`, the controls and exit 7, `--json`, `--out` and the exit codes. It reuses kept answers.
+- An answers file that lacks an item, holds an unknown one or a misshaped answer, or that is
+  missing or not JSON, exits 10 and names the item or the file.
+- Answers belong to one hand-over. After the text the validator reads changes, the skill runs the
+  command without `--answers` and starts over.
 - `evals/cases/plan-no-classifier/` measures the path; `handover.test.ts` runs every pack through
   it.
 
@@ -1901,6 +2017,8 @@ holds the procedure. `init` Step 5 is the one place the field is asked.
   no credential and calls no service.
 - `read` and `create` are instructions in words, not commands: the tool differs per setup. The
   key pattern is the one value that is matched, through `_tracker-pattern.sh`.
+- A ticket key is then the task. The planning skills read the ticket as the config's `read`
+  says, and keep one local plan file per ticket when `docs.tasks` is set.
 - The ticket is the only status. A plan file's boxes are the ticket's working checklist. A skill
   only says, with the key, that the ticket is ready to be moved. No skill writes to the tracker
   unless the owner asks.
@@ -1979,7 +2097,8 @@ is matched in awk against the whole path (`**` crosses `/`, `*` does not), never
 pattern or an unescaped regular expression.
 
 **The ESLint mirror.** `plugins/pdex/tools/eslint/agentic-comments.mjs` ports the awk's
-tests line for line.
+tests line for line. `agentic-comments.md` beside it holds the installer's output, `--check` and
+where the rule and the reminder hook read differently.
 
 - A change to a form, the directive list, the glob or the block grouping changes both files in
   one change. `agentic-comments.test.mjs` beside the rule holds a parity test on ESLint 9 and 10

@@ -42,7 +42,7 @@ project, so every repository you open works the same way.
   [Commands](#commands).
 - **Hooks**: guard rails that run on their own. They keep `.env` files unread, enforce your package
   manager, lint and format each edited file, and sum up a test, lint or build run in a few lines.
-  Each can be switched off.
+  Each can be switched off. [Hooks](#hooks) lists them all.
 - **Stack packs**: rules for the tools your project uses, such as Svelte 5, React or Django, written
   into `.claude/rules/` with your real folder names. Each pack names the reviewer agents that
   `/pdex:review` sends that stack's changed files to. [Supported stacks](#supported-stacks) lists
@@ -78,14 +78,16 @@ Install once per machine; `--scope user` makes pdex available in every project:
 
 Then, in each project, run `/pdex:init`. Most skills work without it and ask for what a config would
 hold; the hooks, the stack rule files, `debug` and `update` need it. It interviews you about the project's commands
-and folders and the stacks it uses, then writes the config, one rule file per confirmed stack and a
+and folders, where tasks live (files in the repository, an outside tracker such as Jira, or nowhere)
+and the stacks it uses, then writes the config, one rule file per confirmed stack and a
 `## Workflow` section in `CLAUDE.md`. It asks before it overwrites a file.
 
 `init` sets a project up in one of two modes:
 
 - **Team**: the files go into the repository, and everyone who works on it shares them.
 - **Just you**: the same files carry `.local` in their names, and a block init adds to `.gitignore`
-  keeps git from tracking them; that block is the one change you commit.
+  keeps git from tracking them; that block is the one change you commit. Until you commit it, a new
+  worktree does not ignore the personal files.
 
 Run `/pdex:personal-setup` once, too: it writes the model tiers `/pdex:lead` delegates by into your
 personal `CLAUDE.md`.
@@ -140,7 +142,35 @@ it appends once. Everything outside that part stays as it is, and a re-run repla
 /pdex:help            explain how pdex works and which command fits; extend a skill per project
 ```
 
-The [plugin README](plugins/pdex/README.md) describes each skill, hook, agent and validator in full.
+Each skill, reviewer agent, slot and validator is described in full in
+[`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md) on the `dev` branch.
+
+## Hooks
+
+Hooks act only in a project with a pdex config, in either mode. Each one has a switch in the
+config: set it to `false` to turn that hook off. A hook an upgrade adds starts working after you
+restart Claude Code. Read [Security](#security) before you trust a cloned repository's config.
+
+| Hook | What it does | Switch |
+| ---- | ------------ | ------ |
+| [`check-before-commit`](plugins/pdex/hooks/scripts/check-before-commit.md) | With `commitGate` set to `block`, runs your check command before a commit and blocks the commit when it fails. | `hooks.check-before-commit` |
+| [`lint-format-file`](plugins/pdex/hooks/scripts/lint-format-file.md) | Lints and formats the file just edited, with your own commands. | `hooks.lint-format-file` |
+| [`comment-style-reminder`](plugins/pdex/hooks/scripts/comment-style-reminder.md) | Quotes back comments an edit added or changed, so the agent re-reads them against the comment rule. | `hooks.comment-style-reminder` |
+| [`enforce-package-manager`](plugins/pdex/hooks/scripts/enforce-package-manager.md) | Blocks a package manager your config forbids. | `hooks.enforce-package-manager` |
+| [`verify-summarize-gate`](plugins/pdex/hooks/scripts/verify-summarize-gate.md) | Sums up a long test, lint, typecheck or build output in a few lines. | `hooks.verify-summarize-gate` |
+| [`block-truncated-verify`](plugins/pdex/hooks/scripts/block-truncated-verify.md) | Blocks a pipe or redirect that would hide a check's exit code, and a line that ends in a quiet check. | `hooks.block-truncated-verify` |
+| [`block-env-file-read`](plugins/pdex/hooks/scripts/block-env-file-read.md) | Refuses reads of `.env` and `.envrc` secret files; templates like `.env.example` stay readable. | `hooks.block-env-file-read` |
+| [`block-bulk-read`](plugins/pdex/hooks/scripts/block-bulk-read.md) | Blocks reading files in bulk, which overflows the inline output limit. | `hooks.block-bulk-read` |
+| [`no-workflow-messages`](plugins/pdex/hooks/scripts/no-workflow-messages.md) | Blocks a message to an agent a workflow started, which would split its work in two. | `hooks.no-workflow-messages` |
+| [`screenshot-cap`](plugins/pdex/hooks/scripts/screenshot-cap.md) | Caps how many images a subagent views (default 12). | `hooks.screenshot-cap` |
+| [`turn-cap`](plugins/pdex/hooks/scripts/turn-cap.md) | Caps a subagent's tool calls (default 60); its hand-back always runs. | `hooks.turn-cap` |
+| [`lead-gate`](plugins/pdex/hooks/scripts/lead-gate.md) | Under `/pdex:lead`, refuses a check, test or validator run in the main session, so a command-runner agent runs it. | `hooks.lead-gate` |
+| [`worktree-personal-files`](plugins/pdex/hooks/scripts/worktree-personal-files.md) | Set up for you alone, copies your personal files into a linked git worktree when a session starts there. | `hooks.worktree-personal-files` |
+
+In Claude Code builds that load mods, pdex also draws a
+[status band](plugins/pdex/hooks/mods/status-band.md) above the prompt, with the plan's next task
+and counts, and [sums up passing runs](plugins/pdex/hooks/mods/verify-summarize.md) without
+starting Node.
 
 ## Supported stacks
 
@@ -201,7 +231,7 @@ that project's `.claude/settings.local.json`.
 
 ## Contributing and license
 
-Work happens on the [`dev` branch](https://github.com/ptya/pdex/tree/dev); `main` is built from it
-at each release. Read [`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md)
+Work happens on the [`dev` branch](https://github.com/ptya/pdex/tree/dev); `main`, which the
+marketplace installs from, is built from it at each release. Read [`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md)
 there, then open a pull request against `dev`. Report a problem at
 [issues](https://github.com/ptya/pdex/issues). pdex is released under the [MIT license](LICENSE).

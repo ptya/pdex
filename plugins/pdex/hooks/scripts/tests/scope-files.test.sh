@@ -47,11 +47,14 @@ KINDS=$(awk -F'\t' '$0 != "" { print $1 }' "$LIST" | sort -u)
 check 0 $? "the list names at least one kind"
 
 # scan <awk program> — runs the program over every scanned file; FILENAME is relative to the plugin.
+# A hook's or the mod's spec document (hooks/scripts/*.md, hooks/mods/*.md) is read by people, not
+# run, so it may name a personal file as the rest of the documentation does.
 scan() {
 	set -- "$1" skills agents hooks
 	[ -d "$PLUGIN/commands" ] && set -- "$@" commands
 	(cd "$PLUGIN" && find "$2" "$3" "$4" ${5:+"$5"} -path hooks/scripts/tests -prune \
-		-o -type f ! -path "$LIST_REL" -exec awk "$1" {} +)
+		-o -type f ! -path "$LIST_REL" ! -path 'hooks/scripts/*.md' ! -path 'hooks/mods/*.md' \
+		-exec awk "$1" {} +)
 }
 
 # ── 2. No personal file name outside the list ───────────────────────────────────────────────────
