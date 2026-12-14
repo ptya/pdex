@@ -61,9 +61,9 @@ diff review only samples:
 | `skills/init/` | `skills/update/` — and walk the state grid in both directions |
 | `skills/init/references/` | both readers: `init`'s step that loads it **and** `update`'s citation |
 | `skills/init/stacks/<pack>.md` | `agents/reviewer-<pack>.md`, `references/config-schema.md`'s mapping table and example |
-| any `SKILL.md` | both READMEs' skill tables, `skills/init/references/workflow-block.md`'s `## Workflow` template |
+| any `SKILL.md` | `README.md`'s and CONTRIBUTING's skill lists, `skills/init/references/workflow-block.md`'s `## Workflow` template |
 | `skills/init/references/slots/` | the consuming skill's Step 0.5 include and injection sentence |
-| `hooks/scripts/` | `hooks/hooks.json`, that script's `.test.sh`, the plugin README's Hooks section |
+| `hooks/scripts/` | `hooks/hooks.json`, that script's `.test.sh`, `README.md`'s Hooks table |
 | anything under `plugins/` | changelog `Unreleased` lines; version untouched |
 
 ## Step 3: Read as an executor, not a proofreader
@@ -153,8 +153,8 @@ keep it only where the skill must say the why to the user or needs it to pick be
 and say which. A `DECIDE` row you judge yourself; exit 2 means the file has no prose. Report the
 counts it printed and the count moved.
 
-For each touched developer document — `CONTRIBUTING.md`, `README.md`,
-`plugins/pdex/README.md`, `CLAUDE.md`, `RUNTIME-PROSE.md` — run the same way:
+For each touched developer document — `CONTRIBUTING.md`, `README.md`, `CLAUDE.md`,
+`RUNTIME-PROSE.md` — run the same way:
 
 ```
 node plugins/pdex/tools/validate/cli.ts history {doc path}

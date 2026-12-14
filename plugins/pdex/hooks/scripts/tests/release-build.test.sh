@@ -146,20 +146,20 @@ dead_pointers() {
 }
 dead=$(dead_pointers "$OUT")
 check "" "$dead" "no shipped Markdown file names a tracked file or folder the built tree lacks"
-for f in README.md plugins/pdex/README.md RUNTIME-PROSE.md CHANGELOG.md; do
+for f in README.md plugins/pdex/skills/init/references/config-schema.md RUNTIME-PROSE.md CHANGELOG.md; do
 	grep -qxF "$f" "$T/docs"
 	record "the pointer check reads the shipped $f" $?
 done
 
 P="$T/pointers"
 cp -pR "$OUT" "$P"
-printf '%s\n' 'See `hooks/scripts/tests/run-all.sh`.' >>"$P/plugins/pdex/README.md"
-check_contains 'plugins/pdex/README.md:' "$(dead_pointers "$P")" "a restored dev-only backticked path is flagged"
+printf '%s\n' 'See `hooks/scripts/tests/run-all.sh`.' >>"$P/plugins/pdex/skills/init/references/config-schema.md"
+check_contains 'plugins/pdex/skills/init/references/config-schema.md:' "$(dead_pointers "$P")" "a restored dev-only backticked path is flagged"
 cp "$OUT/README.md" "$P/README.md"
 printf '%s\n' 'See [usage](tools/skill-usage.sh).' >>"$P/README.md"
 check_contains 'README.md:' "$(dead_pointers "$P" | grep -v '^plugins/')" "a relative link to a dev-only file is flagged"
 cp "$OUT/README.md" "$P/README.md"
-cp "$OUT/plugins/pdex/README.md" "$P/plugins/pdex/README.md"
+cp "$OUT/plugins/pdex/skills/init/references/config-schema.md" "$P/plugins/pdex/skills/init/references/config-schema.md"
 printf '%s\n' 'See [usage](https://github.com/ptya/pdex/blob/dev/tools/skill-usage.sh) and `CLAUDE.md`.' >>"$P/README.md"
 check "" "$(dead_pointers "$P")" "a full https link and a consuming project's CLAUDE.md are not flagged"
 

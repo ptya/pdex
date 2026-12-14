@@ -60,6 +60,15 @@ are the inherent ceiling of string-inspecting a command before it runs.
    `WebFetch` of a `file://` URL, or any other file-reading tool is not covered.
    Add its matcher (and the matching input field) to the hook if it's in play.
 
+## What stays readable
+
+Committed templates stay readable: `.env.example`, `.env.sample`, `.env.template`,
+`.env.templates`, `.env.dist` and `.env.defaults`.
+
+## Config
+
+It reads no config field but its switch, `hooks.block-env-file-read`.
+
 ## Takeaway
 
 The hook raises the cost of the easy, accidental leak to near-total for

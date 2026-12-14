@@ -345,12 +345,22 @@ for skill_dir in "$SKILLS"/*/; do
 	record "$skill has a frontmatter description" $?
 done
 
-# --- Both READMEs list every skill (the "update the skill tables in both READMEs" rule) ---
+# --- The front page and CONTRIBUTING list every skill (step 7 of "Adding a new skill") ---
 
 # Match the table row / command-list entry specifically, not the name appearing anywhere in
-# the file — prose and bare fenced invocations elsewhere in both READMEs mention these skills,
+# the file — prose and bare fenced invocations elsewhere in both files mention these skills,
 # so a looser grep passes even with the entry deleted (two versions of this check did exactly
 # that until a mutation test caught them).
+
+# The table rows of one section: from the heading line given up to the next heading of its level or
+# higher. A roster row anchored to its section cannot pass on a same-named row of another table.
+section_rows() {   # <file> <heading line>
+	awk -v head="$2" '
+		BEGIN { level = index(head, " ") - 1 }
+		$0 == head { on = 1; next }
+		on && /^#+ / { if (index($0, " ") - 1 <= level) exit }
+		on && /^\| /' "$1"
+}
 #
 # `init` is the documented exception: it's presented in the Bootstrap section as a one-off
 # invocation, not in the day-to-day command list, so it's exempted by name rather than
@@ -360,8 +370,8 @@ readme_list_exempt="init"
 for skill_dir in "$SKILLS"/*/; do
 	skill=$(basename "$skill_dir")
 
-	grep -qE "^\| *\`$skill\` *\|" "$PLUGIN/README.md"
-	record "plugin README has a skill-table row for $skill" $?
+	section_rows "$ROOT/CONTRIBUTING.md" "### The shipped skills" | grep -qE "^\| *\`$skill\` *\|"
+	record "CONTRIBUTING's shipped-skills table has a row for $skill" $?
 
 	case " $readme_list_exempt " in
 		*" $skill "*)
@@ -411,24 +421,24 @@ for cmd in "$PLUGIN"/commands/*.md; do
 	[ -z "$unresolved_root" ]
 	record "command $name's \${CLAUDE_PLUGIN_ROOT} paths resolve from the plugin root" $? \
 		"unresolved:$unresolved_root"
-	grep -qE "^\| *\`$name\` *\|" "$PLUGIN/README.md"
-	record "plugin README has a command-table row for $name" $?
+	section_rows "$ROOT/CONTRIBUTING.md" "## Adding a prompt shorthand" | grep -qE "^\| *\`$name\` *\|"
+	record "CONTRIBUTING's prompt-shorthand table has a row for $name" $?
 	grep -qE "^/pdex:$name[[:space:]]+[^[:space:]]" "$ROOT/README.md"
 	record "root README's command list has a described entry for $name" $?
 done
 [ "$command_files" -ge 1 ]
 record "…and commands/ is non-empty, so the checks above examined something" $? "files=$command_files"
 
-# --- Everything the plugin ships is documented where the READMEs claim to list it ---
+# --- Everything the plugin ships is documented where a list claims to name it ---
 # The skill tables above were the only documented-coverage check, so a pack, an agent, a slot or a
-# hook could ship with nothing naming it: the READMEs read as complete because a roster always does.
+# hook could ship with nothing naming it: a list reads as complete because a roster always does.
 # Each of these is a list a human is expected to trust. Coverage is the mechanical half — the prose
 # describing each item stays hand-written, which is the half a generator would make worse.
 
 # The pack rosters use human labels ("CSS design tokens"), not filenames, so each pack declares its
 # own label INSIDE the `<!-- placeholders: … -->` authoring comment — the one place that is stripped
 # at render time, so a project's rule file never carries it. Anchored to the paragraph that does the
-# listing: both READMEs mention packs elsewhere, and a file-wide grep passes on those mentions alone.
+# listing: the front page mentions packs elsewhere, and a file-wide grep passes on those mentions alone.
 prose_para() {   # <file> <anchor phrase> — the paragraph containing it, whitespace squeezed
 	awk -v anchor="$2" 'BEGIN { RS = ""; ORS = "\n" }
 	     index($0, anchor) { gsub(/[[:space:]]+/, " "); print; exit }' "$1"
@@ -441,25 +451,22 @@ prose_para_count() {
 }
 
 root_packs_para=$(prose_para "$ROOT/README.md" "stack packs apply")
-plugin_packs_para=$(prose_para "$PLUGIN/README.md" "stack-specific rule packs")
-[ -n "$root_packs_para" ] && [ -n "$plugin_packs_para" ]
+[ -n "$root_packs_para" ]
 paras_found=$?
-record "both READMEs still have a findable pack-list paragraph" "$paras_found" \
-	"anchors: 'stack packs apply' (root), 'stack-specific rule packs' (plugin) — reword one and every
-	label below fails against correct prose, so fix this line first"
+record "the front page still has a findable pack-list paragraph" "$paras_found" \
+	"anchor: 'stack packs apply' — reword it and every label below fails against correct prose, so
+	fix this line first"
 
 root_para_n=$(prose_para_count "$ROOT/README.md" "stack packs apply")
-plugin_para_n=$(prose_para_count "$PLUGIN/README.md" "stack-specific rule packs")
-[ "$root_para_n" = 1 ] && [ "$plugin_para_n" = 1 ]
-record "…and each anchor matches exactly one paragraph" $? \
-	"root=$root_para_n plugin=$plugin_para_n — a second match means the labels are checked against
-	the wrong paragraph"
+[ "$root_para_n" = 1 ]
+record "…and the anchor matches exactly one paragraph" $? \
+	"root=$root_para_n — a second match means the labels are checked against the wrong paragraph"
 
 for pack in "$STACKS"/*.md; do
 	pack_name=$(basename "$pack" .md)
 	label=$(sed -n 's/^ *label: *\(.*[^ ]\) *-->.*/\1/p' "$pack" | head -1)
 
-	# With an anchor gone there is no paragraph to check against; one failure above is the finding.
+	# With the anchor gone there is no paragraph to check against; one failure above is the finding.
 	[ "$paras_found" -eq 0 ] || continue
 
 	[ -n "$label" ]
@@ -467,13 +474,10 @@ for pack in "$STACKS"/*.md; do
 	[ -z "$label" ] && continue
 
 	# Delimited, not substring: `auth` is inside "authentication" and "authoring", and `Zero` inside
-	# "ZeroCache" — both plausible words for these very paragraphs, so a plain grep let a pack drop
-	# out of both rosters while still reporting green.
+	# "ZeroCache" — both plausible words for this very paragraph, so a plain grep let a pack drop
+	# out of the roster while still reporting green.
 	printf '%s' "$root_packs_para" | grep -qE "[(, ]$label[,)]"
 	record "root README's pack list names $pack_name (as \"$label\")" $?
-
-	printf '%s' "$plugin_packs_para" | grep -qE "[(, ]$label[,)]"
-	record "plugin README's pack list names $pack_name (as \"$label\")" $?
 done
 
 # A pack with no `paths:` frontmatter binds no files at all: it installs, reads as active, and never
@@ -537,18 +541,19 @@ done
 
 for agent_file in "$PLUGIN"/agents/reviewer-*.md; do
 	agent_name=$(basename "$agent_file" .md)
-	grep -qF "\`$agent_name\`" "$PLUGIN/README.md"
-	record "plugin README's agent list names $agent_name" $?
+	section_rows "$ROOT/CONTRIBUTING.md" "### The shipped reviewer agents" | grep -qE "^\| *\`$agent_name\` *\|"
+	record "CONTRIBUTING's shipped-agents table has a row for $agent_name" $?
 done
 
 for slot_file in "$SLOTS"/*.md; do
 	slot_id=$(sed -n 's/^slot: *//p' "$slot_file" | head -1)
-	[ -n "$slot_id" ] && grep -qE "^\| *\`$slot_id\` *\|" "$PLUGIN/README.md"
-	record "plugin README's slot table has a row for ${slot_id:-<unnamed>}" $?
+	[ -n "$slot_id" ] && section_rows "$ROOT/CONTRIBUTING.md" "## Adding a new slot (skill-extension point)" \
+		| grep -qE "^\| *\`$slot_id\` *\|"
+	record "CONTRIBUTING's slot table has a row for ${slot_id:-<unnamed>}" $?
 done
 
-# The Hooks section documents what each wired hook does; an undocumented one is invisible to anyone
-# deciding whether to install this plugin. Read from hooks.json rather than from the directory: a
+# The front page's Hooks table documents what each wired hook does; an undocumented one is invisible to
+# anyone deciding whether to install this plugin. A row names the hook in its first cell, without .sh. Read from hooks.json rather than from the directory: a
 # script that exists but is wired nowhere is hooks-wiring.test.sh's finding, not this file's.
 # The commands quote their path ("${CLAUDE_PLUGIN_ROOT}/…"), so the quotes go before the name is cut.
 wired_hooks=$(jq -r '.. | objects | select(has("command")) | .command' "$PLUGIN/hooks/hooks.json" \
@@ -559,8 +564,8 @@ record "hooks.json yields a wired-hook list to check the README against" $? \
 	"wired=$wired_hook_n — an empty or unparseable hooks.json silently skips every check below"
 
 for wired in $wired_hooks; do
-	grep -qF "\`$wired\`" "$PLUGIN/README.md"
-	record "plugin README's Hooks section documents $wired" $?
+	section_rows "$ROOT/README.md" "## Hooks" | awk -F'|' -v h="\`${wired%.sh}\`" 'index($2, h) { found = 1 } END { exit !found }'
+	record "the front page's Hooks table has a row for $wired" $?
 done
 
 # --- Every field the schema documents is a field init actually asks for ---
@@ -2204,15 +2209,15 @@ missing_unbranched=$(SKILLS="$SKILLS" PATTERNS="$MISSING_TASKS_PATTERNS" node -e
 [ -z "$missing_unbranched" ]
 record "no skill file says tasks or a ledger are missing in a sentence without a tracker branch" $? "$missing_unbranched"
 
-# --- The plugin README names every validator, by its pack id ---
+# --- CONTRIBUTING's validators table has a row for every validator, by its pack id ---
 unnamed_packs=""
-validators_section=$(awk '/^## Validators/{on=1; next} on && /^## /{exit} on' "$PLUGIN/README.md")
+validator_rows=$(section_rows "$ROOT/CONTRIBUTING.md" "## The validators")
 for pack_file in "$PLUGIN"/tools/validate/packs/*.json; do
 	pack_id=$(basename "$pack_file" .json)
-	printf '%s' "$validators_section" | grep -qF "\`$pack_id\`" || unnamed_packs="$unnamed_packs $pack_id"
+	printf '%s\n' "$validator_rows" | grep -qE "^\| *\`$pack_id\` *\|" || unnamed_packs="$unnamed_packs $pack_id"
 done
 [ -z "$unnamed_packs" ]
-record "the plugin README's Validators section names every validator pack by its id" $? "missing:$unnamed_packs"
+record "CONTRIBUTING's validators table has a row for every validator pack, by its id" $? "missing:$unnamed_packs"
 
 # --- The dev docs face forward: no marker of narrated history ---
 # comment-style.md's documentation rule, held mechanically: a decision date, "used to", "a review
@@ -2226,7 +2231,7 @@ missing_docs=""
 for d in $dev_docs; do
 	[ -f "$ROOT/$d" ] || missing_docs="$missing_docs $d"
 done
-[ "$(printf '%s\n' $dev_docs | grep -c .)" -ge 5 ] && [ -z "$missing_docs" ]
+[ "$(printf '%s\n' $dev_docs | grep -c .)" -ge 4 ] && [ -z "$missing_docs" ]
 record "/workspace-review Step 6 names the developer documents, and each exists" $? "named: $(echo $dev_docs) missing:$missing_docs"
 # The names are repo-relative and carry no space; node resolves them under ROOT, which may.
 # shellcheck disable=SC2086
@@ -2393,7 +2398,7 @@ record "no skill points at init for a change update owns" $? "$misdirect"
 for target_dir in "$SKILLS"/*/; do
 	target=$(basename "$target_dir")
 
-	for citing in "$ROOT/CONTRIBUTING.md" "$PLUGIN/README.md" "$ROOT/README.md" "$SKILLS"/*/SKILL.md \
+	for citing in "$ROOT/CONTRIBUTING.md" "$ROOT/README.md" "$SKILLS"/*/SKILL.md \
 		"$SLOTS"/*.md; do
 		# A file's own steps are cited bare ("Step 4 asks"), which this deliberately doesn't match;
 		# only the backticked cross-reference form is a contract between two files.
@@ -3229,20 +3234,19 @@ ve_row 9 | grep -qF '`agent-judge.md`' \
 record "validator-exits.md's exit 9 row follows agent-judge.md and relays a key-failure line" $?
 ve_row 9 | grep -qF "as printed on one line after the skill's report block"
 record "validator-exits.md's exit 9 row puts the key-failure line after the skill's report block" $?
-plugin_readme_validators=$(awk '/^## Validators/ { grab = 1; next } grab && /^## / { exit } grab { print }' "$PLUGIN/README.md")
-printf '%s' "$plugin_readme_validators" | grep -qF 'KEY REJECTED:' \
-	&& printf '%s' "$plugin_readme_validators" | grep -qF 'CLASSIFIER UNREACHABLE:' \
-	&& printf '%s' "$plugin_readme_validators" | grep -qF 'exits 8'
-record "plugin README's Validators section names the key-failure lines and exit 8" $?
+contributing_validators=$(awk '$0 == "## The validators" { grab = 1; next } grab && /^## / { exit } grab { print }' "$ROOT/CONTRIBUTING.md")
+printf '%s' "$contributing_validators" | grep -qF 'KEY REJECTED:' \
+	&& printf '%s' "$contributing_validators" | grep -qF 'CLASSIFIER UNREACHABLE:' \
+	&& printf '%s' "$contributing_validators" | grep -qF 'exit 8'
+record "CONTRIBUTING's validators section names the key-failure lines and exit 8" $?
 ve_labels=$(grep '^export const FAILURE_LABELS' "$PLUGIN/tools/validate/jev.ts" | grep -oE '"[A-Z][A-Z ]*"' | tr -d '"')
 ve_missing=$(printf '%s\n' "$ve_labels" | while IFS= read -r ve_label; do
 	ve_row 9 | grep -qF "\`$ve_label:\`" || echo "validator-exits.md row 9: $ve_label"
-	printf '%s' "$plugin_readme_validators" | grep -qF "\`$ve_label: …\`" || echo "plugin README: $ve_label"
-	grep -qF "\`$ve_label: …\`" "$ROOT/CONTRIBUTING.md" || echo "CONTRIBUTING.md: $ve_label"
+	printf '%s' "$contributing_validators" | grep -qF "\`$ve_label: …\`" || echo "CONTRIBUTING.md: $ve_label"
 	grep -qE "^    $ve_label: <" "$PLUGIN/tools/validate/cli.ts" || echo "--help: $ve_label"
 done)
 [ "$(printf '%s\n' "$ve_labels" | grep -c .)" -ge 3 ] && [ -z "$ve_missing" ]
-record "every failure label in jev.ts's FAILURE_LABELS is quoted in validator-exits.md's exit 9 row, the plugin README, CONTRIBUTING.md and --help" $?
+record "every failure label in jev.ts's FAILURE_LABELS is quoted in validator-exits.md's exit 9 row, CONTRIBUTING's validators section and --help" $?
 [ -z "$ve_missing" ] || printf '  missing: %s\n' "$ve_missing"
 ! grep -qE -- '--answers|run_in_background|subagent' "$VEXITS" 2>/dev/null
 record "validator-exits.md restates nothing of agent-judge.md's procedure" $?
@@ -3516,12 +3520,11 @@ for skill_dir in "$SKILLS"/*/; do
 	record "$skill's Step 0.5 has a slot description in init/references/slots/" $?
 done
 
-# Every slots/ folder a skill, a reference, a pack, an agent or the plugin README names is that
+# Every slots/ folder a skill, a reference, a pack or an agent names is that
 # folder. A path from skills/ reads from the plugin root, any other from the naming file's folder.
 slot_paths=0
 slot_strays=""
-for named_in in "$SKILLS"/*/SKILL.md "$SKILLS"/*/references/*.md "$STACKS"/*.md "$PLUGIN"/agents/*.md \
-	"$PLUGIN/README.md"; do
+for named_in in "$SKILLS"/*/SKILL.md "$SKILLS"/*/references/*.md "$STACKS"/*.md "$PLUGIN"/agents/*.md; do
 	[ -f "$named_in" ] || continue
 	for slot_ref in $(grep -oE '[A-Za-z0-9_./-]*slots/' "$named_in" | sort -u); do
 		slot_paths=$((slot_paths + 1))
@@ -3547,8 +3550,7 @@ custom_hits=$(grep -rnF --exclude-dir=node_modules "$custom_cmd" "$PLUGIN" "$ROO
 [ -z "$custom_hits" ]
 record "no file under plugins/, the root README or CONTRIBUTING names the command $custom_cmd" $? \
 	"$custom_hits"
-custom_hits=$(grep -rnF '`customize`' "$SKILLS" "$PLUGIN/agents" "$PLUGIN/commands" "$PLUGIN/README.md" \
-	"$ROOT/README.md")
+custom_hits=$(grep -rnF '`customize`' "$SKILLS" "$PLUGIN/agents" "$PLUGIN/commands" "$ROOT/README.md")
 [ -z "$custom_hits" ]
 record "no skill, pack, agent, command or README names a customize skill" $? "$custom_hits"
 
@@ -3567,12 +3569,12 @@ gone_hits=$(grep -rnE --exclude-dir=node_modules \
 	"$PLUGIN" "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" \
 	| grep -vF "$SKILLS/init/scripts/workflow-retired.txt:")
 [ -z "$gone_hits" ]
-record "no file under plugins/, the READMEs or CONTRIBUTING names the iterate or project-status command or folder" $? \
+record "no file under plugins/, the README or CONTRIBUTING names the iterate or project-status command or folder" $? \
 	"$gone_hits"
 gone_hits=$(grep -rnF --exclude-dir=node_modules 'status-''report.sh' "$PLUGIN" "$ROOT/README.md" \
 	"$ROOT/CONTRIBUTING.md" "$ROOT/evals/cases")
 [ -z "$gone_hits" ]
-record "no file under plugins/, the READMEs, CONTRIBUTING or an eval case runs the status-report script" $? "$gone_hits"
+record "no file under plugins/, the README, CONTRIBUTING or an eval case runs the status-report script" $? "$gone_hits"
 
 # help writes an extension by the extensions section of config-schema.md and restates none of it, so
 # the section must keep the three rules a writer in any scope needs: the stop without a config, the
@@ -4117,7 +4119,7 @@ record "$HOOK_LIB is the one file under hooks/scripts/ that names resolve-config
 	"also named in:$hl_lookup"
 
 # Every hook script has a switch, hooks.<file name without .sh>, named in the schema reference and
-# in that hook's own bullet of the plugin README's Hooks section.
+# in that hook's own row of the front page's Hooks table.
 hs_schema=""
 hs_readme=""
 hs_spelled=""
@@ -4130,18 +4132,14 @@ for hs_file in "$HOOK_SCRIPTS"/*.sh; do
 		grep -qF -e "hooks.$hs_name" -e "\"$hs_name\"" "$SKILLS/$hs_skill/SKILL.md" &&
 			hs_spelled="$hs_spelled $hs_skill:$hs_name"
 	done
-	awk -v head="- \`$hs_name.sh\`" '
-		/^## / { in_hooks = ($0 == "## Hooks") }
-		!in_hooks { grab = 0; next }
-		/^- / { grab = (index($0, head) == 1) }
-		/^#/ { grab = 0 }
-		grab' "$PLUGIN/README.md" | grep -qF "\`hooks.$hs_name\`" || hs_readme="$hs_readme $hs_name"
+	section_rows "$ROOT/README.md" "## Hooks" | awk -F'|' -v h="\`$hs_name\`" 'index($2, h)' \
+		| grep -qF "\`hooks.$hs_name\`" || hs_readme="$hs_readme $hs_name"
 done
 [ -z "$hs_schema" ]
 record "config-schema.md names the switch of every hook script" $? "no hooks.<name> for:$hs_schema"
 [ -z "$hs_readme" ]
-record "the plugin README's entry of every hook script names its switch" $? \
-	"no hooks.<name> in the entry of:$hs_readme"
+record "the front page's Hooks row of every hook script names its switch" $? \
+	"no hooks.<name> in the row of:$hs_readme"
 # init and update write the switches through hook-switches.sh, which derives the names from the hook
 # scripts, so a skill that spelled one would hold a second list that goes stale on the next hook.
 hs_unnamed=""
@@ -4153,9 +4151,9 @@ record "init and update each name hook-switches.sh" $? "not named in:$hs_unnamed
 [ -z "$hs_spelled" ]
 record "neither init nor update spells a hook switch" $? "spelled (skill:switch):$hs_spelled"
 # Lines joined, so a wrapped copy of the sentence counts.
-tr -s '\n ' '  ' < "$PLUGIN/README.md" | grep -qF 'No hook acts in a repository without a config in either scope.'
-record "the plugin README states that no hook acts without a config" $? \
-	"missing: No hook acts in a repository without a config in either scope."
+tr -s '\n ' '  ' < "$ROOT/README.md" | grep -qF 'Hooks act only in a project with a pdex config, in either mode.'
+record "the front page states that no hook acts without a config" $? \
+	"missing: Hooks act only in a project with a pdex config, in either mode."
 
 # The values of `classifier` are the adapter files: the schema paragraph's first sentence offers
 # them in backticks, and a validator loads tools/validate/adapters/<value>.ts. An offered value
@@ -4286,21 +4284,25 @@ done)
 [ -z "$unasked" ]
 record "no file under init/ appends ## Comments without the offer" $? "$unasked"
 
-# --- What a stranger installing from GitHub reads: the license, the READMEs, the changelog ---
+# --- What a stranger installing from GitHub reads: the license, the README, the changelog ---
 
 # The plugin ships alone from the cache, so it carries its own copy of the repository's license.
 [ -s "$ROOT/LICENSE" ] && [ -s "$PLUGIN/LICENSE" ] && cmp -s "$ROOT/LICENSE" "$PLUGIN/LICENSE"
 record "LICENSE and plugins/pdex/LICENSE exist and are byte-identical" $?
 
-readme_home=$(grep -nF -e '~/www' -e '/Users/' "$ROOT/README.md" "$PLUGIN/README.md")
+readme_home=$(grep -nF -e '~/www' -e '/Users/' "$ROOT/README.md")
 [ -z "$readme_home" ]
-record "no line of either README names a path under a home folder" $? "$readme_home"
+record "no line of the README names a path under a home folder" $? "$readme_home"
 
-for readme in "$ROOT/README.md" "$PLUGIN/README.md"; do
+for readme in "$ROOT/README.md"; do
 	req_section=$(awk '/^## /{ on = ($0 == "## Requirements"); next } on' "$readme")
 	printf '%s\n' "$req_section" | grep -qw 'jq' && printf '%s\n' "$req_section" | grep -qw 'node'
 	record "a ## Requirements section of $readme names jq and node" $?
 done
+# The front page is the one human-facing README; reference material lives in CONTRIBUTING.md and in
+# the spec file beside each hook.
+[ ! -e "$PLUGIN/README.md" ]
+record "the plugin folder holds no README.md of its own" $?
 
 # On dev the first heading is "## Unreleased", empty or not; next-version.sh refuses an empty one.
 # A release commit's first heading is the version plugin.json declares.
