@@ -18,6 +18,10 @@ the real home. Its personal folder holds the `CLAUDE.md` that the arm's own `per
 writes, no `CLAUDE.md` for arm `none` or a plugin tree without that script, or a copy of the
 `--profile` folder.
 
+A fixture file that must name the installed version, such as a config's `configVersion`, holds
+`{{PLUGIN_VERSION}}`: each run gets its arm's own plugin version in its place, before the base
+commit, and a selftest gets the working tree's.
+
 When to run a case, what one contains, the rules it follows, which of the caller's variables a
 session gets and where the token goes: CONTRIBUTING.md, "Run it before you believe it". Results live in `results/`, one file per run of a case, with the decision rule it was
 judged by.
