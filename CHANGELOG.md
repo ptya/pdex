@@ -11,7 +11,7 @@ First public release.
   `debug` and `commit` cover the change itself; `handoff`, `help`, `personal-setup`, `verify-kit`
   and `comment-audit`, plus the `fix-comments` command.
 - One config per project, `.claude/workflow.config.json` (`.claude/workflow.config.local.json`
-  when set up for you alone), read by every skill and hook.
+  when set up for you alone), read by the skills and hooks that act on a project.
 - Stack packs rendered into the project's `.claude/rules/`: auth, css-tokens, django, drizzle,
   e2e, paraglide, react, svelte5, sveltekit-api and zero, each with a reviewer agent `review`
   fans out to.

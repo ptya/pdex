@@ -485,7 +485,7 @@ codes. This guide holds only the rules a change to a script must keep.
 
 | Definition | Decides | Callers |
 | ---------- | ------- | ------- |
-| `resolve-config.sh` | the config, its scope, the plans folder, the `tracker:` and `comments:` lines, and each kind's path from `scope-files.tsv` | every skill and, through `lib-hook-config.sh`, every hook |
+| `resolve-config.sh` | the config, its scope, the plans folder, the `tracker:` and `comments:` lines, and each kind's path from `scope-files.tsv` | every skill but `personal-setup` and, through `lib-hook-config.sh`, every hook |
 | `tracker.jq` | what a valid `docs.tracker` is | the lookup, `validate-config.sh`, `count-tasks.sh` |
 | `_tracker-pattern.sh` | the test of a key pattern (`grep -E`, the pattern as one argument) | the same three |
 | `comments.jq` | what a valid `comments` field is | the lookup, `validate-config.sh`, `comment-style-reminder.sh`, `list-comments.sh`, `install-rule.sh` |

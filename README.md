@@ -85,18 +85,23 @@ it overwrites a file.
 
 `init` sets a project up in one of two modes:
 
-- **Team**: the files go into the repository, and everyone who works on it shares them.
-- **Just you**: the same files carry `.local` in their names, and a block init adds to `.gitignore`
-  keeps git from tracking them; that block is the one change you commit. Until you commit it, a new
-  worktree does not ignore the personal files.
+- **Team (Project)**: the files go into the repository, and everyone who works on it shares them.
+- **Just you (Personal)**: the same files carry `.local` in their names, and a block init adds to
+  `.gitignore` keeps git from tracking them; that block is the one change you commit. Until you
+  commit it, a new worktree does not ignore the personal files.
 
 Run `/pdex:personal-setup` once, too: it writes the model tiers `/pdex:lead` delegates by into your
 personal `CLAUDE.md`.
 
-**Your own setup stays intact.** Where pdex writes into a file you already have, a script changes only
-pdex's part: the section between its two markers in a `CLAUDE.md`, the plugin's entry in
-`.claude/settings.json`, and its block in `.gitignore`, and, if you accept it, a `## Comments` section
-it appends once. Everything outside that part stays as it is, and a re-run replaces only that part.
+**Your own setup stays intact.** Where `init` or `update` writes into a file you already have, it
+changes only pdex's part: the `## Workflow` section and, on your yes, a comments section in
+`CLAUDE.md`; the plugin's entries in `.claude/settings.json` and, for a team installing from GitHub
+or another git host, where to download it from; its block in `.gitignore`; and, on your yes, two
+rules in your user-level `settings.json` that let an agent write plan documents without asking. A
+`## Workflow` section you wrote by hand, up to the next `##` heading, becomes pdex's, and pdex names
+each sentence it dropped. A stack rule file you already keep is merged by default, with your lines
+kept; pdex overwrites or removes one only on your answer. A settings file may come back re-indented,
+with its values unchanged.
 
 ### From plan to commit: a dark-mode toggle in a Svelte app
 
@@ -223,9 +228,9 @@ pdex for you, switch it on in `/plugin`, on the Marketplaces tab.
 The version number tells you whether a project needs the second command:
 
 - **Patch**: only files the plugin cache holds changed. Updating pdex is enough.
-- **Minor**: a file `init` writes into projects changed. Run `/pdex:update` in each project; it
-  updates those files without the full interview. Run `/pdex:personal-setup` too when the changelog
-  says its rules changed.
+- **Minor**: a file `init` writes into projects changed, the hook wiring changed, or pdex gained a
+  skill or command. Run `/pdex:update` in each project; it updates those files without the full
+  interview. Run `/pdex:personal-setup` too when the changelog says its rules changed.
 - **Major**: a change `update` cannot migrate on its own. Read the changelog notes before you run it.
 
 ## Security

@@ -1,7 +1,7 @@
 ---
 name: debug
 description: |-
-  Triage and fix a bug — determines the root-cause domain, writes a debug log.
+  Triage a bug, fix its root cause, and write a debug log if configured.
   TRIGGER when: user reports something broken/failing/erroring — "there's a bug", "X is broken", "not working", "throws/crashes", "unexpected behavior", "debug this", "why is X happening".
   DO NOT TRIGGER when: adding or modifying a feature, or scoping new work (use plan).
 argument-hint: '[issue description] [--run]'
