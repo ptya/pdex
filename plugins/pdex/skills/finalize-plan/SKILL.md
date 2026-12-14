@@ -91,6 +91,7 @@ about it. Act on its exit code:
 | Exit | Do |
 | ---- | -- |
 | 1 | It found work. Correct every `FIX` row in place. Settle each `DECIDE` row yourself. Never report an `UNVERIFIED` row as clean |
+| 2 | The document cites no `file:line`. Report the citation check as nothing to check, and go on |
 | 6, 7, 8 or 9 | Follow `../review/references/validator-exits.md`, here and at every validator run of this skill |
 | any other nonzero | Fix what it names and re-run. Never sweep the citations by hand |
 

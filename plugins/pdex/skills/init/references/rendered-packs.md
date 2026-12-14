@@ -7,9 +7,9 @@
 | 5 | This stack's template in the plugin has no `## Reviewer` heading, or no guard comment above it. | Report the stack as not rendered, and go on to the next stack. |
 | 8 | The plugin's `skills/init/references/config-schema.md` is missing or has no mapping rows. | Report every remaining stack as not rendered, and render no more. |
 
-Never edit a file under `${CLAUDE_PLUGIN_ROOT}`, and never write
-the pack by hand. Tell the owner to refresh the plugin (`/plugin marketplace update <marketplace>`, or a reinstall)
-and then run `/pdex:update`. Leave the stack in `stacks`.
+Never edit a file under `${CLAUDE_PLUGIN_ROOT}`, and never write the pack by hand. Tell the owner
+to update the plugin (`/plugin`'s Installed tab, or a reinstall), run `/reload-plugins`, then
+`/pdex:update`. Leave the stack in `stacks`.
 
 ## When the project already has the file
 

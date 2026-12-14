@@ -77,10 +77,11 @@ Install once per machine; `--scope user` makes pdex available in every project:
 ```
 
 Then, in each project, run `/pdex:init`. Most skills work without it and ask for what a config would
-hold; the hooks, the stack rule files, `debug` and `update` need it. It interviews you about the project's commands
-and folders, where tasks live (files in the repository, an outside tracker such as Jira, or nowhere)
-and the stacks it uses, then writes the config, one rule file per confirmed stack and a
-`## Workflow` section in `CLAUDE.md`. It asks before it overwrites a file.
+hold; the hooks, the stack rule files, `debug`, `update`, `verify-kit` and `comment-audit` need it.
+It interviews you about the project's commands and folders, where tasks live (files in the
+repository, an outside tracker such as Jira, or nowhere) and the stacks it uses, then writes the
+config, one rule file per confirmed stack and a `## Workflow` section in `CLAUDE.md`. It asks before
+it overwrites a file.
 
 `init` sets a project up in one of two modes:
 
@@ -205,17 +206,22 @@ To add a pack for another stack, see
 ## Upgrading
 
 ```
-/plugin marketplace update pdex     in any session
-/pdex:update                        in each project
+/plugin          in any session: on the Installed tab, Update now for pdex
+/pdex:update     in each project
 ```
 
 Claude Code keeps a plugin installed from GitHub in a local cache, so a new version reaches your
-sessions only after the first command refreshes it. Version notes are in
-[`CHANGELOG.md`](CHANGELOG.md).
+sessions only after you update pdex there. From a shell, `claude plugin update pdex@pdex` does the
+same; `claude plugin marketplace update` alone refreshes the list of versions and leaves pdex as it
+is. The new version loads in your next session, or in this one after `/reload-plugins`. Version
+notes are in [`CHANGELOG.md`](CHANGELOG.md).
+
+Auto-update is off by default for a third-party marketplace such as pdex. To have Claude Code update
+pdex for you, switch it on in `/plugin`, on the Marketplaces tab.
 
 The version number tells you whether a project needs the second command:
 
-- **Patch**: only files the plugin cache holds changed. The refresh is enough.
+- **Patch**: only files the plugin cache holds changed. Updating pdex is enough.
 - **Minor**: a file `init` writes into projects changed. Run `/pdex:update` in each project; it
   updates those files without the full interview. Run `/pdex:personal-setup` too when the changelog
   says its rules changed.
@@ -226,8 +232,8 @@ The version number tells you whether a project needs the second command:
 A project's workflow config names commands pdex's hooks run without asking: `runner`,
 `commands.lintFile`, `formatFile` and `check`. Installed at user scope, pdex acts in every folder
 you open. Read a cloned repo's `.claude/workflow.config.json` before you trust the folder, as you
-would its `.claude/settings.json`. To turn pdex off for one project, set `pdex@pdex` to `false` in
-that project's `.claude/settings.local.json`.
+would its `.claude/settings.json`. To turn pdex off for one project, put
+`"enabledPlugins": { "pdex@pdex": false }` in that project's `.claude/settings.local.json`.
 
 ## Contributing and license
 

@@ -213,6 +213,26 @@ for skill_md in "$SKILLS"/*/SKILL.md "$SKILLS"/*/references/*.md "$ROOT"/.claude
 done
 [ -z "$exit2_missing" ]
 record "every skill that runs a validator says what exit 2 means" $? "missing:$exit2_missing"
+# The exit table under a validator command, the first table after it, has a row for exit 2. The grep
+# above passes on any "exit 2" in the file, another script's included, while that table can still send
+# exit 2 to its fix-and-re-run row.
+exit2_rowless=$(for f in "$SKILLS"/*/SKILL.md "$SKILLS"/*/references/*.md "$ROOT"/.claude/skills/*/SKILL.md; do
+	[ -f "$f" ] || continue
+	awk '
+		/^ *```/ { if (infence) { infence = 0; validator = block_cli } else { infence = 1; block_cli = 0 }; next }
+		infence { if ($0 ~ /tools\/validate\/cli\.ts/) block_cli = 1; next }
+		validator && /^\|/ {
+			if (!intable) { intable = 1; has2 = 0; tline = FNR; next }
+			if ($0 ~ /^\| *-+ *\|/) next
+			cell = $0; sub(/^\| */, "", cell); sub(/ *\|.*/, "", cell)
+			if (cell ~ /(^|[^0-9])2([^0-9]|$)/) has2 = 1
+			next
+		}
+		intable { if (!has2) print " " FILENAME ":" tline; intable = 0; validator = 0 }
+		END { if (intable && !has2) print " " FILENAME ":" tline }' "$f"
+done)
+[ -z "$exit2_rowless" ]
+record "every exit table under a validator command has a row for exit 2" $? "no exit-2 row:$exit2_rowless"
 
 # A pack nothing invokes is either dead or a step someone forgot to wire. The repo-local dev
 # skills count as wiring: a pack whose subject is this repo's own prose is consumed from there
@@ -4311,5 +4331,60 @@ changelog_first=$(awk '/^## /{ print; exit }' "$ROOT/CHANGELOG.md" 2>/dev/null)
 	{ [ "$changelog_first" = "## Unreleased" ] || [ "$changelog_first" = "## $plugin_version" ]; }
 record "CHANGELOG.md's first heading is ## Unreleased or the plugin.json version" $? \
 	"first heading=${changelog_first:-<none>} plugin.json=$plugin_version"
+
+# Once the release tag exists, the released heading is closed: a later change adds ## Unreleased above
+# it. The release commit's own pull request runs before the tag, so it passes.
+# changelog_tagged <repo> — prints the version of <repo>'s first CHANGELOG.md heading when that
+# heading is a version whose tag v<version> exists in <repo>, else nothing.
+changelog_tagged() {
+	ct_first=$(awk '/^## /{ sub(/^## /, ""); print; exit }' "$1/CHANGELOG.md" 2>/dev/null)
+	printf '%s\n' "$ct_first" | grep -Eqx '[0-9]+\.[0-9]+\.[0-9]+' || return 0
+	[ -z "$(git -C "$1" tag -l "v$ct_first" 2>/dev/null)" ] || printf '%s\n' "$ct_first"
+}
+tagged=$(changelog_tagged "$ROOT")
+[ -z "$tagged" ]
+record "CHANGELOG.md's first heading is no version whose tag exists" $? \
+	"## $tagged is released as v$tagged: add an empty ## Unreleased above it"
+CT="$WORK/changelog-tag"
+mkdir -p "$CT" && git -C "$CT" init -q && printf '# Changelog\n\n## 1.2.3\n\n- a note\n' >"$CT/CHANGELOG.md" &&
+	git -C "$CT" add CHANGELOG.md &&
+	GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null git -C "$CT" -c user.name=t -c user.email=t@localhost commit -qm c
+ct_untagged=$(changelog_tagged "$CT")
+git -C "$CT" tag v1.2.3
+ct_tagged=$(changelog_tagged "$CT")
+printf '# Changelog\n\n## Unreleased\n\n## 1.2.3\n\n- a note\n' >"$CT/CHANGELOG.md"
+ct_reopened=$(changelog_tagged "$CT")
+[ -z "$ct_untagged" ] && [ "$ct_tagged" = "1.2.3" ] && [ -z "$ct_reopened" ]
+record "the released-heading check fails only on a version heading whose tag exists (scratch repository)" $? \
+	"untagged='$ct_untagged' tagged='$ct_tagged' reopened='$ct_reopened'"
+
+# The README's sentence on what needs init names every skill whose Step 0 stops on `scope: none`.
+needs_init=$(awk '/^Then, in each project, run `\/pdex:init`/{ on = 1 } on { print } on && /need it\./{ exit }' "$ROOT/README.md")
+unnamed=""
+for skill_md in "$SKILLS"/*/SKILL.md; do
+	grep -qF '`scope: none`' "$skill_md" || continue
+	grep -qF '`scope: none` is **not**' "$skill_md" && continue
+	skill=${skill_md%/SKILL.md}
+	skill=${skill##*/}
+	printf '%s\n' "$needs_init" | grep -qF "\`$skill\`" || unnamed="$unnamed $skill"
+done
+[ -n "$needs_init" ] && [ -z "$unnamed" ]
+record "the README's what-needs-init sentence names every skill that stops without a config" $? "unnamed:$unnamed"
+
+# The off switch the README gives is the enabledPlugins entry under the marketplace's own name.
+mp_name=$(jq -r '.name // empty' "$ROOT/.claude-plugin/marketplace.json" 2>/dev/null)
+[ -n "$mp_name" ] && grep -qF "\`\"enabledPlugins\": { \"pdex@$mp_name\": false }\` in that project's \`.claude/settings.local.json\`" "$ROOT/README.md"
+record "the README's per-project off switch is the enabledPlugins entry of the plugin's key" $?
+
+# The slash command refreshes the marketplace listing; the Installed tab or claude plugin update
+# updates the installed plugin. No document tells a reader the refresh brings a new version.
+mp_refresh=$(grep -rnF '/plugin marketplace update' "$ROOT/README.md" "$ROOT/CONTRIBUTING.md" "$PLUGIN" --include='*.md' 2>/dev/null | grep -v '/CHANGELOG\.md:')
+[ -z "$mp_refresh" ]
+record "no document names /plugin marketplace update as the way to a new version" $? "$mp_refresh"
+
+# The pair of a hook script includes the spec file beside it.
+grep -qE '^\| `hooks/scripts/` \|.*`hooks/scripts/<name>\.md`' "$ROOT/.claude/skills/workspace-review/SKILL.md" 2>/dev/null ||
+	[ ! -f "$ROOT/.claude/skills/workspace-review/SKILL.md" ]
+record "workspace-review's hooks/scripts/ pair row reads the script's spec file" $?
 
 report_and_exit
