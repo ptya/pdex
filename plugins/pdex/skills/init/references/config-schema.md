@@ -7,7 +7,7 @@ table. `init` reads it at Step 6 (writing the config) and Step 7 (substituting t
 
 ```json
 {
-	"configVersion": "0.58.2",
+	"configVersion": "1.0.0",
 	"packageManager": "pnpm",
 	"runner": "",
 	"packageManagerPolicy": [

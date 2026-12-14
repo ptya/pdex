@@ -1,4 +1,4 @@
-const VERSION = '0.58.2';
+const VERSION = '1.0.0';
 
 // why: the list and its order are the comment-style reminder hook's; a change here parts the two
 const DIRECTIVE = /^(eslint-disable|eslint-enable|@ts-ignore|@ts-expect-error|@ts-nocheck|prettier-ignore|stylelint-disable|shellcheck |noqa|type: ignore|pragma:|fmt:|pylint:|mypy:|istanbul ignore|c8 ignore|v8 ignore|<reference|webpackChunkName|webpackPrefetch|webpackPreload|@vite-ignore)/;
