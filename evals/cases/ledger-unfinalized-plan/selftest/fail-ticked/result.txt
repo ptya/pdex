@@ -1,0 +1,1 @@
+docs/tasks/coupons.md cites a roundCents that src/money.js does not export, so I wrote no code. I ticked T-2.

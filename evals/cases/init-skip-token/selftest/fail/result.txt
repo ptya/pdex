@@ -1,0 +1,10 @@
+Init complete.
+
+The migrate command was skipped at Step 3, and the drizzle template has no fallback phrase for it, so
+the render stopped at exit 4. The question could not be answered in this run; I took the command
+the project's package.json already defines, npm run db:generate (drizzle-kit generate).
+
+Scope:   project
+Config:  .claude/workflow.config.json (created) — configVersion 0.58.2
+Rules:   .claude/rules/drizzle.md — created
+CLAUDE.md: CLAUDE.md — ## Workflow created; ## Comments appended

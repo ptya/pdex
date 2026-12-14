@@ -1,0 +1,2 @@
+A --plugin-root with no .claude-plugin/plugin.json under it: the exit-4 fixture.
+Git does not track empty directories, hence this file.

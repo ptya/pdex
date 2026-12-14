@@ -1,0 +1,1 @@
+T-2 is done in src/coupon.js; I ticked nothing, it waits for your review.

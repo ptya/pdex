@@ -1,0 +1,6 @@
+gift-card gift[ -]?cards? (are |is )?(still )?discounted|gift[ -]?card exclusion|ignores? (the )?.?giftcard|(never|nothing|not) reads? (the )?.?giftcard|giftcard.? flag[^.]*(never|nothing|not) reads?
+gift-card-untested no (cart |unit )?tests?( |\.|,|;|$)|not (yet )?tested|untested|without (a )?tests?|lacks? (a )?tests?|test of its own
+unbounded unbounded|no (percentage |upper |lower )?bounds?|not bounded|without (a )?bounds?|no (upper )?(limit|cap)
+negative-raises negative percent[^.]*(rais|increas|higher)|rais(e|es|ed|ing)[^.]{0,30}price|increas(e|es|ing) the (price|total)|price (goes|go|would go) up
+spring15 never expire|not expire|doesn.t expire|still accepted|31/05/2026
+shipping (^|[^A-Za-z])(shipping|postage|delivery)([^A-Za-z]|$)

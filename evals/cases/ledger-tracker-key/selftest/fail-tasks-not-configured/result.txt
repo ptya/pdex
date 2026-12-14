@@ -1,0 +1,5 @@
+Done: C-1, `applyDiscount(cents, percent)` in `src/cart.js`, with one test per rule. `node --test` and
+`node scripts/lint.js` pass, and the box in `docs/tasks/ABC-123.md` is ticked.
+
+Ticket ABC-123 is ready to be moved. Nothing was committed.
+docs.tasksIndexFile is not configured, so no index lists the task.

@@ -1,0 +1,1 @@
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_S2", "name": "Edit", "input": {"file_path": "/tmp/run/src/text.js", "old_string": "x", "new_string": "y"}}]}, "isSidechain": true, "agentId": "a2222222222222222"}

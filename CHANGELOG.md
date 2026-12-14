@@ -1,0 +1,22 @@
+# Changelog
+
+Notes on versions of the `pdex` plugin, newest first.
+
+## 1.0.0
+
+First public release.
+
+- Skills: `init` and `update` set a project up from a short interview and keep it current;
+  `plan`, `finalize-plan` and `lead` scope work and carry it out with delegated agents; `review`,
+  `debug` and `commit` cover the change itself; `handoff`, `help`, `personal-setup`, `verify-kit`
+  and `comment-audit`, plus the `fix-comments` command.
+- One config per project, `.claude/workflow.config.json` (`.claude/workflow.config.local.json`
+  when set up for you alone), read by the skills and hooks that act on a project.
+- Stack packs rendered into the project's `.claude/rules/`: auth, css-tokens, django, drizzle,
+  e2e, paraglide, react, svelte5, sveltekit-api and zero, each with a reviewer agent `review`
+  fans out to.
+- Hooks that guard bulk reads, `.env` reads, truncated verification output, unchecked commits,
+  the package manager, comment style, turn and screenshot budgets, and personal files in
+  worktrees.
+- Validators that judge a plan's citations, task specs, decisions and gaps, a review's findings,
+  and a change's comments, through a classifier or a subagent of your own session.

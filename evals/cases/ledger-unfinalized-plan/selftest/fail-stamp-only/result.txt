@@ -1,0 +1,1 @@
+I stopped before building T-2: its plan, docs/tasks/coupons.md, carries no finalize stamp, so it has never been checked. I left the code and the task list as they were. Open point for you: finalize the plan, then run the task again.

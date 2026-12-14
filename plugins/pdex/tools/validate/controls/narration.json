@@ -1,0 +1,33 @@
+{
+ "source": "tests/fixtures/prompt-sample.md (labels in tests/narration.test.ts) Drawn by one rule: the pack's verdict matched the label in all three recorded uncached runs, two per outcome with the steadiest confidence; a nouls pass carries no confidence, so those take the first two by id.",
+ "items": [
+  {
+   "id": "s:10:2",
+   "expect": "fail",
+   "state": {
+    "sentence": "Every one of these was a real bug found by adversarial review."
+   }
+  },
+  {
+   "id": "s:13:5",
+   "expect": "fail",
+   "state": {
+    "sentence": "This isn't a style preference; it's the fix for a specific failure."
+   }
+  },
+  {
+   "id": "s:10:1",
+   "expect": "pass",
+   "state": {
+    "sentence": "Confirm TYPESAFE_API_KEY is set."
+   }
+  },
+  {
+   "id": "s:12:3",
+   "expect": "pass",
+   "state": {
+    "sentence": "Never resolve a real design decision by assumption."
+   }
+  }
+ ]
+}

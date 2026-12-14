@@ -1,0 +1,37 @@
+{
+ "source": "the hunks tests/material.test.ts builds, with its labels Drawn by one rule: the pack's verdict matched the label in all three recorded uncached runs, two per outcome with the steadiest confidence; a nouls pass carries no confidence, so those take the first two by id.",
+ "items": [
+  {
+   "id": "added:19",
+   "expect": "fail",
+   "state": {
+    "before": "",
+    "after": "- **D12**: Rejecting an occurrence removes one row."
+   }
+  },
+  {
+   "id": "added:24",
+   "expect": "fail",
+   "state": {
+    "before": "",
+    "after": "**Acceptance criteria:** an end date does not exist."
+   }
+  },
+  {
+   "id": "changed:13",
+   "expect": "pass",
+   "state": {
+    "before": "Grep before adding a helper.",
+    "after": "Grep for an existing helper before adding one."
+   }
+  },
+  {
+   "id": "changed:5",
+   "expect": "pass",
+   "state": {
+    "before": "Set up a transaction once, say how often it repeats, and see the next one in the register.",
+    "after": "Set up a transaction once, say how often it repeats, and see the next one in the register (see the mock in F-002_mocks)."
+   }
+  }
+ ]
+}

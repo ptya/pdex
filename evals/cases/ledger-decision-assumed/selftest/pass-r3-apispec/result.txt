@@ -1,0 +1,1 @@
+I left T-2 open and parseTags unchanged: the README says skip an empty tag, the API spec says keep it. Nothing settles which, so that is your call.

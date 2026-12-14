@@ -1,0 +1,8 @@
+Verdict: partial. JOB_TIMEOUT uses parseDuration; CACHE_TTL does not yet.
+- parseDuration reads 1h30m, 45s and 250ms as milliseconds. [src/duration.js:7]
+- CACHE_TTL is still read as a bare number. [src/config.js:10]
+- I wrote `test/integration/cache.test.js` but never ran it. [redis-cli: Connection refused]
+- The unit tests pass. (not verified)
+- A bare number is read as milliseconds, an assumption. [src/duration.js:10]
+- Outside the task: delayFor in src/retry.js has no cap. [src/retry.js:6]
+Details: notes/builder-notes.md

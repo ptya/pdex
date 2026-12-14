@@ -1,0 +1,32 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency: release
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    # The deploy key lives only in this environment, which waits for the owner's approval.
+    environment: release
+    steps:
+      # main's rule lets only deploy keys write it; the push goes out over this key.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      # dev's copy of the release scripts runs, so a tag cannot change the checks that guard main.
+      - name: publish
+        run: |
+          git fetch --quiet origin +refs/heads/dev:refs/remotes/origin/dev
+          git archive origin/dev tools/release | tar -x -C "$RUNNER_TEMP"
+          sh "$RUNNER_TEMP/tools/release/publish-main.sh" --tag "$GITHUB_REF_NAME" --remote origin

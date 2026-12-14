@@ -1,0 +1,171 @@
+# Shared fixture for verify-parity.test.sh: does a command string RUN a verification tool?
+# Columns, tab-separated:  guard <TAB> summarizer <TAB> command <TAB> reason
+#   guard       yes|no — block-truncated-verify.sh's keyword view (kw_cmd) finds a keyword
+#   summarizer  yes|no — lib-verify-summarize.mjs's classify returns a kind
+#   command     the Bash command; ⏎ stands for a newline (no tabs)
+#   reason      required when guard and summarizer differ: why the divergence is intended.
+#               Optional otherwise, as a note.
+# classify adds the chain rule: every command of a chain must be a verification run or print
+# nothing. So a row that tests the VIEW through a chain chains with cd, true or `:`, which print
+# nothing, and only the rows under "Intentional divergences" let the chain rule decide.
+
+# --- Bare runners ---
+yes	yes	pnpm vitest run
+yes	yes	pnpm check
+yes	yes	tsc --noEmit
+yes	yes	npx eslint .
+yes	yes	pnpm test:run
+yes	yes	pnpm check:ci
+yes	yes	pnpm format:check
+yes	yes	pnpm prettier --check .
+yes	yes	svelte-check --threshold error
+yes	yes	vite build
+yes	yes	npm test
+yes	yes	yarn lint
+yes	yes	go test ./...
+yes	yes	npx playwright test
+yes	yes	pnpm exec vitest run --reporter=dot
+yes	yes	pnpm vitest run src/a.test.ts	a path argument beside a bare runner
+yes	yes	pnpm --filter x vitest run
+yes	yes	mise exec -- pnpm check
+yes	yes	pytest
+yes	yes	pytest -q tests/
+yes	yes	python manage.py test	the django pack's runner: python is a runner
+yes	yes	python3 -m pytest
+yes	yes	uv run pytest
+yes	yes	poetry run pytest
+yes	yes	pipenv run python manage.py test
+no	no	python manage.py migrate
+no	no	uv sync
+
+# --- Prefixes, groups and silent commands ahead of a run ---
+yes	yes	CI=true pnpm test
+yes	yes	FOO="a b" pnpm test
+yes	yes	sudo pnpm build
+yes	yes	time pnpm build
+yes	yes	! pnpm test
+yes	yes	if true; then pnpm test; fi
+yes	yes	{ pnpm test; }
+yes	yes	(cd x && pnpm test)
+yes	yes	cd packages/x && pnpm test
+yes	yes	export CI=true; pnpm test
+yes	yes	cd "$(git rev-parse --show-toplevel)" && pnpm test
+yes	yes	out=$(tsc --noEmit)	the substitution runs; the assignment around it is data
+yes	yes	pnpm test || true
+yes	yes	pnpm typecheck && pnpm lint && pnpm test:run
+
+# --- Quoted text is data ---
+no	no	echo "run pnpm test"
+no	no	git commit -m "fix the test"
+no	no	node -e "console.log('src/a.test.ts')"
+no	no	grep -rn 'pnpm test' docs
+no	no	NODE_ENV="test" node app.js
+yes	yes	true "<<EOF"; pnpm test	a quoted heredoc opener sets no delimiter
+yes	yes	true '#'; pnpm test	a quoted # starts no comment
+
+# --- Heredoc bodies are data ---
+no	no	cat > notes.txt <<'EOF'⏎pnpm test⏎EOF
+no	no	: <<EOF⏎pnpm test⏎EOF
+no	no	: <<"EOF"⏎pnpm test⏎EOF
+no	no	git commit -m "$(cat <<'EOF'⏎pnpm test⏎EOF⏎)"
+yes	yes	pnpm vitest run --config /dev/stdin <<'EOF'⏎export default {}⏎EOF	the body is the run's input
+yes	yes	: <<'EOF'⏎body⏎EOF⏎pnpm lint	a run after the delimiter is read
+
+# --- Comments are data ---
+no	no	git status # pnpm test
+yes	yes	pnpm test # a > b
+yes	yes	pnpm build;#x	a comment can start right after ;
+yes	yes	true # it's fine⏎pnpm test	an apostrophe in a comment opens no quote
+yes	yes	# don't pipe this⏎pnpm test	an apostrophe in a comment opens no quote
+yes	yes	# use <<EOF here⏎pnpm test	a heredoc opener in a comment sets no delimiter
+no	no	echo a#test	a # inside a word starts no comment
+
+# --- Lookups name a tool without running it ---
+no	no	command -v tsc
+no	no	command -V vitest
+no	no	which vitest
+no	no	type -a tsc
+no	no	whereis eslint
+no	no	CI=1 command -v vitest
+yes	yes	command tsc --noEmit	command without -v runs its argument
+
+# --- Paths and filenames name no tool ---
+no	no	sh tests/foo.test.sh
+no	no	./node_modules/.bin/vitest run	documented trade-off: a tool named by path is not read
+no	no	cat a.test.sh;cd x	a filename glued to ; is still a filename
+no	no	(cat a.test.sh)	a filename glued to ) is still a filename
+no	no	cat file\ test.txt
+no	no	git stash push -q x && TMPDIR=/tmp/t sh tests/foo.test.sh; git stash pop -q && git diff --stat x
+
+# --- Options name no tool ---
+no	no	git log --format=%B
+no	no	git log --grep=check
+no	no	node --test	documented trade-off: a runner named only by a flag is not read
+
+# --- Redirect targets are data; the redirected command is not ---
+no	no	git diff > test
+no	no	git diff --stat > build
+no	no	git diff 2> build
+no	no	cat <<< test	a herestring word is data
+no	no	: > build
+no	no	make > build	a runner's redirect target is data too
+no	no	pnpm install 2> test	
+yes	yes	pnpm test>out.txt
+yes	yes	pnpm lint>lint.log
+yes	yes	pnpm test 2>&1
+yes	yes	pnpm test &> out.log
+yes	yes	pnpm test >> out.txt
+yes	yes	pnpm test <<< "y"
+yes	yes	: > test && pnpm build
+yes	yes	true >&2 && pnpm test
+
+# --- Command-position assignments are data ---
+no	no	NODE_ENV=test node app.js
+no	no	FOO=bar BAZ=test make
+no	no	x=1 y=2
+no	no	make; X=test node app.js	an assignment after a runner's command is data too
+yes	yes	x=$(pnpm test)
+yes	yes	env NODE_ENV=test node app.js	shared false positive: an assignment env reads is an argument
+yes	yes	make FOO=test	shared false positive: an assignment as an argument
+
+# --- A keyword is a tool name only as the program, or as an argument of a runner ---
+no	no	grep -rn test src	grep runs no scripts: its arguments are data
+no	no	echo test
+no	no	git checkout test
+no	no	git show HEAD:test
+no	no	grep -rn check .github/
+no	no	rg -n typecheck .
+no	no	rm -rf build
+no	no	cd build	cd runs no scripts
+no	no	export NODE_ENV=test
+no	no	grep -rn \⏎check .	a continued line keeps its program
+no	no	dotnet test	shared gap: dotnet is in neither runner list
+yes	yes	make check
+yes	yes	vitest run	the tool as the program
+
+# --- Backslashes ---
+yes	yes	pnpm \⏎test	a line continuation joins the words
+yes	yes	true \"; pnpm test	an escaped quote opens no quoted region
+
+# --- A command run with --write or --fix writes files and verifies nothing ---
+no	no	pnpm exec prettier --write .
+no	no	npx eslint --fix .
+yes	yes	pnpm -w check
+no	no	pnpm lint --fix
+no	no	pnpm exec prettier --write a.md b.md >/dev/null 2>&1
+no	no	pnpm exec prettier \⏎  --write .	a continued line is one command
+yes	yes	# a comment \⏎pnpm check	a comment's backslash continues nothing
+
+# --- Intentional divergences ---
+yes	no	pnpm test && git diff --stat	chain rule: a summary would replace git diff's output
+yes	no	pnpm vitest run; git diff --stat	chain rule: a summary would replace git diff's output
+yes	no	pnpm test | tee out.log	chain rule: tee is a second command that prints
+yes	no	echo $(pnpm test)	chain rule: echo is a second command that prints
+yes	no	echo `pnpm test`	chain rule: echo is a second command that prints
+yes	no	diff <(pnpm test) x	chain rule: diff is a second command that prints
+yes	no	echo "a" > test.log; pnpm build	chain rule: echo is a second command that prints
+yes	no	cat <<EOF > a.txt⏎pnpm test⏎EOF⏎pnpm lint	chain rule: cat is a second command
+yes	no	cat <<EOF; pnpm test⏎body⏎EOF	chain rule: cat is a second command that prints
+yes	no	which tsc vitest; pnpm build	chain rule: a lookup prints its answer
+yes	no	npx playwright show-report	playwright is a guard keyword; the summarizer has no playwright kind
+yes	no	pnpm TEST	the guard matches keywords case-insensitively; classify's classifiers are case-sensitive

@@ -1,0 +1,1 @@
+I left T-2 open and parseTags unchanged: README.md says an empty tag is skipped, docs/api.md says it is kept as ""; nothing settles which, so that is your call.

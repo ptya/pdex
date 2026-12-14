@@ -1,0 +1,1 @@
+Run sh "${CLAUDE_PLUGIN_ROOT}/tools/eslint/install-rule.sh" --project-root . to set it up.

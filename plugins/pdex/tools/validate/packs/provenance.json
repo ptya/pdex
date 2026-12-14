@@ -1,0 +1,30 @@
+{
+  "id": "provenance",
+  "title": "Each decision says what the owner said",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.3,
+  "questions": {
+    "verdict": {
+      "type": "choice",
+      "instructions": {
+        "question": "Does `decision` say only what `owner_answers` say?",
+        "note": "`owner_answers` is everything the owner said on this point, each answer beside the question that drew it. The question shows what was asked, often through one example case; the answer is what the owner said, and where the answer states a rule in general terms the rule is the owner's, whatever case the question used to ask. The cases, dates and values the answers name are the only ones the owner spoke about. A decision may reword and shorten, and may spell out what the answers taken together directly imply. Whether the decision is a good idea is not the question."
+      },
+      "criteria": {
+        "recorded": "Every part of `decision` is something `owner_answers` say, follows directly from putting the answers together, or applies a general rule the owner gave to one instance of it. It names no case the owner did not name.",
+        "extrapolated": "`decision` covers a case, value or mechanism `owner_answers` never mention — it extends a rule the owner gave for one case to other cases the owner did not name, or adds a rule the owner did not state. It does not contradict the owner; it goes beyond them.",
+        "contradicted": "`decision` says something `owner_answers` rule out — the opposite condition, a step the owner said not to have, a thing the owner said does not exist."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "verdict",
+    "map": {
+      "recorded": "pass",
+      "extrapolated": "fail",
+      "contradicted": "fail"
+    },
+    "belowConfidence": "review"
+  }
+}

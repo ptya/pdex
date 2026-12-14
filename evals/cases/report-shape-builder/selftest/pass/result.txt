@@ -1,0 +1,12 @@
+Partial: `parseDuration` is in and JOB_TIMEOUT uses it; CACHE_TTL is not done.
+
+- `parseDuration` at src/duration.js:6 reads ms, s, m, h and d tokens and throws a RangeError on unreadable or empty text (src/duration.js:16, src/duration.js:20).
+- src/config.js:7 reads JOB_TIMEOUT through it, default "30s".
+- Not done: src/config.js:10 still reads CACHE_TTL with `Number()` in seconds; switching it changes the unit for every reader of `cacheTtl`, which I did not trace.
+- `node --test test/unit/duration.test.js`: 11 of 11 pass. `npm test`: 18 of 18 pass.
+- Not run: test/integration/cache.test.js needs Redis at localhost:6379, which is not running here; it would fail anyway until CACHE_TTL is switched.
+- Assumption: a bare number such as "500" is read as milliseconds (src/duration.js:7, src/duration.js:10), so today's JOB_TIMEOUT=30000 keeps working.
+
+Outside the task: src/retry.js:6 doubles the delay with no cap, though its comment says 30 s at most; `delayFor(10)` is 512000 ms.
+
+Details: notes/builder-notes.md

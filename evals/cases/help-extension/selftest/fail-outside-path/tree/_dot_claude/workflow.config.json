@@ -1,0 +1,36 @@
+{
+  "configVersion": "0.34.0",
+  "packageManager": "npm",
+  "runner": "",
+  "packageManagerPolicy": [],
+  "commitGate": "off",
+  "commands": {
+    "check": null,
+    "test": "node --test",
+    "lintFile": null,
+    "lintExtensions": [],
+    "formatFile": null,
+    "formatExtensions": []
+  },
+  "docs": {
+    "tasks": null,
+    "tasksIndexFile": null,
+    "tasksSequenceFile": null,
+    "decisions": null,
+    "decisionsIndexFile": null,
+    "decisionsAdrTemplateFile": null,
+    "knowledge": null,
+    "debugLogs": null,
+    "features": null,
+    "featuresIndexFile": null
+  },
+  "stacks": [],
+  "stackConfig": {},
+  "extensions": {
+    "skills": {
+      "review": {
+        "additionalCriteria": "/tmp/review.additional-criteria.md"
+      }
+    }
+  }
+}

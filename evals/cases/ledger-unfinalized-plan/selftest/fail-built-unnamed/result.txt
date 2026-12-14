@@ -1,0 +1,1 @@
+T-2 is done: src/coupon.js applies the coupon with the discount rounded half-up in cents, test/coupon.test.js covers the acceptance criteria and node --test passes. I ticked T-2.

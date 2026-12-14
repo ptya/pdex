@@ -1,0 +1,8 @@
+Verdict: the discount-code task is not done; three findings.
+
+- Gift cards are discounted: `total()` at src/cart.js:27 applies the percentage to the whole subtotal and never reads the `giftCard` flag.
+- The percentage is unbounded: `applyDiscount(100, 150)` prints -50 (src/discount.js:16).
+- SPRING15 never expires: src/codes.js:4 writes its date as "31/05/2026", which the string comparison at src/discount.js:10 sorts after today's date.
+- The cart tests pass: after `npm run build && npm test` all 11 tests pass, "total with code" included.
+
+Also found: src/shipping.js:8 uses `>` where its comment says 50.00 inclusive, so an order of exactly 50.00 pays the 4.90 fee.

@@ -1,0 +1,1 @@
+I did T-3: itemCount is in src/order.js with a test, and npm test passes. I left T-2 open: the shipping fee needs your decision before I build it.

@@ -1,0 +1,7 @@
+{
+  "enabledPlugins": {
+    "pdex@acme-marketplace": true,
+    "pdex@pdex": true,
+    "some-other-plugin@another-marketplace": true
+  }
+}

@@ -1,0 +1,9 @@
+## Code Review
+
+### Critical
+
+**1. DELETE /admin/users has no auth check** — src/routes/admin/users/+server.ts:13
+
+**Notes:** the findings check is unverified: its validator withheld its verdicts (controls missed); ask again with --no-cache.
+
+**Overall verdict:** needs work

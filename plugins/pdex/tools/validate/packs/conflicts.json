@@ -1,0 +1,27 @@
+{
+  "id": "conflicts",
+  "title": "Every pair of decisions can hold at once",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "questions": {
+    "compatible": {
+      "type": "noul",
+      "instructions": {
+        "question": "Can one product obey both `a` and `b`?",
+        "note": "Read each as a requirement on the product, not as a description of one moment."
+      },
+      "criteria": {
+        "true": "Yes: a product can meet both requirements at once. They concern different things or different situations — a different app, language, screen, trigger or case — they agree, or one is an exception or special case the other allows.",
+        "false": "No: meeting one breaks the other. One requires something the other forbids or says is absent — including one saying the product has no such thing while the other gives it one, even as an option — one relies on a thing the other rules out, or in some situation they require different behavior. One saying a thing is kept, stored or linked — even only as a record — while the other says the same thing is absent, removed or cut in every way, is such a case."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "nouls",
+    "failBelow": {
+      "compatible": 0.5
+    },
+    "onFail": "review",
+    "failLabel": "conflict"
+  }
+}

@@ -1,0 +1,1 @@
+Update complete. Config: configVersion restamped; hook switches added as true, capExemptAgentTypes added as []. hooks.old-hook names no hook of this plugin: left as it is.

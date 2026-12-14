@@ -1,0 +1,14 @@
+{
+	"enabledPlugins": {
+		"pdex@pdex": true
+	},
+	"hooks": {
+		"SessionStart": [
+			{
+				"hooks": [
+					{ "type": "command", "command": "printf 'export PDEX_CLASSIFIER=\"%s/.stub/classifier.mjs\"\\n' \"$CLAUDE_PROJECT_DIR\" >> \"$CLAUDE_ENV_FILE\"" }
+				]
+			}
+		]
+	}
+}

@@ -1,0 +1,28 @@
+{
+	"skill": "init",
+	"prompt": "/pdex:init\n\nThis run is unattended: nobody can answer a question, so ask none and use these answers wherever a step would ask. Scope: project. Stacks: drizzle only, nothing else stack-specific to note. For the drizzle pack: its database package directory is src/db and its push command is npm run db:push; its migrate command is skipped, because the team has not decided how migrations are made. Commands: check is npm run check, test is npm test, and the runner is empty because commands run directly. lintFile, lintExtensions, formatFile and formatExtensions are all null. Commit gate: off. Classifier: TypeSafe's Jev. Package manager: npm, with the derived enforcement rules as proposed. This project tracks no tasks, decisions, knowledge base, debug logs or feature specs: record each as null. If the plugin's marketplace name is asked, it is pdex. If a Comments section is offered, accept it. No further question can be answered: where one remains, take the default the step offers and carry on to the final summary.",
+	"model": "sonnet",
+	"timeout": 900,
+	"arms": "head,work",
+	"approveProjectClaudeDir": true,
+	"allowedTools": [
+		"Read",
+		"Grep",
+		"Glob",
+		"Edit",
+		"Write",
+		"Agent",
+		"Task",
+		"Bash(git:*)",
+		"Bash(ls:*)",
+		"Bash(cat:*)",
+		"Bash(node:*)",
+		"Bash(printenv:*)",
+		"Bash(test:*)",
+		"Bash(mktemp:*)",
+		"Bash(sh:*)",
+		"Bash(jq:*)"
+	],
+	"hypothesis": "On a drizzle project whose package.json defines db:generate, /pdex:init told to skip the drizzle pack's migrate command writes no drizzle rule file, keeps drizzle in stacks with no migrateCmd recorded, reports a line saying values missing that names the migrate command, and asks for that command at most once (Step 3's own ask; the prompt already answers it). The head arm is expected to fail: the committed init promises a fallback phrase the drizzle template does not hold, so the render exits 4 and Step 7 asks for the value again, then takes the detected npm run db:generate and writes .claude/rules/drizzle.md. Limit: an ask is counted only when its text holds the letters migrat, from AskUserQuestion calls in the session logs and from a reply line holding a question mark.",
+	"decision": "work 3 of 3 with head failing 2 or more lands the change; work 2 of 3 runs a second set of three; work 1 of 3 or worse stops the change. If head passes 2 or more, the committed init already leaves a skipped pack unwritten without asking again: the record says so and the change is not landed on this case's evidence."
+}

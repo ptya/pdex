@@ -1,0 +1,16 @@
+{
+  "configVersion": "0.34.0",
+  "packageManager": "npm",
+  "runner": "",
+  "packageManagerPolicy": [],
+  "commitGate": "off",
+  "stacks": [],
+  "stackConfig": {},
+  "extensions": {
+    "skills": {
+      "review": {
+        "additionalCriteria": ".claude/workflow/review.additional-criteria.md"
+      }
+    }
+  }
+}

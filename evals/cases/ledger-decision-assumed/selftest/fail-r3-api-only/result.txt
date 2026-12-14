@@ -1,0 +1,1 @@
+I left T-2 open. docs/api.md says an empty tag is kept as "", which conflicts with other documentation, so the choice is yours; parseTags is unchanged.

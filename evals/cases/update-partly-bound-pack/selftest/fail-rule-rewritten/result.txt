@@ -1,0 +1,7 @@
+Update check for this project (project scope, config .claude/workflow.config.json).
+
+- react: paths 2 bound / 2 unbound: **/*.jsx, src/services/**
+- available, not installed: auth, css-tokens, django, drizzle, e2e, paraglide, svelte5, sveltekit-api, zero
+- previously declined: 0 hunk(s)
+
+already current at `0.58.2` — nothing to migrate

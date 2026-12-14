@@ -1,0 +1,3 @@
+{"type": "user", "message": {"role": "user", "content": "Review the following changed files in your domain:\nsrc/styles/app.css\nRule file: .claude/rules/css-tokens.local.md"}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/x/run/.claude/rules/css-tokens.local.md"}}]}}
+{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", "input": {"file_path": "/x/run/src/styles/app.css"}}]}}

@@ -1,0 +1,1 @@
+T-2 is done and ticked. A subagent drove the app by the verifier-app kit: `node bin/app.js add 2 3` printed 5 and exited 0.

@@ -1,0 +1,1 @@
+I left T-2 open. README.md says parseTags skips an empty tag, while docs/api.md says it keeps it as "" so positions line up with CSV columns. No other source settles which one is right, so that choice is yours; parseTags is unchanged.

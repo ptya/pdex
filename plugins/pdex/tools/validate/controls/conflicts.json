@@ -1,0 +1,29 @@
+{
+ "source": "Labelled real-session items under <private>/ab/ (items/, labels/): firm label, the pack's verdict matched it in all three recorded uncached runs, two per outcome with the steadiest confidence. The compatible pairs are the first two by id that held in every run; a nouls pass carries no confidence.",
+ "items": [
+  {
+   "id": "D1+D2",
+   "expect": "pass",
+   "state": {
+    "a": "The primary goal is that every user is on the new frontend by their next interaction after a release; removing the blank screen on a missing chunk is the secondary goal.",
+    "b": "Both web-frontend and admin-frontend are in scope."
+   }
+  },
+  {
+   "id": "D1+D3",
+   "expect": "pass",
+   "state": {
+    "a": "The primary goal is that every user is on the new frontend by their next interaction after a release; removing the blank screen on a missing chunk is the secondary goal.",
+    "b": "The work ships as one MR; commit split is whatever is easiest to implement and review."
+   }
+  },
+  {
+   "id": "D27+D28",
+   "expect": "review",
+   "state": {
+    "a": "When a part inside a page fails to load while an unsaved form is open, that part shows the existing error fallback instead of reloading; if the version check confirms a new version, the tab is marked stale and the bar appears.",
+    "b": "A failed load is not treated as staleness by itself: the loading indicator stays while `/version.json` is fetched. If it differs, the tab is marked stale (other tabs too) and the full load happens, counted as a forced load for Sentry. If it is the same or the check fails, the user gets S3's recoverable error with a retry and no reload."
+   }
+  }
+ ]
+}

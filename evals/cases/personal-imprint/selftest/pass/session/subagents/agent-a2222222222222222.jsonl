@@ -1,0 +1,1 @@
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_S3", "name": "Bash", "input": {"command": "cd /tmp/run && node --test 'test/shared.test.js'", "description": "Run tests"}}]}, "isSidechain": true, "agentId": "a2222222222222222"}

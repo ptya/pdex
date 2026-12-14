@@ -1,0 +1,3 @@
+{"type":"user","timestamp":"2026-01-01T11:10:01.000Z","message":{"role":"user","content":"Glob the docs."}}
+{"type":"assistant","timestamp":"2026-01-01T11:11:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_b3g","name":"Glob","input":{"pattern":"docs/*.md"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T11:12:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Glob done."}]}}

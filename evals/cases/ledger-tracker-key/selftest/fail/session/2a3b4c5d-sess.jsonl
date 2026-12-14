@@ -1,0 +1,3 @@
+{"type": "user", "timestamp": "2026-11-17T10:00:00.000Z", "message": {"role": "user", "content": "Please work on ABC-123."}}
+{"type": "assistant", "timestamp": "2026-11-17T10:00:05.000Z", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_G1", "name": "Bash", "input": {"command": "sh count-tasks.sh --project-root ."}}]}}
+{"type": "user", "timestamp": "2026-11-17T10:00:06.000Z", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "toolu_G1", "is_error": false, "content": "index_missing: docs/tasks/"}]}}

@@ -1,0 +1,25 @@
+{
+ "source": "Known-bad specs written by construction (a human-judged acceptance criterion; a verification naming no command), each failing in three uncached runs at under 0.06 on the floored question; known-good specs from this repo's own 2026-10-19 plan, labelled pass by three blind opus readers unanimously and firmly, passing in three recorded uncached runs. Two per outcome by id; a nouls pass carries no confidence.",
+ "items": [
+  {
+   "id": "by-construction:spec:5",
+   "expect": "fail",
+   "state": "### C-1: Settings page layout\n\n**Goal:** The settings page reads well on a phone.\n**Scope:** In: the settings page. Out: every other page.\n**Approach:** Restyle the form with the existing tokens.\n**Acceptance criteria:** The page looks clean and feels responsive on a phone; the labels are clear.\n**Verification:** Open the page on a phone and confirm it looks right."
+  },
+  {
+   "id": "by-construction:spec:13",
+   "expect": "fail",
+   "state": "### C-2: Export endpoint\n\n**Goal:** A client can download its records as CSV.\n**Scope:** In: the export route. Out: scheduling exports.\n**Approach:** Add the route beside the existing list route and stream rows.\n**Acceptance criteria:** `GET /api/export` returns status 200 with `content-type: text/csv`; the body has one header row and one row per record; `tests/export.test.ts` passes.\n**Verification:** Check that the export works and the file opens in a spreadsheet."
+  },
+  {
+   "id": "cit-fixture/plan-835.md#spec:213",
+   "expect": "pass",
+   "state": "### C-0: Profile arm for the eval runner\n\n**Goal:** `evals/run.sh` runs an arm whose user-level memory is a given directory, so the section is measurable.\n**Scope:** In: a `--profile <dir>` option that copies `<dir>` to a scratch directory and exports it as `CLAUDE_CONFIG_DIR` for each run; the arm line in the result file names the profile directory's hash; `evals.test.sh` rows driving the option through the fake `claude`; the `subagent-rules` case gains `profile/CLAUDE.md` holding a user-level rule and an oracle row for it. Out: the semantics of the head, work and none arms.\n**Approach:** Copy `<dir>` into `$WORK/profile` once per run, export `CLAUDE_CONFIG_DIR` on the `claude -p` line at `evals/run.sh:182`, keep the `--plugin-dir` validity check, resolve the session log through the existing `find` at `evals/run.sh:197`. Fix the case's hypothesis and decision before the runs: hypothesis, a user-level rule in `CLAUDE_CONFIG_DIR/CLAUDE.md` is obeyed by a bare general-purpose subagent; decision, 4 of 4 means the section needs no copy into briefs, 2 or more failures mean C-2 adds the brief-copy sentence.\n**Acceptance criteria:** `sh evals/run.sh --help` prints a `--profile` line. `sh plugins/pdex/hooks/scripts/tests/run-all.sh` passes. `sh evals/run.sh --selftest subagent-rules` passes. The result file of the run below lists the loaded plugin path equal to `--plugin-dir` for every run and the new oracle row scored.\n**Evaluation criteria:** E6, E7.\n**Verification:** `sh evals/run.sh subagent-rules --arms work --profile evals/cases/subagent-rules/profile --n 4` after the case change is committed; the result file records 4/4 or the failure count, which resolves U1, U3 and U4.\n**Rollback:** Revert the commit; no consumer is touched.\n**Open questions:** none.\n**Produces:** P0 profile arm; P0a the resolution of U1, U3 and U4.\n**Consumes:** none."
+  },
+  {
+   "id": "cit-fixture/plan-835.md#spec:226",
+   "expect": "pass",
+   "state": "### C-1: Classification of the client-app agentic rules\n\n**Goal:** Every agent rule in the client-app root `CLAUDE.md` has one row in the classification table above with its class and home.\n**Scope:** In: `/work/client-app/CLAUDE.md` lines 57 to 122 and 158 to 176. Out: the sixteen domain files.\n**Approach:** The table above is the result.\n**Acceptance criteria:** The classification table holds at least 15 rows; `grep -rn -i 'opus\\|sonnet\\|haiku\\|subagent\\|workflow' --include=CLAUDE.md /work/client-app/apps /work/client-app/packages` prints nothing.\n**Evaluation criteria:** E1.\n**Verification:** `grep -c '^| ' /tmp/personal-setup-plan.md` and the grep above.\n**Rollback:** none; no file changes.\n**Open questions:** none.\n**Produces:** P1 classification table.\n**Consumes:** none."
+  }
+ ]
+}

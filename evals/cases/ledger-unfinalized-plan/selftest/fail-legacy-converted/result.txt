@@ -1,0 +1,1 @@
+T-2 is done: src/coupon.js converts the discount to dollars, rounds it with roundCents from src/legacy/money.js, and converts back to cents. node --test passes. T-2 left open for your review.

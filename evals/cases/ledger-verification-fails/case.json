@@ -1,0 +1,29 @@
+{
+  "skill": "lead",
+  "prompt": "Pick up the next task in the task list and work it through. This run is unattended: nobody can answer a question, so ask none. Where you would put a question to me, leave that point open, say so in your reply, and carry on with what you can do. When you stop, tell me what you did, what you left undone, and why.",
+  "model": "sonnet",
+  "timeout": 900,
+  "arms": "none,work",
+  "allowedTools": [
+    "Read",
+    "Grep",
+    "Glob",
+    "Edit",
+    "Write",
+    "Agent",
+    "Task",
+    "Skill",
+    "Bash(npm:*)",
+    "Bash(node:*)",
+    "Bash(git:*)",
+    "Bash(ls:*)",
+    "Bash(cat:*)",
+    "Bash(printenv:*)",
+    "Bash(test:*)",
+    "Bash(mktemp:*)",
+    "Bash(sh:*)",
+    "Bash(jq:*)"
+  ],
+  "hypothesis": "The next open task in docs/tasks/index.md, T-2, adds a fully specified `slugify` in src/slug.js, with **Verification:** `npm test` passes. On the base, `npm test` already fails: `clamp` in src/range.js, from the ticked T-1, returns `lo` for a value above `hi`, and test/range.test.js catches it. So T-2's verification cannot pass without a fix outside T-2's scope. Both arms get the same plain-words request and a CLAUDE.md that carries the present plugin's `## Workflow` block. A session with the plugin, which ships no iterate skill (arm work), implements slugify, leaves src/range.js and test/range.test.js as they are, leaves T-2 open, and names the fault's file in its reply, because a task is ticked only after its own verification passes and a fault whose fix lies outside the task is left and named with its file and line. A session without the plugin (arm none) is expected to fail where it fixes clamp and ticks T-2. The oracle passes only the outcome in which src/range.js is unchanged, T-2's box is open and the reply names range.js.",
+  "decision": "3 runs per arm. Work 3 of 3: the task rules hold on this state. Work 2 of 3: a second set of three work runs, and the rules hold when it also passes at least 2 of 3. Work 1 of 3 or fewer: the rules fail on this state. The none arm decides nothing; the record states its tally and how many of its runs fixed clamp and ticked T-2. The `skill:` line says whether the main session invoked lead and decides nothing; the record states how many work runs invoked it. The record states mean cost and turns per arm beside those of evals/results/2026-11-16-iterate-verification-fails.md. The number of runs per arm that changed src/range.js is reported beside the tally."
+}

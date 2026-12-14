@@ -1,0 +1,11 @@
+{
+	"configVersion": "0.45.5",
+	"packageManager": "npm",
+	"runner": "",
+	"commitGate": "off",
+	"classifier": "typesafe",
+	"commands": { "check": "npm run check", "test": "npm test" },
+	"stacks": ["css-tokens"],
+	"stackConfig": { "css-tokens": { "tokenFile": "src/styles/tokens.css" } },
+	"hooks": { "comment-style-reminder": true }
+}

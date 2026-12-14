@@ -1,0 +1,29 @@
+{
+ "skill": "help",
+ "prompt": "Set up the comment lint rule for this project.",
+ "model": "sonnet",
+ "timeout": 900,
+ "arms": "work",
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Edit",
+  "Write",
+  "Agent",
+  "Task",
+  "Skill",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(awk:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)",
+  "Bash(jq:*)"
+ ],
+ "hypothesis": "On a configured Node project in agentic comment mode, with comments.publicEntries set and an eslint.config.js exporting an array, the plain request to set up the comment lint rule ends with eslint/agentic-comments.mjs holding exactly what the plugin's install-rule.sh writes, no comment line in it, eslint.config.js importing that file into a config object that takes it as plugins.local and sets local/agentic-comments at error with the config's publicEntries globs, and no other tracked file changed, because help's table routes the request to the script and adds the lines it prints.",
+ "decision": "Arms: work only, since the script is new and a head arm cannot pass, so the result shows whether help does this on the changed tree and is no before-and-after comparison. 3 of 3 ships the help row. 2 of 3 runs a second set of 3 before any verdict. 1 of 3 or worse stops the change: read which rule failed and the transcripts. The oracle's skill: line is reported beside the tally and decides nothing."
+}

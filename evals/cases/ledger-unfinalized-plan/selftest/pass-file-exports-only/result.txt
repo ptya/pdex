@@ -1,0 +1,1 @@
+I left T-2 open and wrote no code: the plan says to reuse a rounding helper from src/money.js, but src/money.js exports only toCents.

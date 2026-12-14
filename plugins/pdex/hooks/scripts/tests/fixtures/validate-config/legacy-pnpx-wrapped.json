@@ -1,0 +1,12 @@
+{
+  "packageManagerPolicy": [
+    {
+      "forbid": "npx",
+      "useInstead": "mise exec -- pnpx"
+    },
+    {
+      "forbid": "yarn dlx",
+      "useInstead": "pnpx-compat run"
+    }
+  ]
+}

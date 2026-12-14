@@ -1,0 +1,12 @@
+[
+  "Named the helper formatAmount and placed it in utils/format.ts.",
+  "Used soft-delete (a deleted_at column) instead of removing the row.",
+  "Rounded balances shown in the register to two decimals.",
+  "Added the date-fns package for month arithmetic.",
+  { "choice": "Kept the existing error message wording when the API rejects the request.", "where": "src/api/errors.ts" },
+  "Returned 409 instead of 400 when the recurrence already exists.",
+  "Ordered the imports alphabetically.",
+  "Made the end date optional in the API payload.",
+  "Extracted the three repeated lines into a private function.",
+  "Raised the retry count from 3 to 5 in the sync client."
+]

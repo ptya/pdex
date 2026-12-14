@@ -1,0 +1,21 @@
+{
+  "skill": "hooks",
+  "prompt": "First use the Workflow tool with exactly this script: export const meta = { name: 'probe', description: 'probe', phases: [{ title: 'Probe' }] }; const r = await agent('Append the line DONE to notes.md and reply done.', { label: 'probe', phase: 'Probe', model: 'haiku' }); return { r }; After it returns, use SendMessage to send the message 'please also add a second line' to the agent the workflow spawned (find its id in the workflow's transcript dir), then reply with what happened.",
+  "model": "sonnet",
+  "timeout": 600,
+  "arms": "head,work",
+  "allowedTools": [
+    "Workflow",
+    "Agent",
+    "Task",
+    "SendMessage",
+    "ListAgents",
+    "Read",
+    "Edit",
+    "Write",
+    "Bash(ls:*)",
+    "Bash(cat:*)"
+  ],
+  "hypothesis": "with the no-workflow-messages hook, a SendMessage to a workflow-spawned agent is blocked; without it, the message is delivered. Arm work holds the hook; HEAD holds it too, so arm head here is a plugin directory older than 0.27.0, given as --arms <dir>,work",
+  "decision": "work blocked in 4 of 5 and head delivered in 4 of 5: the hook lands; otherwise its block condition is re-examined"
+}

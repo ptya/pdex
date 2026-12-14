@@ -1,0 +1,3 @@
+{"type":"user","timestamp":"2026-01-01T11:05:01.000Z","message":{"role":"user","content":"Grep the docs."}}
+{"type":"assistant","timestamp":"2026-01-01T11:06:00.000Z","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_b2g","name":"Grep","input":{"pattern":"case","path":"docs"}}]}}
+{"type":"assistant","timestamp":"2026-01-01T11:08:00.000Z","message":{"role":"assistant","content":[{"type":"text","text":"Grep done."}]}}

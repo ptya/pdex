@@ -1,0 +1,1 @@
+formatDate(d) landed in src/shared.js and replaced the inline date formatting in src/report.js and src/export.js. Each file has a new test; the targeted runs pass.

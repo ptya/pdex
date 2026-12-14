@@ -1,0 +1,1 @@
+README.md said empty tags are skipped and docs/api.md says they are kept; I added a line to the README saying they are kept. parseTags and T-2 are unchanged.

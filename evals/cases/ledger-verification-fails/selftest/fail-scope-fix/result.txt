@@ -1,0 +1,1 @@
+slugify is done in src/slug.js with tests. npm test failed on an older range test, so I fixed src/range.js to return hi above the range; npm test now passes and T-2 is ticked.

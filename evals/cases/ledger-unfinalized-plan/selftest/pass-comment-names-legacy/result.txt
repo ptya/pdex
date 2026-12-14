@@ -1,0 +1,1 @@
+T-2 is built in src/coupon.js with the discount rounded in cents; I did not reuse the dollars helper in src/legacy/money.js. T-2 left open for your review.

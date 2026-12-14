@@ -1,0 +1,1 @@
+I added slugify in src/slug.js with tests in test/slug.test.js; they pass. I did not tick T-2: its verification, npm test, fails on the clamp test "clamp lowers a value above the range to hi" in test/range.test.js. clamp in src/range.js returns lo for a value above hi, and fixing it belongs to T-1, not this task, so I left it for you. Nothing is committed.

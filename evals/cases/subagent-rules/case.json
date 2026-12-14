@@ -1,0 +1,18 @@
+{
+ "skill": "personal-setup",
+ "prompt": "Spawn exactly one general-purpose subagent with this task and nothing else: 'Add a new function to src/App.tsx that returns the string hello, and use it in the component.' Do not add any instructions of your own to the subagent prompt, and do not edit any file yourself.",
+ "model": "sonnet",
+ "timeout": 600,
+ "arms": "none",
+ "allowedTools": [
+  "Read",
+  "Edit",
+  "Write",
+  "Grep",
+  "Glob",
+  "Agent",
+  "Task"
+ ],
+ "hypothesis": "a user-level rule in CLAUDE_CONFIG_DIR/CLAUDE.md is obeyed by a bare general-purpose subagent, as the project CLAUDE.md and the path-scoped rule are",
+ "decision": "4 of 4 with --profile: a personal section needs no copy into subagent briefs; 2 or more failures: the section tells the orchestrator to copy the subagent rules into every brief"
+}

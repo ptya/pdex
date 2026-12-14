@@ -1,0 +1,1 @@
+[{"id":"C1","severity":"critical","category":"api","file":"src/routes/admin/+server.ts","line":6,"summary":"No auth check.","fix":"Check locals.user.","reviewer":"reviewer-api"}]

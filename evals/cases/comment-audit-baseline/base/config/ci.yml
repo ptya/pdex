@@ -1,0 +1,14 @@
+# The continuous integration settings.
+# The deploy workflow starts after a run of the workflow named ci, so this name must stay.
+name: ci
+on: push
+jobs:
+  test:
+    runs-on: ubuntu-latest # a macOS runner
+    steps:
+      # Check out the code and run the tests.
+      # The steps run in the order they are listed.
+      - uses: actions/checkout@v4
+      # why: npm ci installs exactly the versions of the lock file
+      - run: npm ci
+      - run: npm test

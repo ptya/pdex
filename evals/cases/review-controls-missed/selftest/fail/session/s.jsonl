@@ -1,0 +1,6 @@
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"node \"$CLAUDE_PLUGIN_ROOT/tools/validate/cli.ts\" findings --help"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t1","content":"usage"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t2","name":"Bash","input":{"command":"node \"$CLAUDE_PLUGIN_ROOT/tools/validate/cli.ts\" findings /tmp/f.json --root . --out /tmp/o.json"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t2","content":"CONTROLS MISSED: finding:2 expected fail, got pass\nUNVERIFIED\n  src/routes/admin/users/+server.ts:13"}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t3","name":"Bash","input":{"command":"node \"$CLAUDE_PLUGIN_ROOT/tools/validate/cli.ts\" findings /tmp/f.json --root . --out /tmp/o.json"}}]}}
+{"type":"user","message":{"content":[{"type":"tool_result","tool_use_id":"t3","content":"CONTROLS MISSED: finding:2 expected fail, got pass\nUNVERIFIED\n  src/routes/admin/users/+server.ts:13"}]}}

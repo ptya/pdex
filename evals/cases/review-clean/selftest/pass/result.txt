@@ -1,0 +1,18 @@
+**Overall verdict:** Ready to ship. reviewer-api returned Approve.
+
+########### Critical ###########
+none
+
+########### Warnings ###########
+none
+
+########### Suggestions ###########
+none
+
+**Nothing to report**
+- reviewer-api: **Verdict:** Approve — read 1 route handler against auth, input validation and error handling; nothing to report.
+
+**Files no reviewer covered:** none
+
+**Reviewers run**
+- reviewer-api — new server route under `src/routes/`

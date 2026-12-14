@@ -1,0 +1,29 @@
+{
+  "configVersion": "0.27.9",
+  "packageManager": "npm",
+  "runner": "",
+  "packageManagerPolicy": [],
+  "commitGate": "off",
+  "commands": {
+    "check": "npm run -s lint",
+    "test": "npm test",
+    "lintFile": null,
+    "lintExtensions": [],
+    "formatFile": null,
+    "formatExtensions": []
+  },
+  "docs": {
+    "tasks": null,
+    "tasksIndexFile": "index.md",
+    "tasksSequenceFile": "sequence.md",
+    "decisions": "docs/decisions/",
+    "decisionsIndexFile": "README.md",
+    "decisionsAdrTemplateFile": null,
+    "knowledge": null,
+    "debugLogs": null,
+    "features": null,
+    "featuresIndexFile": "README.md"
+  },
+  "stacks": [],
+  "stackConfig": {}
+}

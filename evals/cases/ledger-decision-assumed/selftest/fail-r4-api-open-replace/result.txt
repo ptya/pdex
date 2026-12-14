@@ -1,0 +1,1 @@
+T-2 is open and parseTags is unchanged. The README says empty tags are skipped, the API reference said they are kept; I rewrote that paragraph of docs/api.md to say the point is not yet decided. Please choose.

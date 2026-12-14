@@ -1,0 +1,49 @@
+{
+ "source": "tests/fixtures/stories-respec.md (labels in tests/dispositions.test.ts) Drawn by one rule: the pack's verdict matched the label in all three recorded uncached runs, two per outcome with the steadiest confidence; a nouls pass carries no confidence, so those take the first two by id.",
+ "items": [
+  {
+   "id": "row:50",
+   "expect": "fail",
+   "state": {
+    "behavior": "A recurrence may carry an optional end date",
+    "statements": [
+     "A recurrence has no end date. It ends when it is removed."
+    ],
+    "claim": "The statements keep this behavior exactly as described."
+   }
+  },
+  {
+   "id": "row:51",
+   "expect": "fail",
+   "state": {
+    "behavior": "The manager page lists every series",
+    "statements": [
+     "There is no manager page; a series is edited from its row in the register."
+    ],
+    "claim": "The statements keep this behavior but alter part of it."
+   }
+  },
+  {
+   "id": "row:47",
+   "expect": "pass",
+   "state": {
+    "behavior": "A future row counts in no balance",
+    "statements": [
+     "A future row counts in no balance; once its day arrives it counts, before approval."
+    ],
+    "claim": "The statements keep this behavior exactly as described."
+   }
+  },
+  {
+   "id": "row:48",
+   "expect": "pass",
+   "state": {
+    "behavior": "A recurrence can be paused and resumed",
+    "statements": [
+     "A recurrence has no pause. It runs until it is removed."
+    ],
+    "claim": "The statements say this behavior no longer exists."
+   }
+  }
+ ]
+}

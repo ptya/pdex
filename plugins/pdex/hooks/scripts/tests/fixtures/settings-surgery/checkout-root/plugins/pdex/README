@@ -1,0 +1,2 @@
+Stands in for a checkout of the plugin repo: no plugins/cache/ segment, so resolution falls
+through to the enclosing marketplace manifest two levels above this plugin root.

@@ -1,0 +1,8 @@
+{
+	"configVersion": "0.12.0",
+	"docs": {
+		"tasks": "docs/tasks/",
+		"tasksIndexFile": "index.md",
+		"tasksSequenceFile": "sequence.md"
+	}
+}

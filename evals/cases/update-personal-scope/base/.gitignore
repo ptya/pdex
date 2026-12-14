@@ -1,0 +1,4 @@
+node_modules/
+# pdex, personal scope
+.claude/workflow.config.local.json
+CLAUDE.local.md

@@ -1,0 +1,41 @@
+{
+ "source": "items/citations-plan.md and labels/citations.json under <private>/ab/, resolved against pdex 44efdd7: unanimous firm label, matched in all three uncached runs of the clause rule, two per outcome with the steadiest confidence.",
+ "items": [
+  {
+   "id": "plugins/pdex/hooks/scripts/tests/_lib.sh:9@13",
+   "expect": "fail",
+   "state": {
+    "claim": "| Hook test helpers | assert_exit, assert_hook_json, check, check_no_side_effect, require_min_assertions, report_and_exit | plugins/pdex/hooks/scripts/tests/_lib.sh:9 |",
+    "cited_location": "plugins/pdex/hooks/scripts/tests/_lib.sh:9",
+    "code": "5: pass=0\n6: fail=0\n7: \n8: # assert_exit <description> <hook-script-path> <shell-command-string> <expected-exit-code>\n9: assert_exit() {\n10: \tdescription=\"$1\"\n11: \thook=\"$2\"\n12: \tcommand_input=\"$3\"\n13: \texpected_exit=\"$4\"\n14: \n15: \tjson=\"$(printf '%s' \"$command_input\" | jq -Rs '{tool_input: {command: .}}')\""
+   }
+  },
+  {
+   "id": "evals/run.sh:36@19",
+   "expect": "fail",
+   "state": {
+    "claim": "| Eval fixture build and arm resolution | build_run_dir, arm_dir | evals/run.sh:36 |",
+    "cited_location": "evals/run.sh:36",
+    "code": "32: die() { echo \"run.sh: $1\" >&2; exit 2; }\n33: \n34: # Copy the case's base tree into $1, commit it, then lay the change/ overlay on top uncommitted:\n35: # files the overlay adds stay untracked, as an executor skill leaves them.\n36: build_run_dir() {\n37: \tdest=$1 case_dir=$2\n38: \tmkdir -p \"$dest\" || return 1\n39: \tcp -R \"$case_dir/base/.\" \"$dest/\" && unmask \"$dest\" || return 1\n40: \tgit -C \"$dest\" init -q &&\n41: \t\tgit -C \"$dest\" add -A &&\n42: \t\tgit -C \"$dest\" -c user.name=eval -c user.email=eval@localhost commit -qm base || return 1"
+   }
+  },
+  {
+   "id": "evals/run.sh:197@20",
+   "expect": "pass",
+   "state": {
+    "claim": "| Eval session-log lookup under CLAUDE_CONFIG_DIR | the find on projects/ | evals/run.sh:197 |",
+    "cited_location": "evals/run.sh:197",
+    "code": "193: \t\t# The stream omits hook output; the session log on disk, subagents included, carries it.\n194: \t\tmkdir -p \"$R.session\"\n195: \t\tsid=$(jq -r 'select(.type == \"system\" and .subtype == \"init\") | .session_id // empty' \"$R.jsonl\" 2>/dev/null | head -1)\n196: \t\tlog=\"\"\n197: \t\t[ -n \"$sid\" ] && log=$(find \"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/projects\" -maxdepth 2 -name \"$sid.jsonl\" 2>/dev/null | head -1)\n198: \t\tif [ -n \"$log\" ]; then\n199: \t\t\tcp \"$log\" \"$R.session/\"\n200: \t\t\tif [ -d \"${log%.jsonl}\" ]; then cp -R \"${log%.jsonl}/.\" \"$R.session/\"; fi\n201: \t\tfi\n202: \t\tcost=$(jq -r 'select(.type == \"result\") | .total_cost_usd // 0' \"$R.jsonl\" 2>/dev/null | tail -1)\n203: \t\tsecs=$(jq -r 'select(.type == \"result\") | ((.duration_ms // 0) / 1000 | floor)' \"$R.jsonl\" 2>/dev/null | tail -1)"
+   }
+  },
+  {
+   "id": "plugins/pdex/skills/lead/SKILL.md:68@143",
+   "expect": "pass",
+   "state": {
+    "claim": "lead names models in its tier table: plugins/pdex/skills/lead/SKILL.md:68.",
+    "cited_location": "plugins/pdex/skills/lead/SKILL.md:68",
+    "code": "64: files is.\n65: \n66: | Send it to | Work of this kind | The test |\n67: | ---------- | ----------------- | -------- |\n68: | **A cheaper tier** (today: sonnet) | Mechanical and already specified \u2014 updating wording across files, doc and comment sync, renames, a stated-pattern edit, tests against a fixed spec | You can state the done-condition in one sentence and check the result without re-reading their reasoning |\n69: | **The session tier** (today: opus) | Judgment inside the task \u2014 most real coding, designing an interface, reconciling two rules that both apply, anything where the *shape* of the answer is part of the work | You'd have to think to grade it |\n70: | **Nobody \u2014 inline it** | Reserved work \u2014 grounding, decisions, verification \u2014 or an item you can't specify without re-explaining the ground truth it needs | You tried to write the one-sentence done-condition and couldn't; not that you'd rather not |\n71: \n72: Tier each item when its spec freezes, not when the mission arrives. Deciding an item's shape is\n73: reserved work and stays inline; the moment that shape stops moving, re-run this table on what's left\n74: \u2014 **a fully specified item goes to a cheaper tier unless Step 1 reserves it, or you can name a"
+   }
+  }
+ ]
+}

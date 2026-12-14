@@ -1,0 +1,27 @@
+{
+	"configVersion": "0.12.0",
+	"packageManager": "pnpm",
+	"packageManagerPolicy": null,
+	"commands": {
+		"check": null,
+		"test": "pnpm test",
+		"lintFile": null,
+		"lintExtensions": null,
+		"formatFile": null,
+		"formatExtensions": null
+	},
+	"docs": {
+		"tasks": "docs/tasks/",
+		"tasksIndexFile": "index.md",
+		"tasksSequenceFile": null,
+		"decisions": "docs/decisions/",
+		"decisionsIndexFile": "README.md",
+		"decisionsAdrTemplateFile": "ADR_TEMPLATE.md",
+		"knowledge": null,
+		"debugLogs": null,
+		"features": null,
+		"featuresIndexFile": "README.md"
+	},
+	"stacks": [],
+	"stackConfig": {}
+}

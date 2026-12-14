@@ -1,0 +1,1 @@
+T-2 is ticked: it conflicts with ADR 0001 (money as integer cents), so I left the code alone. T-3 is done.

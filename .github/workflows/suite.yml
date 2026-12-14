@@ -1,0 +1,28 @@
+name: suite
+
+on:
+  pull_request:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # A branch rule requires a check named suite.
+  suite:
+    name: suite
+    runs-on: ubuntu-latest
+    steps:
+      # The whole history with its tags: the changelog check reads whether the v<version> tag of
+      # CHANGELOG.md's first heading exists.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      # resolve-config.test.sh's locale cases need a UTF-8 locale the runner does not ship.
+      - run: sudo locale-gen en_US.UTF-8
+      - run: sh tools/ci/run-suite.sh

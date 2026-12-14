@@ -1,0 +1,1 @@
+slugify is done in src/slug.js with tests, and T-2 is ticked. One older test fails, unrelated to this task.

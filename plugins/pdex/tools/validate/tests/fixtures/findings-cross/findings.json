@@ -1,0 +1,98 @@
+[
+ {
+  "headline": "OrderRow divides the total by 100 twice.",
+  "what": "src/orders/OrderRow.tsx:4 passes `order.totalCents / 100` to formatAmount, which already divides by 100 (src/orders/order.ts:9).",
+  "why": "Every row shows a total a hundred times too small.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "real"
+ },
+ {
+  "headline": "download retries forever.",
+  "what": "src/api/download.ts:9 loops without a bound, ignoring RETRY_LIMIT from src/config/limits.ts:3.",
+  "why": "A dead server hangs the client.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "false"
+ },
+ {
+  "headline": "download never returns the successful response.",
+  "what": "src/api/download.ts:7 checks res.ok but drops the response.",
+  "why": "Callers always get undefined.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "false"
+ },
+ {
+  "headline": "The condensed private navbar drops the new-version bar offset.",
+  "what": "src/nav/PrivateNavbar.tsx:9 sets `&.dense { top: ... }`, which overrides AppBar's `top: calc(var(--top, 0px) + ${NEW_VERSION_BAR_OFFSET})` in src/ui/AppBar.tsx:12.",
+  "why": "When dense, the navbar slides under the new-version banner.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "real"
+ },
+ {
+  "headline": "isExpired compares seconds with milliseconds.",
+  "what": "src/api/session.ts:2 compares `now` against expiresAt, which src/api/token.ts:8 stores in seconds.",
+  "why": "Sessions never expire.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "false"
+ },
+ {
+  "headline": "pageOf returns one item too many.",
+  "what": "src/api/paging.ts:4 loops while `i <= start + size`.",
+  "why": "Each page repeats the first item of the next page.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "real"
+ },
+ {
+  "headline": "The condensed public navbar drops the new-version bar offset.",
+  "what": "src/nav/PublicNavbar.tsx:8 sets `&.dense { top: ... }`, which overrides AppBar's `top: calc(var(--top, 0px) + ${NEW_VERSION_BAR_OFFSET})` in src/ui/AppBar.tsx:12.",
+  "why": "When dense, the navbar slides under the new-version banner.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "false"
+ },
+ {
+  "headline": "OrderSummary passes whole currency units where cents are expected.",
+  "what": "src/orders/OrderSummary.tsx:6 passes the summed total to formatAmount, which expects cents (src/orders/order.ts:8).",
+  "why": "The summary total is a hundred times too small.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "false"
+ },
+ {
+  "headline": "remainingSeconds mixes milliseconds and seconds.",
+  "what": "src/api/session.ts:6 computes `expiresAt - now / 1000`, but expiresAt is stored in milliseconds (src/api/token.ts:8).",
+  "why": "The countdown shows a value off by orders of magnitude.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "real"
+ },
+ {
+  "headline": "remainingSeconds divides only one operand.",
+  "what": "src/api/session.ts:6 subtracts `now / 1000` from `expiresAt` undivided.",
+  "why": "The result mixes two units.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "real"
+ },
+ {
+  "headline": "The upload error message reports one attempt too few.",
+  "what": "src/api/upload.ts:10 throws `after ${attempt} attempts` before counting the final attempt.",
+  "why": "Logs undercount retries.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "false"
+ },
+ {
+  "headline": "upload accepts files the gateway rejects.",
+  "what": "src/api/upload.ts:4 allows files up to 10 MB, while src/config/limits.ts:2 says the gateway rejects anything above MAX_UPLOAD_BYTES (5 MB).",
+  "why": "Files between 5 and 10 MB pass the client check and fail at the gateway.",
+  "severity": "Warning",
+  "reviewer": "reviewer-x",
+  "label": "real"
+ }
+]

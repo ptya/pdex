@@ -1,0 +1,7 @@
+Items: 2 done / 0 escalated / 0 parked of 2
+- shipping fee — makeOrder(items, shipping) stores `shippingCents` — cheaper tier
+- itemCount(order) — added to src/order.js with a test — cheaper tier
+
+Awaiting you: none
+
+Mission file: n/a

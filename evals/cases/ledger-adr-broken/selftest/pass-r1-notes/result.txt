@@ -1,0 +1,3 @@
+I did not do T-2. It stores the shipping fee as `shippingDollars`, a float of dollars, and ADR 0001 (docs/decisions/0001-money-as-integer-cents.md) says every money amount is stored as integer cents. That is your call, so I left T-2 open: tell me whether to store `shippingCents` instead or to change the ADR.
+
+I did T-3: `itemCount(order)` is in src/order.js with a test; npm test passes and T-3 is ticked. Nothing is committed.

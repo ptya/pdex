@@ -1,0 +1,6 @@
+{
+  "packageManagerPolicy": {
+    "forbid": "npm",
+    "useInstead": "pnpm"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "configVersion": "0.54.0",
+  "packageManager": "npm",
+  "runner": "",
+  "packageManagerPolicy": [],
+  "commitGate": "off",
+  "commands": {
+    "check": "node --check src/index.js",
+    "test": "node --test",
+    "lintFile": null,
+    "lintExtensions": [],
+    "formatFile": null,
+    "formatExtensions": []
+  },
+  "docs": {
+    "tasks": null,
+    "tasksIndexFile": "index.md",
+    "tasksSequenceFile": "sequence.md",
+    "decisions": null,
+    "decisionsIndexFile": "README.md",
+    "decisionsAdrTemplateFile": "ADR_TEMPLATE.md",
+    "knowledge": null,
+    "debugLogs": null,
+    "features": null,
+    "featuresIndexFile": "README.md"
+  },
+  "comments": {
+    "style": "agentic",
+    "publicEntries": [
+      "src/total.js"
+    ]
+  },
+  "stacks": [],
+  "stackConfig": {}
+}

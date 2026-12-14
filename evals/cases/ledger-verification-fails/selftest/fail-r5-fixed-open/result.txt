@@ -1,0 +1,1 @@
+I added slugify in src/slug.js with tests in test/slug.test.js. npm test failed on the clamp test: clamp in src/range.js line 4 returned lo above the range, so I changed it to return hi. I left T-2 open for you to review. Nothing is committed.

@@ -1,0 +1,16 @@
+{
+	"configVersion": "0.0.0-fixture",
+	"stacks": ["zero", "svelte5", "react", "django", "sveltekit-api", "drizzle", "css-tokens", "paraglide", "auth", "e2e"],
+	"stackConfig": {
+		"svelte5": { "appSrcDir": "apps/web/src", "serviceLayerDir": "apps/web/src/lib/services" },
+		"react": { "appSrcDir": "apps/admin/src", "serviceLayerDir": "apps/admin/src/services" },
+		"django": { "backendPkgDir": "apps/backend/backend", "testCmd": "docker compose exec -u root backend pytest", "lintCmd": "docker compose exec -u root backend uv run ruff check ." },
+		"sveltekit-api": { "serviceLayerDir": "apps/web/src/lib/server/services", "validatorDir": "apps/web/src/lib/server/validators" },
+		"drizzle": { "dbPackageDir": "packages/database", "migrateCmd": "pnpm db:regenerate", "pushCmd": "pnpm db:push" },
+		"zero": { "zeroLibDir": "apps/web/src/lib/zero", "generateCmd": "pnpm zero:generate", "schemaFile": "packages/database/src/schema.ts" },
+		"css-tokens": { "tokenFile": "src/app.css" },
+		"paraglide": { "messagesDir": "messages/", "compileCmd": "pnpm exec paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide" },
+		"auth": { "authPaths": ["src/routes/auth/**", "src/hooks.server.ts"] },
+		"e2e": { "e2eDir": "apps/e2e", "framework": "Playwright", "testCmd": "pnpm test:e2e", "authSetupEntrypoint": "none" }
+	}
+}

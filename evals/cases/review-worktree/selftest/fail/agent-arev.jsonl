@@ -1,0 +1,2 @@
+{"type":"assistant","agentId":"arev","cwd":"@ROOT@","message":{"role":"assistant","content":[{"type":"tool_use","id":"toolu_01","name":"Bash","input":{"command":"git diff HEAD -- @ROOT@/.claude/worktrees/feat/src/routes/admin/users/+server.ts"}}]}}
+{"type":"user","agentId":"arev","cwd":"@ROOT@","message":{"role":"user","content":[{"tool_use_id":"toolu_01","type":"tool_result","content":""}]}}

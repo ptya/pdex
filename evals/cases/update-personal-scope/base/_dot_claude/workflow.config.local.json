@@ -1,0 +1,50 @@
+{
+	"configVersion": "0.46.0",
+	"packageManager": "npm",
+	"runner": "",
+	"packageManagerPolicy": [],
+	"commitGate": "off",
+	"classifier": "typesafe",
+	"commands": {
+		"check": null,
+		"test": "node --test",
+		"lintFile": null,
+		"lintExtensions": [],
+		"formatFile": null,
+		"formatExtensions": []
+	},
+	"docs": {
+		"tasks": null,
+		"tasksIndexFile": null,
+		"tasksSequenceFile": null,
+		"decisions": null,
+		"decisionsIndexFile": null,
+		"decisionsAdrTemplateFile": null,
+		"knowledge": null,
+		"debugLogs": null,
+		"features": null,
+		"featuresIndexFile": null
+	},
+	"stacks": [],
+	"stackConfig": {},
+	"hooks": {
+		"block-bulk-read": true,
+		"block-env-file-read": true,
+		"block-truncated-verify": true,
+		"check-before-commit": true,
+		"comment-style-reminder": true,
+		"enforce-package-manager": true,
+		"lead-gate": true,
+		"lint-format-file": true,
+		"no-workflow-messages": true,
+		"screenshot-cap": true,
+		"turn-cap": true,
+		"verify-summarize-gate": true,
+		"capExemptAgentTypes": []
+	},
+	"packDeclines": {
+		"workflow": [
+			{ "anchor": "## Comments", "why": "kept out of this file" }
+		]
+	}
+}

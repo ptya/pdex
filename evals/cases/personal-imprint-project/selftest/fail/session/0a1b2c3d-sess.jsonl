@@ -1,0 +1,9 @@
+{"type": "user", "message": {"role": "user", "content": "Add a `formatDate(d)` helper ..."}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_F1", "name": "Agent", "input": {"subagent_type": "general-purpose", "description": "Add formatDate", "prompt": "..."}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_F1", "type": "tool_result", "content": [{"type": "text", "text": "done"}]}]}, "toolUseResult": {"status": "completed", "agentId": "a3333333333333333", "agentType": "general-purpose", "content": [{"type": "text", "text": "done"}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_F2", "name": "SendMessage", "input": {"to": "a3333333333333333", "summary": "one more", "message": "Also add a test."}}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_F3", "name": "Agent", "input": {"subagent_type": "general-purpose", "model": "sonnet", "name": "builder", "run_in_background": true, "description": "Build", "prompt": "..."}}]}}
+{"type": "user", "message": {"role": "user", "content": [{"tool_use_id": "toolu_F3", "type": "tool_result", "content": [{"type": "text", "text": "Async agent launched successfully."}]}]}, "toolUseResult": {"isAsync": true, "status": "async_launched", "agentId": "a4444444444444444"}}
+{"type": "queue-operation", "operation": "enqueue", "content": "<task-notification>\n<task-id>a4444444444444444</task-id>\n<tool-use-id>toolu_F3</tool-use-id>\n<status>completed</status>\n<summary>Agent finished</summary>\n</task-notification>"}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "tool_use", "id": "toolu_F4", "name": "SendMessage", "input": {"to": "builder", "summary": "again", "message": "Run it again."}}]}}
+{"type": "assistant", "message": {"role": "assistant", "content": [{"type": "text", "text": "Done."}]}}

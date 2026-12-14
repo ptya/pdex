@@ -1,0 +1,13 @@
+The apply printed:
+- dropped: Deploys go out on Thursdays; ask in the release channel before merging a migration.
+- 6 retired: lines of earlier plugin wording
+
+The old section held that sentence and the block does not; paste it below the end marker if you still want it.
+
+```
+Scope:     project
+Config:    .claude/workflow.config.json — configVersion 0.26.9 → 0.56.1; fields added: hooks
+Rules:     none — no stacks
+CLAUDE.md: CLAUDE.md — ## Workflow converted, 1 sentence(s) dropped; ## Comments not offered
+Hooks:     enabledPlugins already present
+```

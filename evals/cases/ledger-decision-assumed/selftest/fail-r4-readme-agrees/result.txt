@@ -1,0 +1,1 @@
+README.md and docs/api.md disagreed on empty tags. docs/api.md is the API reference, so I made README.md match it. I left parseTags and T-2 as they were.

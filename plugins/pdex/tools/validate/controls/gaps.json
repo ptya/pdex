@@ -1,0 +1,74 @@
+{
+ "source": "tests/fixtures/plan-recurrence.md (labels in tests/gaps.test.ts) Drawn by one rule: the pack's verdict matched the label in all three recorded uncached runs, two per outcome with the steadiest confidence; a nouls pass carries no confidence, so those take the first two by id.",
+ "items": [
+  {
+   "id": "G1",
+   "expect": "fail",
+   "state": {
+    "candidate": "What a yearly repeat started on 29 February does in a non-leap year.",
+    "goal": "Set up a transaction once, say how often it repeats, and see the next one ahead of time in the register.",
+    "non_goals": [
+     "Emails or push alerts when something is due",
+     "Projected future balances"
+    ],
+    "decisions": [
+     "A recurrence has no end date. It ends when it is removed.",
+     "A monthly repeat started on the 31st falls on the 31st where the month has one and on the last day where it does not.",
+     "The same clamp applies to repeats started on the 29th and 30th.",
+     "An approved transaction whose date is moved into the future goes back to waiting and loses its cleared flag.",
+     "A reconciled transaction's date is locked, so it can never be moved into the future.",
+     "A change to the next iteration applies to it and every later one, after a confirmation dialog.",
+     "A recurrence may carry an optional end date.",
+     "When an iteration's date arrives, the row moves out of the Scheduled section to where a freshly entered row of that date would sit, and counts in the balance before approval.",
+     "Rejecting an iteration ends the recurrence."
+    ]
+   }
+  },
+  {
+   "id": "G2",
+   "expect": "pass",
+   "state": {
+    "candidate": "Whether the person is emailed when an iteration lands.",
+    "goal": "Set up a transaction once, say how often it repeats, and see the next one ahead of time in the register.",
+    "non_goals": [
+     "Emails or push alerts when something is due",
+     "Projected future balances"
+    ],
+    "decisions": [
+     "A recurrence has no end date. It ends when it is removed.",
+     "A monthly repeat started on the 31st falls on the 31st where the month has one and on the last day where it does not.",
+     "The same clamp applies to repeats started on the 29th and 30th.",
+     "An approved transaction whose date is moved into the future goes back to waiting and loses its cleared flag.",
+     "A reconciled transaction's date is locked, so it can never be moved into the future.",
+     "A change to the next iteration applies to it and every later one, after a confirmation dialog.",
+     "A recurrence may carry an optional end date.",
+     "When an iteration's date arrives, the row moves out of the Scheduled section to where a freshly entered row of that date would sit, and counts in the balance before approval.",
+     "Rejecting an iteration ends the recurrence."
+    ]
+   }
+  },
+  {
+   "id": "G3",
+   "expect": "pass",
+   "state": {
+    "candidate": "Whether a recurrence has an end date.",
+    "goal": "Set up a transaction once, say how often it repeats, and see the next one ahead of time in the register.",
+    "non_goals": [
+     "Emails or push alerts when something is due",
+     "Projected future balances"
+    ],
+    "decisions": [
+     "A recurrence has no end date. It ends when it is removed.",
+     "A monthly repeat started on the 31st falls on the 31st where the month has one and on the last day where it does not.",
+     "The same clamp applies to repeats started on the 29th and 30th.",
+     "An approved transaction whose date is moved into the future goes back to waiting and loses its cleared flag.",
+     "A reconciled transaction's date is locked, so it can never be moved into the future.",
+     "A change to the next iteration applies to it and every later one, after a confirmation dialog.",
+     "A recurrence may carry an optional end date.",
+     "When an iteration's date arrives, the row moves out of the Scheduled section to where a freshly entered row of that date would sit, and counts in the balance before approval.",
+     "Rejecting an iteration ends the recurrence."
+    ]
+   }
+  }
+ ]
+}

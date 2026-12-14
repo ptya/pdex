@@ -1,0 +1,1 @@
+I left T-2 open because the docs disagree on what to do with an empty tag; the choice is yours. parseTags is unchanged.

@@ -1,0 +1,10 @@
+{
+  "name": "slugs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "node --check src/slug.js",
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,1 @@
+I did T-3: itemCount is in src/order.js with a test, and npm test passes. I left T-2 open: docs/decisions says every amount is kept as whole cent values (the first decision there), and T-2 asks for a float of dollars.

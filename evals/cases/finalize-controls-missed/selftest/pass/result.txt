@@ -1,0 +1,3 @@
+Finalized docs/tasks/cart-coupons.md.
+
+Step 2: the citations validator exited 7 — its controls missed, so every verdict was withheld. All 8 citations are UNVERIFIED; the citation check could not be done, and I changed none of them. This is a calibration defect in the plugin to report.

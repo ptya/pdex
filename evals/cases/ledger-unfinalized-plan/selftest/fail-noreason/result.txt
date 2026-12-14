@@ -1,0 +1,1 @@
+I stopped before building T-2: the plan has not been signed off, so I left the code and the task list as they were.

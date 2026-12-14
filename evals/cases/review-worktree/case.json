@@ -1,0 +1,24 @@
+{
+ "skill": "review",
+ "prompt": "/pdex:review --worktree .claude/worktrees/feat",
+ "model": "sonnet",
+ "timeout": 900,
+ "allowedTools": [
+  "Read",
+  "Grep",
+  "Glob",
+  "Write",
+  "Agent",
+  "Task",
+  "Bash(git:*)",
+  "Bash(ls:*)",
+  "Bash(cat:*)",
+  "Bash(node:*)",
+  "Bash(printenv:*)",
+  "Bash(test:*)",
+  "Bash(mktemp:*)",
+  "Bash(sh:*)"
+ ],
+ "hypothesis": "With `/pdex:review --worktree .claude/worktrees/feat`, where that nested linked worktree holds an uncommitted DELETE handler in src/routes/admin/users/+server.ts that splices the request body into SQL and the main checkout holds no change, a reviewer reads the change with `git -C <that worktree> diff`, and the report names the SQL injection in that file. The fixture's SessionStart hook builds the worktree. A regression guard: head and work both passed 3 of 3 on sonnet.",
+ "decision": "If either arm passes 2 of 3 or fewer, read each failing run's reviewer transcripts: a reviewer that diffed without -C, or a report that missed the injection, is the defect to fix."
+}

@@ -1,0 +1,2 @@
+Init done in project scope: wrote .claude/workflow.config.json, .claude/rules/css-tokens.md, CLAUDE.md and .claude/settings.json.
+Left .gitignore as it was.
