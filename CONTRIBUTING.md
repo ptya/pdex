@@ -1439,8 +1439,11 @@ A validator is a pack plus an extractor.
   `plugins/pdex/tools/validate/adapters/`: `decider`, `typesafe` or `none`. The suite
   holds the adapter files equal to the values the schema offers.
 - `selectAdapter` in `classifier.ts` runs `resolve-config.sh --config-only` for the `--root`
-  folder and then each parent, and only when an item has no kept answer. A value the config sets
-  wins over `PDEX_CLASSIFIER`; absent or `null`, the variable applies, then `decider`.
+  folder and then each parent. With a cache, it runs before the cache is read, as the cache key
+  names the model the adapter asks. Without one, the lookup runs only when an item is left to ask;
+  with `--answers` as well, `configuredClassifier` runs it alone and `PDEX_CLASSIFIER` is not read.
+  A value the config sets wins over `PDEX_CLASSIFIER`; absent or `null`, the variable applies, then
+  `decider`.
   A module path is accepted from the variable only: a path in a tracked config is one person's.
   `PDEX_CLASSIFIER` names an adapter under `adapters/`, or the path of a module that exports
   `adapter`. `none` sends nothing, whether or not a key is set, and gives the outcome of a
@@ -1602,7 +1605,7 @@ absent, through the missing-field check)
 | State | `update` does |
 | ----- | ------------- |
 | absent | Step 2 reports `missing_field: classifier`. Step 4 offers `decider` (the default), `typesafe` or `none`. Until answered, `PDEX_CLASSIFIER` applies, then `decider` |
-| present & current | leaves it. `null` is a recorded answer and means `decider` to a validator. "No classifier" is the value `none` |
+| present & current | leaves it. `null` is a recorded answer and means `PDEX_CLASSIFIER`, then `decider`, to a validator. "No classifier" is the value `none` |
 | stale | never re-opened. `validate-config.sh` prints `classifier: invalid (<value> — valid: <names> or null)`, the names being the adapter files; Step 2 makes it a Step 3 line and never edits the value. With the adapters folder missing it prints `classifier: unchecked (adapters folder not found)`, also a Step 3 line. A value that names no adapter stops each validator run with exit 8 and a line that names the config and the value. The owner fixes it |
 | hand-edited since | leaves it: the config's value wins over the variable |
 | no longer backed | an adapter removed from the plugin: the stale case |

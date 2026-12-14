@@ -395,7 +395,7 @@ Stacks:  {list}
 Not tracked: {docs categories set to null}
 Commands left null: {list, or "none"}
 Commit gate: {off|block} — {"the check does not run at commit time" | "commands.check runs before every git commit"}
-Classifier: {decider|typesafe|none} — {"validators send the text they check to {Perplexity|TypeSafe}" | "validators send nothing; each check is handed to an agent"}
+Classifier: {decider|typesafe|none} — {"validators send what they check to {Perplexity|TypeSafe} while {PERPLEXITY_API_KEY|TYPESAFE_API_KEY} is set" | "validators send nothing; each check is handed to an agent"}
 Ignore:  {added {patterns}|already complete|personal ignore block removed from .gitignore — {its removed: lines}|not written — {its line}|no personal ignore block}{; commit .gitignore}
 Plan store: {the line `references/plan-store.md` gives}
 ```

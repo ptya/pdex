@@ -97,10 +97,12 @@ unless `commands.check` is `null`, where no mode does anything and the gate stay
 `classifier` names the classifier the validators ask: `decider`, `typesafe` or `none`. Ask which
 classifier the project uses: Perplexity's Decider (the default), TypeSafe's Jev, or no classifier.
 If the value is `decider` or `typesafe`, a validator sends the text it checks to that classifier's
-service: sentences of a plan document, comments, lines of a diff. It needs `PERPLEXITY_API_KEY` for
-`decider`, `TYPESAFE_API_KEY` for `typesafe`. If the value is `none`, a validator sends nothing and
-hands its questions to an agent in a file. Absent and `null` mean `decider`. Write `none` for no
-classifier.
+service. It holds plan and document text, choices an agent noted, review findings, comments, the
+lines of the files these cite or sit above, and the project's stack rule files. It needs
+`PERPLEXITY_API_KEY` for `decider`, `TYPESAFE_API_KEY` for `typesafe`. Without that key, it sends
+nothing. If the value is `none`, a validator sends nothing and hands its questions to an agent in a
+file. Absent and `null` mean the classifier the `PDEX_CLASSIFIER` environment variable names, else
+`decider`. Write `none` for no classifier.
 
 `commands.check` **should be a read-only / non-mutating verification command.** Under `block` this
 is a hard requirement: it runs via `sh -c` before every `git commit`, so if it mutates the working
