@@ -201,8 +201,8 @@ To add a pack for another stack, see
 - `node` 24 or later, for the validators and several hooks.
 - Optional: a classifier key for the validators. `PERPLEXITY_API_KEY` serves Perplexity's Decider,
   the default and the one I use. `TYPESAFE_API_KEY` serves TypeSafe's Jev, chosen with
-  `classifier: "typesafe"`. Without a key, a subagent of your session answers the validators. With a
-  key, the text they check goes to that service; see [Security](#security).
+  `classifier: "typesafe"`. Without the chosen classifier's key, a subagent of your session answers
+  the validators. With it, the text they check goes to that service; see [Security](#security).
 
 ## Upgrading
 
@@ -235,9 +235,11 @@ A project's workflow config names commands pdex's hooks run without asking: `run
 you open. Read a cloned repo's `.claude/workflow.config.json` before you trust the folder, as you
 would its `.claude/settings.json`.
 
-With a classifier key in the environment, the validators send the text they check to that service:
-plan sentences, code comments and lines of your diff, also in a project that never ran `init`. To keep
-that text on your machine, leave the key unset, or set `classifier` to `none` in the project's config.
+With the chosen classifier's key in the environment, the validators send the text they check to that
+service, also in a project that never ran `init`: text from your plans and the other documents they
+check, the choices an agent noted making without asking, review findings, code comments, the lines
+of the files these cite or sit above, and the project's stack rule files. To keep that text on your
+machine, leave the key unset, or set `classifier` to `none` in the project's config.
 
 To turn pdex off for one project, put
 `"enabledPlugins": { "pdex@pdex": false }` in that project's `.claude/settings.local.json`.

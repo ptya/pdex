@@ -5,6 +5,10 @@ described by its commit message.
 
 ## Unreleased
 
+- `init`'s config reference names what a validator sends to a classifier service, says it
+  sends nothing without that classifier's key, and says an unset `classifier` takes the one
+  `PDEX_CLASSIFIER` names before `decider`. `init`'s final report says the validators send to the
+  classifier only while its key is set.
 - `finalize-plan` says a project has no configured task location only when it has neither a plans
   folder nor a tracker.
 - `update`, when the installed plugin is older than the project, and `init`, when a stack
