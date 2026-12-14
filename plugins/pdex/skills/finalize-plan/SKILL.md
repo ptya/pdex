@@ -55,7 +55,7 @@ is not `none`, read `../plan/references/tracker.md` and follow it. If `docs.task
 `null` and no path was given, the plan exists only in this conversation: offer to write the
 finalized document to a path the owner names — a spec that lives only in the session it was
 written in has no reader — and otherwise produce it as your response. If the `tracker:` line is
-`none`, say the project has no configured task location and that
+also `none`, say the project has no configured task location and that
 `/pdex:update` can set one if they name `docs.tasks` there — a recorded `null` is an
 answer, so an update run raises nothing about it on its own.
 
@@ -270,7 +270,7 @@ it as such and stop.
 sh "${CLAUDE_PLUGIN_ROOT}/skills/finalize-plan/scripts/finalize-stamp.sh" --stamp "{plan path}"
 ```
 
-    Finalized: {path, or "in-conversation", followed by " — no docs.tasks configured" only when the tracker: line is none}
+    Finalized: {path, or "in-conversation", followed by " — no docs.tasks configured" only when docs.tasks is null and the tracker: line is none}
     Stamp: {the line it wrote, or "none — in-conversation"}
     Also written: {ledger/index files updated, or "none — the boxes live in the document"}
     Citations: {n} checked, {n} corrected, {n} left for you — {each correction, as was → now} (or "not done — the validator withheld its verdicts; ask again with --no-cache", or "unverified")

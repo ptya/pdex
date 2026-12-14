@@ -2637,7 +2637,7 @@ branches on it: `update` decides staleness by drift, never by comparing versions
 
 | Digit | When | Consumer does |
 | ----- | ---- | ------------- |
-| **patch** | only files a project gets from the cache changed: skills, agents, references, hook scripts, slot templates, the mods folder. A behaviour change inside a skill, however large, is a patch | refresh the plugin or start a fresh session |
+| **patch** | only files a project gets from the cache changed: skills, agents, references, hook scripts, slot templates, the mods folder. A behaviour change inside a skill, however large, is a patch | update the plugin (`/plugin`'s Installed tab) and run `/reload-plugins` |
 | **minor** | something `init` writes into a project changed: a stack pack, a `config-schema.md` field or default, `claude-md-sections.md`, `workflow-block.md`, `hooks.json` (its `modules` list included) or the settings wiring, `imprint.md`, a new command, a new skill folder | run `/pdex:update`; for a changed imprint, `/pdex:personal-setup` |
 | **major** | `update` cannot migrate it unattended: a removed or renamed skill, config field or slot; a slot `formatVersion` | read the notes and act by hand before `update` |
 
@@ -2735,7 +2735,7 @@ What a session reads depends on the marketplace's source type in
 9. If a skill file changed (any file under `plugins/pdex/skills/`, stack packs and
    references included), run `/workspace-review` on the finished change, or write the
    `review: not run <reason>` line. Commit the eval record of a case that names the file's skill
-   (`init` for a stack pack), or write the `eval: not run <reason>` line. Step 6 of "The change
-   loop" says which paths each check takes. Before you report anything about a skill, apply
+   (`init` for a stack pack), or write the `eval: not run <reason>` line. Step 6 of "How a change
+   lands" says which paths each check takes. Before you report anything about a skill, apply
    "Reviewing this repo: what counts as a finding".
 10. Commit on your branch and open a pull request against `dev`.

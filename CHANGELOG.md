@@ -5,6 +5,8 @@ described by its commit message.
 
 ## Unreleased
 
+- `finalize-plan` says a project has no configured task location only when it has neither a plans
+  folder nor a tracker.
 - `update`, when the installed plugin is older than the project, and `init`, when a stack
   template in the plugin is damaged, point the owner at `/plugin`'s Installed tab and
   `/reload-plugins` to update the plugin, in place of `/plugin marketplace update`, which can
