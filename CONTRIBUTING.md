@@ -1,13 +1,22 @@
 # Contributing to pdex
 
-This repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one
-plugin, `pdex`, in `plugins/pdex/`. This guide is the rulebook for every change
-to it: an outside contributor's, the maintainer's and an agent's.
+This guide is for anyone who changes pdex: an outside contributor, the maintainer or an agent. It
+starts with setup, how a change lands and where things are. Then come the design invariants, which
+apply to every change, a section for each kind of change, and a checklist at the end. To report a
+problem or ask a question, open an issue at https://github.com/ptya/pdex/issues.
+
+The repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one
+plugin, `pdex`, in `plugins/pdex/`.
 
 ## Set up a clone
 
 1. Clone the repository and check out `dev`. All work happens on `dev`; `main` is built from it
    and takes no pull requests.
+
+   ```
+   git clone --branch dev https://github.com/ptya/pdex.git
+   ```
+
 2. Install the dev dependencies at the repository root. The suite fails without them.
 
    ```
@@ -28,14 +37,14 @@ to it: an outside contributor's, the maintainer's and an agent's.
    /plugin install pdex@pdex --scope user
    ```
 
-5. Have `claude` on `PATH` and logged in. `mods.test.sh` runs `claude plugin validate` and
+5. Have `jq` (the one macOS ships is fine) and a Node that runs `.ts` files directly.
+6. Have `claude` on `PATH` and logged in. `mods.test.sh` runs `claude plugin validate` and
    `claude plugin test`; without the binary it skips. `claude plugin test` refuses while Claude
    Code's cached rollout switch for mods is off: start `claude` once with network access.
-6. Have `jq` and a Node that runs `.ts` files directly.
 7. Only for a paid eval run (`evals/run.sh <case>`): coreutils `timeout` or `gtimeout` on `PATH`
    (stock macOS has neither), and a `claude setup-token` token ("Run it before you believe it").
 
-## The change loop
+## How a change lands
 
 1. Create a branch from `dev`.
 2. Find the section for your change below. The invariants and the checklist apply to every change.
@@ -45,9 +54,8 @@ to it: an outside contributor's, the maintainer's and an agent's.
    change"). Never change the version.
 6. If a skill file changed, run `/workspace-review` and the skill's eval case, or state the waiver
    in the commit message ("The dev-only check that asks for a review", "Run it before you believe
-   it"). A skill file is any file under `plugins/pdex/skills/`: a `SKILL.md`, a
-   reference, a bundled script, a slot definition and a stack pack
-   (`plugins/pdex/skills/init/stacks/`) alike.
+   it"). A skill file is any file under `plugins/pdex/skills/`: a `SKILL.md`, a reference, a
+   bundled script, a slot definition or a stack pack.
    - The review check, `.claude/hooks/check-workspace-review.sh`, takes every path under that
      folder that the commit adds, changes or deletes.
    - The eval check, `.claude/hooks/check-eval-record.sh`, takes every such path inside a skill's
@@ -56,39 +64,56 @@ to it: an outside contributor's, the maintainer's and an agent's.
      edit of `config-schema.md`.
 7. Commit with the hooks enabled, and open a pull request against `dev`.
 
-Every change reaches `dev` through a pull request whose suite is green, the maintainer's changes
-included. Only the maintainer merges. No review approval is required: the green suite is the gate.
-The CI suite has no `claude` binary, so `mods.test.sh` skips there: before merging a change to a
-mod (`plugins/pdex/hooks/mods/`, `.claude/skills/workspace-review-band/`), the maintainer
-runs the suite locally with `claude` on `PATH`.
+Every change reaches `dev` through a pull request, the maintainer's included. The green suite is
+the gate: no review approval is required, and only the maintainer merges. The CI suite has no
+`claude` binary, so `mods.test.sh` skips there. Before merging a change to a mod
+(`plugins/pdex/hooks/mods/`, `.claude/skills/workspace-review-band/`), the maintainer runs the
+suite locally with `claude` on `PATH`.
 
 ## Where things are
 
-| Path | Holds | Ships |
-| ---- | ----- | ----- |
-| `plugins/pdex/skills/` | the skills; `init/stacks/` holds the stack packs, `init/references/slots/` the slot definitions | yes |
-| `plugins/pdex/commands/` | prompt shorthands | yes |
-| `plugins/pdex/agents/` | the reviewer agents | yes |
-| `plugins/pdex/hooks/` | `hooks.json`, `scripts/` (hook scripts), `mods/` (the function-hook mod) | yes |
-| `plugins/pdex/hooks/scripts/tests/` | the suite; `run-all.sh` runs every `*.test.sh` there | no |
-| `plugins/pdex/tools/validate/` | the validators | yes |
-| `plugins/pdex/tools/eslint/` | the ESLint rule for agentic comments and its installer | yes |
-| `evals/` | behavioural cases, their runner and result records | no |
-| `tools/` | dev tools: `skill-usage.sh`; `ci/run-suite.sh` (the CI suite run); `release/build-main.sh`, `release/publish-main.sh`, `release/CONTRIBUTING-main.md` (building `main`) | no |
-| `.github/workflows/` | `suite.yml` (the pull-request check), `release.yml` (builds `main` on a version tag) | no |
-| `.claude/` | this repository's own config, dev hooks and dev skills | no |
-| `.githooks/` | the commit checks | no |
-| `RUNTIME-PROSE.md` | the standard runtime prose follows | on `main` |
+```
+.claude-plugin/marketplace.json   the marketplace definition
+plugins/pdex/                     the plugin
+  .claude-plugin/plugin.json      the manifest; it holds the version
+  skills/<name>/                  one folder per skill: SKILL.md, plus references/ or scripts/
+    init/stacks/                  the stack packs
+    init/references/              config schema and templates, read by init and update
+    init/references/slots/        the slot definitions
+  commands/                       prompt shorthands
+  agents/                         the reviewer agents
+  hooks/hooks.json                the hook wiring and the mod's module
+  hooks/scripts/                  the hook scripts
+  hooks/scripts/tests/            the suite; run-all.sh runs every *.test.sh there
+  hooks/mods/                     the function-hook mod: verify summaries and the status band
+  tools/validate/                 the validators: packs/ (one per validator) and controls/
+  tools/eslint/                   the ESLint rule for agentic comments and its installer
+  types/index.d.ts                the mod's state contract
+evals/                            behavioural cases, their runner and result records
+tools/                            dev tools: skill-usage.sh, ci/run-suite.sh, release/ (version, builds main)
+.github/workflows/                suite.yml (the pull-request check), release.yml (release on a tag)
+.claude/                          this repository's own config, dev hooks and dev skills
+.githooks/                        the commit checks
+RUNTIME-PROSE.md                  the standard runtime prose follows
+```
 
-`/workspace-review` reads four sections of this guide as its procedure: "Reviewing this repo: what
-counts as a finding", "Keeping `init` and `update` in agreement", "Before you start: the design
-invariants" and "A SKILL.md is a runtime prompt — rationale belongs here instead". Tracked files
-cite other sections by name too. A heading is a contract: rename one only together with its
-citations.
+`main` holds `.claude-plugin/`, `plugins/pdex/` without any `tests` folder or `*.test.*` file,
+`README.md`, `LICENSE`, `CHANGELOG.md`, `RUNTIME-PROSE.md` and a short `CONTRIBUTING.md` note.
+Everything else is dev-only.
+
+`/workspace-review` reads four sections of this guide as its procedure:
+
+- "Reviewing this repo: what counts as a finding"
+- "Keeping `init` and `update` in agreement"
+- "Before you start: the design invariants"
+- "A SKILL.md is a runtime prompt — rationale belongs here instead"
+
+Tracked files cite other sections by name too. A heading is a contract: rename one only together
+with its citations.
 
 `.githooks/pre-commit` and `.githooks/commit-msg` first run `<git common dir>/local-hooks/<hook>`
 when that file is executable, and stop when it fails. A clone without one runs the shared checks
-alone. The maintainer keeps a private-names check there; nothing in the repository needs it.
+alone. I keep a private-names check there; nothing in the repository needs it.
 
 ## Before you start: the design invariants
 
@@ -650,17 +675,23 @@ A prompt the owner would otherwise type by hand goes in
 
 ## Adding a new stack pack
 
+**Have an agent write the pack, not your hand.** Ask it to model the new pack on the existing ones
+in `plugins/pdex/skills/init/stacks/`, then hold its work to the steps below.
+
 1. Add `plugins/pdex/skills/init/stacks/<name>.md`.
    - Its authoring comment lists its `{{PLACEHOLDER}}` tokens, or `none` once you have verified it
-     needs no substitution (invariant 3), and holds a `label:` line: the name both READMEs list
-     the pack under. The render strips the comment.
+     needs no substitution ([invariant 3](#before-you-start-the-design-invariants)), and holds a
+     `label:` line: the name both READMEs list the pack under. The render strips the comment.
    - Its YAML frontmatter holds a `paths:` glob list in which no entry subsumes another
      (asserted). A match is a boolean OR, so a subsumed glob adds nothing, and it costs: the
      render's exit 7 fires per unbound entry, and `update` Step 2 counts an entry that binds
      nothing as drift. A pack's own conventions can leave a narrower glob empty in a correct
      project.
-   - It holds the guard comment and the `## Reviewer` heading with its paragraph (invariant 5).
-2. A dedicated reviewer goes in `plugins/pdex/agents/reviewer-<name>.md`, in the shape of
+   - It holds the guard comment and the `## Reviewer` heading with its paragraph
+     ([invariant 5](#before-you-start-the-design-invariants)).
+   - Its body is the rules themselves, with a `{{PLACEHOLDER}}` token for anything
+     project-specific, such as a directory name or a command.
+2. A pack that needs a dedicated reviewer gets one in `plugins/pdex/agents/reviewer-<name>.md`, in the shape of
    the existing agents:
    - `model: sonnet`, `tools: [Read, Grep, Glob, Bash]`.
    - The same Output Format skeleton: the verdict line and three severity headings, no copy of
@@ -674,11 +705,14 @@ A prompt the owner would otherwise type by hand goes in
    The mapping table is a documented contract. A token used in `paths:` has an example value that
    is a real repository-relative path, never a build-time alias such as `$lib/…`: an alias
    renders into a glob that matches nothing (asserted for frontmatter tokens).
-4. Register the pack nowhere. `init` lists the stacks folder, and `review` reads each installed
-   pack's own `## Reviewer` heading. Neither hardcodes pack names or a reviewer table.
-5. Add the pack's `label:` to the pack paragraph of both READMEs (the suite checks each), and
-   update the plugin README's "Adding a new stack pack later" if the process changed.
-6. A pack is rendered into projects, so the change is a minor version bump.
+4. Register the pack nowhere. `init` lists the stacks folder, and `review` reads the `## Reviewer`
+   section of each installed pack's rendered rule file, whose path the config lookup prints.
+   Neither hardcodes pack names or a reviewer table. In a project that already ran `init`,
+   `/pdex:update` lists the new pack as available and renders it when asked.
+5. Add the pack's `label:` to the pack paragraph of both READMEs (the suite checks each).
+6. A pack is rendered into projects, so the change is a minor version bump. Add its changelog line
+   ("Publishing a change"); "What CONSUMERS need to do" says how a project that installed the
+   plugin sees the change.
 
 ### Reviewer names are bare in the packs
 

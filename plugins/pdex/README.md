@@ -20,7 +20,7 @@ installed per project via `/pdex:init`.
 ## Quick start
 
 ```
-/plugin marketplace add <owner>/<repo>
+/plugin marketplace add ptya/pdex
 /plugin install pdex@pdex --scope user
 ```
 
@@ -75,8 +75,10 @@ Without `init`, a user-scope install still runs `commit`, `handoff`, `plan`, `fi
 the stacks from the project's dependencies, `lead` asks for its check/test commands, and `personal-setup`
 reads no project config at all. No hook acts in a repository without a config in either scope.
 
-See the repository's root `README.md` for the full explanation of the
-config file, stack packs, and how to extend this plugin with a new stack later.
+`skills/init/references/config-schema.md` documents every config field. How to add a new stack
+pack is in the repository's
+[`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md#adding-a-new-stack-pack)
+on the `dev` branch.
 
 ## Skills
 
