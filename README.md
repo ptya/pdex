@@ -249,6 +249,14 @@ machine, leave the key unset, or set `classifier` to `none` in the project's con
 To turn pdex off for one project, put
 `"enabledPlugins": { "pdex@pdex": false }` in that project's `.claude/settings.local.json`.
 
+## Inspirations
+
+- [pstack](https://github.com/cursor/plugins/tree/main/pstack), by poteto: "done" means seen working
+  in the running app, which became `/pdex:verify-kit` and the runtime-evidence check before a task
+  counts as done.
+- [Ponytail](https://github.com/DietrichGebert/ponytail), by Dietrich Gebert: ask whether a new thing
+  is better at all than what already exists, before building it.
+
 ## Contributing and license
 
 Work happens on the [`dev` branch](https://github.com/ptya/pdex/tree/dev); `main`, which the
