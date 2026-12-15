@@ -18,6 +18,10 @@
 # rewritten on every load and every release.
 .claude/skills/*/.claude-plugin/types/
 
+# Laid by Claude Code beside the plugin when a session loads it with --plugin-dir: points the editor
+# at the types it writes under plugins/pdex/.claude-plugin/types/, which ignore themselves.
+plugins/pdex/tsconfig.json
+
 # Door to the uncommitted plan store: a machine-local symlink to
 # ~/.claude-pdex/<sanitized repo path>/tasks. Plans are short-lived and never committed.
 .claude/plans
