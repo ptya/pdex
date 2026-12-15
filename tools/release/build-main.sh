@@ -77,7 +77,7 @@ done || exit $?
 
 cp "$NOTE" "$OUT/CONTRIBUTING.md" || fail "cannot copy the CONTRIBUTING note"
 
-for want in .claude-plugin .github/ISSUE_TEMPLATE plugins README.md LICENSE CHANGELOG.md RUNTIME-PROSE.md; do
+for want in .claude-plugin plugins README.md LICENSE CHANGELOG.md RUNTIME-PROSE.md; do
 	[ -e "$OUT/$want" ] || fail "$want is not tracked in $FROM"
 done
 echo "build-main.sh: built $OUT from $FROM"
