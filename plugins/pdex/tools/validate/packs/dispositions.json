@@ -1,0 +1,27 @@
+{
+  "id": "dispositions",
+  "title": "Each disposition of a shipped behavior follows from the statements it cites",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "questions": {
+    "supported": {
+      "type": "noul",
+      "instructions": {
+        "question": "`behavior` is what the product does today and `statements` are what its owner has now said. Read literally, do `statements` make `claim` true of `behavior`?",
+        "note": "`behavior` and `statements` may name the same thing in different words; judge what they say, not whether they share vocabulary. Judge the claim alone — whether the behavior should change is not the question."
+      },
+      "criteria": {
+        "true": "At least one statement, read as written, makes the claim so — it keeps, alters or removes the behavior as the claim says.",
+        "false": "The statements say otherwise, or say nothing that makes the claim so."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "nouls",
+    "failBelow": {
+      "supported": 0.5
+    },
+    "onFail": "fail",
+    "failLabel": "disputed"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "id": "comments",
+  "title": "Comments are true of the code and earn their place",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "minConfidenceToPass": 0.3,
+  "questions": {
+    "verdict": {
+      "type": "choice",
+      "instructions": "An agent just wrote `comment` above `code`. What should happen to it before the change is handed to a human?",
+      "criteria": {
+        "keep": "It is true of this code and it tells the reader something the code does not — a constraint, a reason, an external fact, a consequence.",
+        "delete": "It is true but adds nothing a reader of the code would not already know from the names, types, signature or control flow.",
+        "fix": "It says something that is not true of this code — a wrong value, an inverted condition, a mechanism that is not there, a behavior the code never produces."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "choice",
+    "question": "verdict",
+    "map": { "keep": "pass", "delete": "fail", "fix": "fail" },
+    "belowConfidence": "review"
+  }
+}

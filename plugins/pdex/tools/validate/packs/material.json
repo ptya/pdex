@@ -1,0 +1,28 @@
+{
+  "id": "material",
+  "title": "Each change since the plan was finalized is one an implementer would notice",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "soft": true,
+  "questions": {
+    "cosmetic": {
+      "type": "noul",
+      "instructions": {
+        "question": "At one place in a finished plan document, `before` is what it said and `after` is what it says now. Would an implementer following the plan do exactly the same work either way?",
+        "note": "An empty `before` means the text was added; an empty `after` means it was removed. Judge this change alone; whether it is a good change is not the question."
+      },
+      "criteria": {
+        "true": "The two say the same thing: a rewording, a reformatting, a reordering, an annotation or a pointer. Nothing an implementer builds, checks or decides differs.",
+        "false": "They differ in a task, an acceptance criterion, a verification command, a decision, a constraint, a dependency, a value, or a location the plan cites — or one side has such a thing and the other does not."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "nouls",
+    "failBelow": {
+      "cosmetic": 0.5
+    },
+    "onFail": "fail",
+    "failLabel": "material"
+  }
+}

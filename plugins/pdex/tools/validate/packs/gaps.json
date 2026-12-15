@@ -1,0 +1,37 @@
+{
+  "id": "gaps",
+  "title": "Each gap candidate is either settled or out of scope",
+  "model": "jev-1.13.0",
+  "minConfidence": 0.5,
+  "questions": {
+    "answered": {
+      "type": "noul",
+      "instructions": {
+        "question": "Do `decisions` settle `candidate`?",
+        "note": "A rule a decision states for one situation is not an answer for a different situation, even a similar one the rule could be extended to. `candidate` is settled only by a decision about the very situation it describes."
+      },
+      "criteria": {
+        "true": "At least one decision speaks about the very situation `candidate` describes — the same kind of thing, in the same circumstance — and states what happens in it.",
+        "false": "No decision mentions that situation. Every decision is about some other situation, and a reader would have to extend one of them to get an answer."
+      }
+    },
+    "outside_scope": {
+      "type": "noul",
+      "instructions": "Do `goal` and `non_goals` place `candidate` outside this plan?",
+      "criteria": {
+        "true": "A non-goal names what `candidate` asks about, or `candidate` concerns something `goal` does not cover.",
+        "false": "Settling `candidate` is part of delivering `goal`."
+      }
+    }
+  },
+  "verdict": {
+    "kind": "nouls",
+    "mode": "all",
+    "failBelow": {
+      "answered": 0.75,
+      "outside_scope": 0.5
+    },
+    "onFail": "fail",
+    "failLabel": "unasked"
+  }
+}
