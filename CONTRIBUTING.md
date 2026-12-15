@@ -3,7 +3,9 @@
 This guide is for anyone who changes pdex: an outside contributor, the maintainer or an agent. It
 starts with setup, how a change lands and where things are. Then come the design invariants, which
 apply to every change, a section for each kind of change, and a checklist at the end. To report a
-problem or ask a question, open an issue at https://github.com/ptya/pdex/issues.
+problem or ask for a change, open an issue at https://github.com/ptya/pdex/issues with its bug
+report or change request form. An issue says what and why; how is settled when the work starts.
+Ask a question or talk through an idea at https://github.com/ptya/pdex/discussions.
 
 The repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one
 plugin, `pdex`, in `plugins/pdex/`.
@@ -98,7 +100,7 @@ RUNTIME-PROSE.md                  the standard runtime prose follows
 ```
 
 `main` holds `.claude-plugin/`, `plugins/pdex/` without any `tests` folder or `*.test.*` file,
-`README.md`, `LICENSE`, `CHANGELOG.md`, `RUNTIME-PROSE.md` and a short `CONTRIBUTING.md` note.
+the issue forms in `.github/ISSUE_TEMPLATE/`, `README.md`, `LICENSE`, `CHANGELOG.md`, `RUNTIME-PROSE.md` and a short `CONTRIBUTING.md` note.
 Everything else is dev-only.
 
 `/workspace-review` reads four sections of this guide as its procedure:
@@ -2674,8 +2676,9 @@ branches on it: `update` decides staleness by drift, never by comparing versions
 - `.github/workflows/suite.yml` runs `tools/ci/run-suite.sh`, which reruns each failed file alone.
 - `tools/release/build-main.sh` builds the tree. It copies only files git tracks, from the
   working tree, with their modes: the marketplace file, `plugins/` without any folder named
-  `tests` or any file named `*.test.*`, `README.md`, `LICENSE`, `CHANGELOG.md`, `RUNTIME-PROSE.md`, and
-  `tools/release/CONTRIBUTING-main.md` as `CONTRIBUTING.md`.
+  `tests` or any file named `*.test.*`, `.github/ISSUE_TEMPLATE/`, `README.md`, `LICENSE`, `CHANGELOG.md`,
+  `RUNTIME-PROSE.md`, and `tools/release/CONTRIBUTING-main.md` as `CONTRIBUTING.md`. GitHub reads
+  the issue forms from the default branch only, so they ship on `main`.
 - An untracked or ignored file never reaches the output. The script refuses an output folder
   that is not empty and a source below the top of its work tree.
 - `release-build.test.sh` holds the top-level list, the absence of `tests` folders and

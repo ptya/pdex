@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Ask a question
+    url: https://github.com/ptya/pdex/discussions/categories/q-a
+    about: Questions about using pdex go to Discussions, not issues.
+  - name: Share an idea
+    url: https://github.com/ptya/pdex/discussions/categories/ideas
+    about: An idea to talk through before it becomes a change request.

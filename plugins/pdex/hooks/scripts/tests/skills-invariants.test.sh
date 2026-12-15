@@ -148,9 +148,11 @@ record "no skill file spells the user-level settings path" $? "$out"
 
 # Vendored third-party code is not authored content: the authoring invariants govern what
 # this repo writes, and a dependency's own prose can use any word it likes. Every recursive
-# scan below the plugin root excludes it for that reason, not for speed.
+# scan below the plugin root excludes it for that reason, not for speed. The same holds for
+# .claude-plugin/types/, the API types Claude Code writes, ignored, when a session loads the plugin
+# with --plugin-dir.
 out=$(grep -rniE "budget|category|\bATA\b|\bmoney\b|\bamounts\b|\binvoice|minor units" "$PLUGIN" "$ROOT/README.md" \
-	--exclude="$SELF" --exclude-dir=node_modules 2>/dev/null)
+	--exclude="$SELF" --exclude-dir=node_modules 2>/dev/null | grep -v "^$PLUGIN/.claude-plugin/types/")
 [ -z "$out" ]
 record "no domain-specific business content (invariant #4)" $? "$out"
 

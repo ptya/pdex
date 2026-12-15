@@ -14,7 +14,7 @@ Usage:
   --out <dir>        where the tree is written; must not exist or be empty
 
 Written to <out>: .claude-plugin/, plugins/ without any folder named tests or any file
-named *.test.*, README.md, LICENSE, CHANGELOG.md, RUNTIME-PROSE.md, and CONTRIBUTING.md
+named *.test.*, .github/ISSUE_TEMPLATE/, README.md, LICENSE, CHANGELOG.md, RUNTIME-PROSE.md, and CONTRIBUTING.md
 copied from tools/release/CONTRIBUTING-main.md. Each file is git-tracked in <repo dir> and copied
 from its working tree with its mode.
 
@@ -61,7 +61,7 @@ fail() { die "$1; $OUT holds an incomplete tree" 2; }
 
 git -C "$FROM" ls-files -z | tr '\0' '\n' | while IFS= read -r f; do
 	case "$f" in
-		.claude-plugin/*|README.md|LICENSE|CHANGELOG.md|RUNTIME-PROSE.md) ;;
+		.claude-plugin/*|.github/ISSUE_TEMPLATE/*|README.md|LICENSE|CHANGELOG.md|RUNTIME-PROSE.md) ;;
 		plugins/*/tests/*|plugins/tests/*) continue ;;
 		plugins/*) ;;
 		*) continue ;;
