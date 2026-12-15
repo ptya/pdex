@@ -261,5 +261,5 @@ To turn pdex off for one project, put
 
 Work happens on the [`dev` branch](https://github.com/ptya/pdex/tree/dev); `main`, which the
 marketplace installs from, is built from it at each release. Read [`CONTRIBUTING.md`](https://github.com/ptya/pdex/blob/dev/CONTRIBUTING.md)
-there, then open a pull request against `dev`. Report a problem at
-[issues](https://github.com/ptya/pdex/issues). pdex is released under the [MIT license](LICENSE).
+there, then open a pull request against `dev`. Report a problem or ask for a change at
+[issues](https://github.com/ptya/pdex/issues), with its bug report or change request form. pdex is released under the [MIT license](LICENSE).

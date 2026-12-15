@@ -3,6 +3,7 @@
 #
 # What this file pins:
 #   * THE TOP LEVEL IS EXACTLY THE PUBLIC LIST, and CONTRIBUTING.md is the short note.
+#   * .github HOLDS EXACTLY THE TRACKED ISSUE FORMS, byte-identical, and no workflow.
 #   * NO tests FOLDER AND NO *.test.* FILE AT ANY DEPTH, and every other tracked plugin file is
 #     there, byte-identical and with its mode, and nothing else is.
 #   * AN UNTRACKED OR IGNORED FILE IS NEVER COPIED, and a tracked file comes from the working tree.
@@ -56,8 +57,18 @@ sh "$TOOL" --from "$ROOT" --out "$OUT" >"$T/build.log" 2>&1
 check 0 $? "a build of this repository succeeds: $(cat "$T/build.log")"
 
 top=$(ls -A "$OUT" | LC_ALL=C sort | tr '\n' ' ')
-check ".claude-plugin CHANGELOG.md CONTRIBUTING.md LICENSE README.md RUNTIME-PROSE.md plugins " "$top" \
+check ".claude-plugin .github CHANGELOG.md CONTRIBUTING.md LICENSE README.md RUNTIME-PROSE.md plugins " "$top" \
 	"the built top level is exactly the public list"
+
+(cd "$ROOT" && git ls-files .github/ISSUE_TEMPLATE) | LC_ALL=C sort >"$T/forms-want"
+[ -s "$T/forms-want" ]
+record "this repository tracks issue forms under .github/ISSUE_TEMPLATE" $?
+(cd "$OUT" && find .github ! -type d) | LC_ALL=C sort >"$T/forms-have"
+diff "$T/forms-want" "$T/forms-have" >"$T/forms-diff" 2>&1
+record "the built .github holds exactly the tracked issue forms" $? "$(head -5 "$T/forms-diff")"
+differ=""
+while IFS= read -r f; do cmp -s "$ROOT/$f" "$OUT/$f" || differ="$differ $f"; done <"$T/forms-want"
+check "" "$differ" "every issue form is byte-identical in the built tree"
 
 found=$(cd "$OUT" && find . -name tests)
 check "" "$found" "no folder named tests exists anywhere in the built tree"
@@ -178,8 +189,9 @@ check 0 $? "an empty --out directory is accepted"
 
 # ── 4. A fixture repository with untracked and ignored files ────────────────────────────────────
 R="$T/repo"
-mkdir -p "$R/.claude-plugin" "$R/plugins/p/tests" "$R/plugins/p/sub/tests" "$R/tools/release" "$R/evals"
+mkdir -p "$R/.claude-plugin" "$R/.github/ISSUE_TEMPLATE" "$R/.github/workflows" "$R/plugins/p/tests" "$R/plugins/p/sub/tests" "$R/tools/release" "$R/evals"
 for f in README.md LICENSE CHANGELOG.md RUNTIME-PROSE.md CLAUDE.md CONTRIBUTING.md evals/case.md \
+	.github/ISSUE_TEMPLATE/form.yml .github/workflows/ci.yml \
 	plugins/p/tests/t.sh plugins/p/sub/tests/deep.md plugins/p/sub/keep.md plugins/p/sub/rule.test.mjs; do
 	echo "$f" >"$R/$f"
 done
@@ -206,6 +218,8 @@ record "an ignored file under plugins/ is not copied" $?
 record "a tracked *.test.* file outside a tests folder is not copied" $?
 check "edited" "$(cat "$FO/plugins/p/sub/keep.md" 2>/dev/null)" "a tracked file is copied from the working tree"
 check "note" "$(cat "$FO/CONTRIBUTING.md" 2>/dev/null)" "the fixture's CONTRIBUTING.md is its note"
+check ".github/ISSUE_TEMPLATE/form.yml" "$(cd "$FO" && find .github ! -type d 2>/dev/null)" \
+	"the fixture's .github holds its issue form and not its workflow"
 [ ! -e "$FO/CLAUDE.md" ] && [ ! -e "$FO/evals" ] && [ ! -e "$FO/tools" ] && [ ! -e "$FO/.gitignore" ]
 record "dev-only files outside the public list are not copied" $?
 
