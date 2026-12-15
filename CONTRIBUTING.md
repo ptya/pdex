@@ -5,6 +5,7 @@ starts with setup, how a change lands and where things are. Then come the design
 apply to every change, a section for each kind of change, and a checklist at the end. To report a
 problem or ask for a change, open an issue at https://github.com/ptya/pdex/issues with its bug
 report or change request form. An issue says what and why; how is settled when the work starts.
+Ask a question or talk through an idea at https://github.com/ptya/pdex/discussions.
 
 The repository is a Claude Code plugin marketplace (`.claude-plugin/marketplace.json`) with one
 plugin, `pdex`, in `plugins/pdex/`.
