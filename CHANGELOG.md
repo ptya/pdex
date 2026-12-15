@@ -2,6 +2,8 @@
 
 Notes on versions of the `pdex` plugin, newest first.
 
+## Unreleased
+
 ## 1.0.0
 
 First public release.
