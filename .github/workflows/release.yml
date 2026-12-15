@@ -30,3 +30,6 @@ jobs:
           git fetch --quiet origin +refs/heads/dev:refs/remotes/origin/dev
           git archive origin/dev tools/release | tar -x -C "$RUNNER_TEMP"
           sh "$RUNNER_TEMP/tools/release/publish-main.sh" --tag "$GITHUB_REF_NAME" --remote origin
+      # The tag's forms may be older than dev's; main ends with dev's, as forms.yml would leave it.
+      - name: forms
+        run: sh "$RUNNER_TEMP/tools/release/publish-forms.sh" --remote origin

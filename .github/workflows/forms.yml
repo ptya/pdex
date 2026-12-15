@@ -1,0 +1,41 @@
+name: forms
+
+# GitHub reads issue forms from main only; a forms change on dev reaches main here, with no release.
+# The workflow and its script are in the paths too, so the change that adds or alters them
+# publishes the forms already on dev.
+on:
+  push:
+    branches: [dev]
+    paths:
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/workflows/forms.yml'
+      - 'tools/release/publish-forms.sh'
+
+permissions:
+  contents: read
+
+# Its own group: GitHub cancels a pending run when another joins the same group, and a release
+# can wait hours for approval. A push that loses a race is refused, never forced; rerun it.
+concurrency: forms
+
+jobs:
+  forms:
+    name: forms
+    runs-on: ubuntu-latest
+    # The deploy key lives only in this environment, which waits for the owner's approval.
+    environment: release
+    steps:
+      # main's rule lets only deploy keys write it; the push goes out over this key.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      # dev's copy of the release scripts runs, as in release.yml.
+      - name: publish
+        run: |
+          git fetch --quiet origin +refs/heads/dev:refs/remotes/origin/dev
+          git archive origin/dev tools/release | tar -x -C "$RUNNER_TEMP"
+          sh "$RUNNER_TEMP/tools/release/publish-forms.sh" --remote origin
