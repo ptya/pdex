@@ -183,6 +183,8 @@ Environment
   PERPLEXITY_API_KEY  the decider adapter's key
   TYPESAFE_API_KEY    the typesafe adapter's key. Without the classifier's key, or with a key
                       it rejects, the run hands over, as under Hand-over above
+  TYPESAFE_BASE_URL   the address the typesafe adapter sends to, in place of
+                      https://api.typesafe.ai
   XDG_CACHE_HOME      answers are kept under $XDG_CACHE_HOME/pdex/validate (~/.cache
                       without it), outside the project; --no-cache neither reads nor writes there
 

@@ -8,4 +8,5 @@ between releases. It takes no pull requests.
 - Ask a question or talk through an idea at https://github.com/ptya/pdex/discussions.
 - Open a pull request against the `dev` branch.
 
-The `dev` branch holds the full guide in its `CONTRIBUTING.md`, the tests and the dev tools.
+`RUNTIME-PROSE.md` is the writing standard the skills follow. The `dev` branch holds the full guide
+in its `CONTRIBUTING.md`, the tests and the dev tools.

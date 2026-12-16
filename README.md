@@ -79,9 +79,9 @@ Install once per machine; `--scope user` makes pdex available in every project:
 Then, in each project, run `/pdex:init`. Most skills work without it and ask for what a config would
 hold; the hooks, the stack rule files, `debug`, `update`, `verify-kit` and `comment-audit` need it.
 It interviews you about the project's commands and folders, where tasks live (files in the
-repository, an outside tracker such as Jira, or nowhere) and the stacks it uses, then writes the
-config, one rule file per confirmed stack and a `## Workflow` section in `CLAUDE.md`. It asks before
-it overwrites a file.
+repository, plan files kept out of it, an outside tracker such as Jira, or nowhere) and the stacks
+it uses, then writes the config, one rule file per confirmed stack and a `## Workflow` section in
+`CLAUDE.md`. It asks before it overwrites a file.
 
 `init` sets a project up in one of two modes:
 
@@ -200,14 +200,14 @@ To add a pack for another stack, see
 
 ## Requirements
 
-- macOS: pdex is built and tested on it.
+- macOS or Linux: pdex is built on macOS, and its test suite runs on both.
 - Claude Code with plugin support.
 - `jq`: the one macOS ships in `/usr/bin` is enough. Without it no hook acts.
 - `node` 24 or later, for the validators and several hooks.
 - Optional: a classifier key for the validators. `PERPLEXITY_API_KEY` serves Perplexity's Decider,
-  the default and the one I use. `TYPESAFE_API_KEY` serves TypeSafe's Jev, chosen with
-  `classifier: "typesafe"`. Without the chosen classifier's key, a subagent of your session answers
-  the validators. With it, the text they check goes to that service; see [Security](#security).
+  the default. `TYPESAFE_API_KEY` serves TypeSafe's Jev, chosen with `classifier: "typesafe"`.
+  Without the chosen classifier's key, a subagent of your session answers the validators. With it,
+  the text they check goes to that service; see [Security](#security).
 
 ## Upgrading
 
@@ -244,7 +244,12 @@ With the chosen classifier's key in the environment, the validators send the tex
 service, also in a project that never ran `init`: text from your plans and the other documents they
 check, the choices an agent noted making without asking, review findings, code comments, the lines
 of the files these cite or sit above, and the project's stack rule files. To keep that text on your
-machine, leave the key unset, or set `classifier` to `none` in the project's config.
+machine, leave the key unset, or set `classifier` to `none` in the project's config. The validators
+read only the environment variables their `--help` lists under Environment
+(`plugins/pdex/tools/validate/cli.ts`), so no other variable changes where that text goes.
+
+pdex keeps scratch files in the system temp folder, saved classifier answers in `~/.cache/pdex/`,
+and, if you keep plans out of the repository, your plans in `~/.claude-pdex/`.
 
 To turn pdex off for one project, put
 `"enabledPlugins": { "pdex@pdex": false }` in that project's `.claude/settings.local.json`.
