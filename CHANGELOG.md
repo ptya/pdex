@@ -6,6 +6,8 @@ Notes on versions of the `pdex` plugin, newest first.
 
 - The validators' `--help` lists `TYPESAFE_BASE_URL`, which sends the typesafe adapter's requests
   to another address.
+- `lint-format-file` reports the lint errors left after an edit on stderr with exit 2, so they
+  reach the agent.
 
 ## 1.0.0
 
