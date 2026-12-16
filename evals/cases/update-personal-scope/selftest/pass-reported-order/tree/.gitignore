@@ -1,8 +1,5 @@
 node_modules/
-
 # pdex, personal scope
-.claude/workflow.config.local.json
+.claude/**/*.local.*
 CLAUDE.local.md
-.claude/rules/*.local.md
-.claude/workflow/*.local.md
 .claude/skills/verifier-*/

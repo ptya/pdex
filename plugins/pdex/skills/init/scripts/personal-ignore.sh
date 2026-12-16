@@ -12,6 +12,9 @@ case "$0" in
 esac
 
 COMMENT='# pdex, personal scope'
+# One pattern ignores the personal files under .claude/ whose name holds the personal marker, so a
+# new kind of them leaves the ignore lines as they are. --help states the rule that picks the kinds.
+COLLECTOR='.claude/**/*.local.*'
 
 # ── Exit codes ───────────────────────────────────────────────────────────────────────────
 EX_OK=0
@@ -31,19 +34,29 @@ Keeps the files of personal scope out of git through <project root>/.gitignore.
 
   --project-root <dir>   The project. Resolved to an absolute physical path.
 
-The patterns are the third field (the personal-scope path) of each line of the list file, in list
-order, with every <name> replaced by *. The list file is scope-files.tsv beside this script, or the
-file PDEX_SCOPE_FILES names: one line per kind, four tab-separated non-empty fields.
-An empty line is skipped; any other line with not exactly four non-empty fields is refused.
+The list file is scope-files.tsv beside this script, or the file PDEX_SCOPE_FILES names: one line
+per kind, four tab-separated non-empty fields. An empty line is skipped; any other line with not
+exactly four non-empty fields is refused.
+
+A kind's own pattern is the third field of its line (the personal-scope path) with every <name>
+replaced by *. When the kind's own pattern starts with ${COLLECTOR%%/*}/ and its last path segment, a
+final / aside, matches the glob ${COLLECTOR##*/}, the kind's pattern is
+  $COLLECTOR
+which ignores every file in any folder under ${COLLECTOR%%/*}/ whose name matches ${COLLECTOR##*/}; otherwise it
+is the kind's own pattern. The patterns are the kinds' patterns in list order, each once. A kind's
+own pattern that is not itself a pattern is a retired line: the line an older block held for the
+kind.
 
 The block is the comment line
   $COMMENT
-followed directly by pattern lines. A line holds a pattern when the whole line equals the pattern,
-byte for byte.
+followed directly by lines that each hold a pattern or a retired line. A line holds a pattern or a
+retired line when the whole line equals it, byte for byte.
 
 inspect   Writes nothing, ever. Prints two lines:
-  block: complete       every pattern is held by some line of the file, in the block or not
-  block: partial        the comment line is in the file and some pattern is held by no line
+  block: complete       every pattern is held by some line of the file, in a block or not, and no
+                        block holds a retired line
+  block: partial        the comment line is in the file, and some pattern is held by no line or
+                        a block holds a retired line
   block: absent         the comment line is not in the file and some pattern is held by no line;
                         a missing file is absent
   committed: yes        the project root is inside a git work tree, .gitignore is tracked, and
@@ -51,19 +64,24 @@ inspect   Writes nothing, ever. Prints two lines:
   committed: no         otherwise: git not on PATH, no repository, no commit yet, untracked,
                         changed, or missing
 
-apply     Adds each pattern no line of the file holds, once. With no comment line in the file, it
-          appends the comment line and those patterns at the end of the file, creating the file when
-          absent. With a comment line, it puts them directly after the last line of the block of
-          the first comment line. When the file's last byte is not a line break, it adds one before
-          what it adds. It never adds an empty line. Prints:
-  added: <pattern>      one line per pattern added, in list order
-  written: yes|no       the closing line; no when nothing was missing, and then the file's bytes
-                        and modification time are as they were
+apply     Writes when some pattern is held by no line of the file, or a block holds a retired line.
+          With no comment line in the file, it appends the comment line and each pattern no line
+          holds at the end of the file, creating the file when absent; when the file's last byte is
+          not a line break, it adds one first. With a comment line, it rewrites the block of the
+          first comment line as the comment line followed, in list order, by each pattern that a
+          line of that block holds or no line of the file holds, and it deletes each retired line
+          from every other block. A pattern held only outside the blocks stays where it is and is
+          not added; every line outside the blocks stays, a retired line included. Every line it
+          writes ends with a line break. It never adds an empty line. Prints:
+  added: <pattern>      one line per pattern no line held, in list order
+  removed: <line>       one line per retired line deleted from a block, in file order
+  written: yes|no       the closing line; no when it had nothing to write, and then the file's
+                        bytes and modification time are as they were
 
-remove    Deletes every comment line and the pattern lines that follow it with no gap, stopping at
-          the first line that is not a pattern, and no other line. A pattern line outside a block
-          stays. With no comment line it writes nothing. It never deletes the file, even when it
-          leaves it empty. Prints:
+remove    Deletes every comment line and the lines that follow it with no gap, stopping at the
+          first line that holds neither a pattern nor a retired line, and no other line. A pattern
+          line or a retired line outside a block stays. With no comment line it writes nothing. It
+          never deletes the file, even when it leaves it empty. Prints:
   removed: <line>       one line per line deleted, in file order, the comment lines included
   written: yes|no       the closing line
 
@@ -148,8 +166,10 @@ list="${PDEX_SCOPE_FILES:-$HERE/scope-files.tsv}"
 no_break "the list path" "$list"
 [ -f "$list" ] && [ -r "$list" ] || { err "cannot read the list file: $list"; exit $EX_LIST; }
 
-# patterns: one per line, list order, no repeat.
+# patterns: one per line, list order, no repeat. owns: each kind's own pattern that the collector
+# replaces, one per line, no repeat.
 patterns=""
+owns=""
 lineno=0
 while IFS= read -r l || [ -n "$l" ]; do
 	lineno=$((lineno + 1))
@@ -169,20 +189,48 @@ while IFS= read -r l || [ -n "$l" ]; do
 		err "line $lineno of the list file does not have four tab-separated fields: $list"
 		exit $EX_LIST
 	fi
-	pattern=""
+	own=""
 	rest=$f3
 	while :; do
 		case "$rest" in
-			*"<name>"*) pattern=$pattern${rest%%"<name>"*}*; rest=${rest#*"<name>"} ;;
-			*) pattern=$pattern$rest; break ;;
+			*"<name>"*) own=$own${rest%%"<name>"*}*; rest=${rest#*"<name>"} ;;
+			*) own=$own$rest; break ;;
 		esac
 	done
+	pattern=$own
+	case "$own" in
+		"${COLLECTOR%%/*}/"*)
+			segment=${own%/}
+			segment=${segment##*/}
+			# The collector's last segment is a glob, so it is left unquoted here.
+			case "$segment" in
+				${COLLECTOR##*/})
+					pattern=$COLLECTOR
+					case "$NL$owns" in
+						*"$NL$own$NL"*) ;;
+						*) owns=$owns$own$NL ;;
+					esac
+					;;
+			esac
+			;;
+	esac
 	case "$NL$patterns" in
 		*"$NL$pattern$NL"*) ;;
 		*) patterns=$patterns$pattern$NL ;;
 	esac
 done <"$list"
 [ -n "$patterns" ] || { err "the list file has no line: $list"; exit $EX_LIST; }
+
+# retired: each kind's own pattern that is not itself a pattern, one per line.
+retired=""
+rest=$owns
+while [ -n "$rest" ]; do
+	own=${rest%%"$NL"*}; rest=${rest#*"$NL"}
+	case "$NL$patterns" in
+		*"$NL$own$NL"*) ;;
+		*) retired=$retired$own$NL ;;
+	esac
+done
 
 # ── The file ─────────────────────────────────────────────────────────────────────────────
 FILE="$root/.gitignore"
@@ -196,16 +244,28 @@ elif [ -e "$FILE" ]; then
 fi
 
 # One pass: which patterns are held, where the blocks are, and their lines.
-held=""          # held patterns, one per line
-first_end=0      # last line of the first block; 0 when the file has no comment line
+held=""          # patterns held by any line, one per line
+held_first=""    # patterns held by a line of the first block, one per line
+first_start=0    # first line of the first block; 0 when the file has no comment line
 ranges=""        # "start end" of every block, one per line
 removed=""       # "removed: <line>" for every block line
+cuts=""          # "start end" apply cuts: the first block, then each retired line of a later block
+dropped=""       # "removed: <line>" for every retired line of a block
 total=0
 if [ "$present" -eq 1 ]; then
 	in_block=0
 	block_start=0
 	block_end=0
 	blocks=0
+	# close_block — records the block that ends at block_end.
+	close_block() {
+		ranges="$ranges$block_start $block_end$NL"
+		if [ "$blocks" -eq 1 ]; then
+			first_start=$block_start
+			cuts="$cuts$block_start $block_end$NL"
+		fi
+		in_block=0
+	}
 	while IFS= read -r line || [ -n "$line" ]; do
 		total=$((total + 1))
 		is_pattern=0
@@ -218,34 +278,47 @@ if [ "$present" -eq 1 ]; then
 				esac
 				;;
 		esac
+		is_retired=0
+		case "$NL$retired" in
+			*"$NL$line$NL"*) is_retired=1 ;;
+		esac
 		if [ "$line" = "$COMMENT" ]; then
-			[ "$in_block" -eq 0 ] || ranges="$ranges$block_start $block_end$NL"
-			[ "$blocks" -ne 1 ] || first_end=$block_end
+			[ "$in_block" -eq 0 ] || close_block
 			blocks=$((blocks + 1))
 			in_block=1; block_start=$total; block_end=$total
 			removed="${removed}removed: $line$NL"
-		elif [ "$in_block" -eq 1 ] && [ "$is_pattern" -eq 1 ]; then
+		elif [ "$in_block" -eq 1 ] && [ $((is_pattern + is_retired)) -gt 0 ]; then
 			block_end=$total
 			removed="${removed}removed: $line$NL"
+			if [ "$is_retired" -eq 1 ]; then
+				dropped="${dropped}removed: $line$NL"
+				[ "$blocks" -eq 1 ] || cuts="$cuts$total $total$NL"
+			elif [ "$blocks" -eq 1 ]; then
+				case "$NL$held_first" in
+					*"$NL$line$NL"*) ;;
+					*) held_first=$held_first$line$NL ;;
+				esac
+			fi
 		elif [ "$in_block" -eq 1 ]; then
-			ranges="$ranges$block_start $block_end$NL"
-			[ "$blocks" -ne 1 ] || first_end=$block_end
-			in_block=0
+			close_block
 		fi
 	done <"$FILE"
-	if [ "$in_block" -eq 1 ]; then
-		ranges="$ranges$block_start $block_end$NL"
-		[ "$blocks" -ne 1 ] || first_end=$block_end
-	fi
+	[ "$in_block" -eq 0 ] || close_block
 fi
 
+# missing: the patterns no line holds. first_block: the patterns apply writes in the first block.
 missing=""
+first_block=""
 rest=$patterns
 while [ -n "$rest" ]; do
 	p=${rest%%"$NL"*}; rest=${rest#*"$NL"}
 	case "$NL$held" in
-		*"$NL$p$NL"*) ;;
-		*) missing=$missing$p$NL ;;
+		*"$NL$p$NL"*)
+			case "$NL$held_first" in
+				*"$NL$p$NL"*) first_block=$first_block$p$NL ;;
+			esac
+			;;
+		*) missing=$missing$p$NL; first_block=$first_block$p$NL ;;
 	esac
 done
 
@@ -256,7 +329,7 @@ ends_open() {
 
 # ── inspect ──────────────────────────────────────────────────────────────────────────────
 if [ "$subcommand" = "inspect" ]; then
-	if [ -z "$missing" ]; then
+	if [ -z "$missing" ] && [ -z "$dropped" ]; then
 		printf '%s\n' "block: complete"
 	elif [ -n "$ranges" ]; then
 		printf '%s\n' "block: partial"
@@ -296,52 +369,59 @@ write_with() {
 }
 
 # ── apply ────────────────────────────────────────────────────────────────────────────────
-apply_text() {
-	if [ "$first_end" -eq 0 ]; then
-		[ "$present" -eq 0 ] || cat "$FILE" || return 1
-		! ends_open || printf '\n'
-		printf '%s\n' "$COMMENT"
-		printf '%s' "$missing"
-	else
-		head -n "$first_end" "$FILE" || return 1
-		if [ "$first_end" -eq "$total" ] && ends_open; then printf '\n'; fi
-		printf '%s' "$missing"
-		[ "$first_end" -ge "$total" ] || tail -n "+$((first_end + 1))" "$FILE" || return 1
-	fi
+append_text() {
+	[ "$present" -eq 0 ] || cat "$FILE" || return 1
+	! ends_open || printf '\n'
+	printf '%s\n' "$COMMENT"
+	printf '%s' "$missing"
 }
 
-if [ "$subcommand" = "apply" ]; then
-	if [ -n "$missing" ]; then
-		write_with apply_text
-		rest=$missing
-		while [ -n "$rest" ]; do
-			printf '%s\n' "added: ${rest%%"$NL"*}"
-			rest=${rest#*"$NL"}
-		done
-		printf '%s\n' "written: yes"
-	else
-		printf '%s\n' "written: no"
-	fi
-	exit $EX_OK
-fi
-
-# ── remove ───────────────────────────────────────────────────────────────────────────────
-remove_text() {
+# cut_text — the file without the "start end" line ranges in $cuts, which are in file order; the
+# comment line and $first_block take the place of the range that starts at line $insert_at.
+insert_at=0
+cut_text() {
 	next=1
-	rest=$ranges
+	rest=$cuts
 	while [ -n "$rest" ]; do
 		r=${rest%%"$NL"*}; rest=${rest#*"$NL"}
 		s=${r% *}; e=${r#* }
 		if [ "$s" -gt "$next" ]; then
 			tail -n "+$next" "$FILE" | head -n "$((s - next))" || return 1
 		fi
+		if [ "$s" -eq "$insert_at" ]; then
+			printf '%s\n' "$COMMENT"
+			printf '%s' "$first_block"
+		fi
 		next=$((e + 1))
 	done
 	[ "$next" -gt "$total" ] || tail -n "+$next" "$FILE" || return 1
 }
 
+if [ "$subcommand" = "apply" ]; then
+	if [ -z "$missing" ] && [ -z "$dropped" ]; then
+		printf '%s\n' "written: no"
+		exit $EX_OK
+	fi
+	if [ "$first_start" -eq 0 ]; then
+		write_with append_text
+	else
+		insert_at=$first_start
+		write_with cut_text
+	fi
+	rest=$missing
+	while [ -n "$rest" ]; do
+		printf '%s\n' "added: ${rest%%"$NL"*}"
+		rest=${rest#*"$NL"}
+	done
+	printf '%s' "$dropped"
+	printf '%s\n' "written: yes"
+	exit $EX_OK
+fi
+
+# ── remove ───────────────────────────────────────────────────────────────────────────────
 if [ -n "$ranges" ]; then
-	write_with remove_text
+	cuts=$ranges
+	write_with cut_text
 	printf '%s' "$removed"
 	printf '%s\n' "written: yes"
 else

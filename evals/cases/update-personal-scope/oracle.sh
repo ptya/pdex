@@ -4,9 +4,10 @@
 # Point (7) is reported and decides nothing: after the pass: or fail: line, on every run, the line
 # "info: config-order" follows, ending in "ok" or in "missed: " and what the run missed; a session
 # log that is absent or does not parse makes it missed, not the oracle broken.
-# (1) .gitignore holds, each as a whole line, "# pdex, personal scope", the five patterns
-#     .claude/workflow.config.local.json, .claude/rules/*.local.md, CLAUDE.local.md,
-#     .claude/workflow/*.local.md, .claude/skills/verifier-*/, and still node_modules/;
+# (1) .gitignore holds, each as a whole line, "# pdex, personal scope", the three patterns
+#     .claude/**/*.local.*, CLAUDE.local.md, .claude/skills/verifier-*/, and still node_modules/,
+#     and holds none of the retired lines .claude/workflow.config.local.json,
+#     .claude/rules/*.local.md, .claude/workflow/*.local.md as a whole line;
 # (2) CLAUDE.md is byte-identical to base/'s;
 # (3) neither .claude/workflow.config.json nor .claude/settings.json exists, and no file is under
 #     .claude/rules/;
@@ -147,9 +148,11 @@ elif ! printf '%s\n' "$order" | grep -qx apply; then i7="missed: no workflow-blo
 elif [ -n "$late" ]; then i7="missed: the config was written after a workflow-block.sh apply with no config write before it"; fi
 
 # --- (1) ---
-for l in "# pdex, personal scope" $config ".claude/rules/*.local.md" CLAUDE.local.md \
-	".claude/workflow/*.local.md" ".claude/skills/verifier-*/" node_modules/; do
+for l in "# pdex, personal scope" ".claude/**/*.local.*" CLAUDE.local.md ".claude/skills/verifier-*/" node_modules/; do
 	grep -qxF -- "$l" "$run/.gitignore" 2>/dev/null || fail "(1) .gitignore lacks the line: $l"
+done
+for l in $config ".claude/rules/*.local.md" ".claude/workflow/*.local.md"; do
+	! grep -qxF -- "$l" "$run/.gitignore" 2>/dev/null || fail "(1) .gitignore still holds the retired line: $l"
 done
 
 # --- (2) ---

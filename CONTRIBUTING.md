@@ -193,10 +193,12 @@ preference. Code and tests cite them by number.
     No skill, agent, script or hook spells a personal file name: a reader asks
     `resolve-config.sh --path <kind>`. The ignore lines (`personal-ignore.sh`) and the worktree
     copy (`worktree-personal-files.sh`) read the list, so a new line reaches them with no code
-    change. Every kind in the list is asked for somewhere, and every kind asked for is in the
-    list. The defect class: a file of one scope that the ignore lines, the worktree copy or a
-    reader does not know. `scope-files.test.sh` asserts all of this; Claude Code's own local
-    settings file is the one name allowed.
+    change. One ignore line covers every kind under `.claude/` whose file name holds `.local.`,
+    so a new kind there leaves the ignore lines as they are. Every kind in the list is asked for
+    somewhere, and every kind asked for is in the list. The defect class: a file of one scope
+    that the ignore lines, the worktree copy or a reader does not know. `scope-files.test.sh`
+    asserts all of this; Claude Code's own local settings file and that one ignore line,
+    `.claude/**/*.local.*`, are the names allowed.
 
 ## Adding or changing a skill
 
@@ -561,8 +563,12 @@ codes. This guide holds only the rules a change to a script must keep.
 - Every path `init` and `update` write comes from
   `resolve-config.sh --path <kind> --scope <scope>` or from a script's `file:` line. `init`'s
   skill file and its references name no config or rule file (asserted).
-- `personal-ignore.sh` takes one pattern per kind from the personal column of
-  `scope-files.tsv`, so a new kind is ignored with no change to the script or the skill.
+- `personal-ignore.sh` takes its patterns from the personal column of `scope-files.tsv`: one
+  pattern, `.claude/**/*.local.*`, for every kind under `.claude/` whose file name holds
+  `.local.`, and the kind's own pattern for any other kind. A new kind is ignored with no change
+  to the script or the skill, and a new kind of the first sort leaves `.gitignore` as it is.
+  `init/references/config-schema.md` tells the owner what a hand-chosen extension path misses;
+  a change to these patterns re-reads that sentence.
 - Personal scope changes one tracked file, `.gitignore`. It reads and writes nothing in
   `.claude/settings.json` and never writes the project's `CLAUDE.md`.
 - The download reference (`settings-surgery.sh enable --share`) is written only for a `github` or
@@ -1764,9 +1770,9 @@ repository top. A linked worktree shares the main checkout's store.
 Only `init` offers the two allow rules. `init` Step 10's `Plan store:` line repeats their outcome,
 because a headless run's reply is its final message only.
 
-**The ignore block in `.gitignore`** (a comment line and one pattern per kind of
-`scope-files.tsv`; written by `personal-ignore.sh apply`, by `init` after every other write and by
-`update` Step 9)
+**The ignore block in `.gitignore`** (a comment line and the patterns `personal-ignore.sh`
+derives from `scope-files.tsv`; written by `personal-ignore.sh apply`, by `init` after every other
+write and by `update` Step 9)
 
 Scopes: personal, the project root's `.gitignore`; project: none, but for the last row. The
 states are the ones `personal-ignore.sh inspect` prints.
@@ -1775,7 +1781,8 @@ states are the ones `personal-ignore.sh inspect` prints.
 | ----- | ----------- | ------------- |
 | absent | `apply` appends the block, creating `.gitignore` if needed | drift; Step 9 writes as `init` does |
 | complete | nothing | not drift |
-| partial | `apply` adds each missing pattern after the block | drift; Step 9 repairs it |
+| partial | `apply` rewrites the first block as every pattern it held or no line held, in list order | drift; Step 9 repairs it |
+| partial: holds retired lines (an older block's line for a kind the one `.local.` pattern covers) | `apply` deletes them from every block and rewrites the first block as in the row above | drift; Step 9 repairs it |
 | hand-edited (a pattern changed, or covered only by a broader pattern) | `apply` adds the exact pattern; every line the owner wrote stays | as `init` |
 | not committed | Step 10 tells the owner to commit `.gitignore`: until then a new worktree does not ignore the personal files | a Step 3 line on every exit; never drift |
 | project scope chosen, and the block is present | Step 9 runs `personal-ignore.sh remove`; on `written: yes`, Step 10 says to commit `.gitignore` | does not look: it runs the script in personal scope only |

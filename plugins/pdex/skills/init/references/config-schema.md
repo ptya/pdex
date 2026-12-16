@@ -221,7 +221,7 @@ sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/resolve-config.sh" --project-root 
 ```
 
 The owner may choose another path. If the first run printed `scope: personal`, say that such a
-path is outside the plugin's ignore lines and is not copied into a worktree. Register the file's
+path is not copied into a worktree, nor always covered by the ignore block. Register the file's
 path as above in the file the first run's `config:` line names. `<skillName>` and `<slotId>` are
 the parts of the definition's `slot` field before and after the dot. For example, in project
 scope the command prints `.claude/workflow/review.additional-criteria.md`, which holds:
