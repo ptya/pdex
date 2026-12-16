@@ -4,6 +4,9 @@ Notes on versions of the `pdex` plugin, newest first.
 
 ## Unreleased
 
+- The validators' `--help` lists `TYPESAFE_BASE_URL`, which sends the typesafe adapter's requests
+  to another address.
+
 ## 1.0.0
 
 First public release.
