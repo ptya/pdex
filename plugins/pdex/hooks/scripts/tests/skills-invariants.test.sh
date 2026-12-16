@@ -1234,8 +1234,8 @@ if jq empty "$schema_json" 2>/dev/null; then
 		"$unresolved"
 
 	# --- Anti-drift: the schema lives in init, so no other skill may restate a field of it ---
-	# Naming a field in prose (`commitGate`) is how update is supposed to reference it; writing it
-	# as a JSON key ("commitGate": …) is a second copy of the schema, which is what drifts. The key
+	# Naming a field in prose (`classifier`) is how update is supposed to reference it; writing it
+	# as a JSON key ("classifier": …) is a second copy of the schema, which is what drifts. The key
 	# set comes from the example itself, so it includes stackConfig's keys — the stack names — on
 	# purpose: a copied stackConfig block is the same defect.
 	schema_keys=$(jq -r '[paths | .[-1] | select(type == "string")] | unique | .[]' "$schema_json")
@@ -2727,14 +2727,14 @@ for runtime_md in "$SKILLS"/*/SKILL.md "$SKILLS"/*/references/*.md; do
 	record "$runtime_name qualifies every \`runner\` prefix with 'if set'" $?
 done
 
-for skill in commit debug ground-decide-verify lead; do
+for skill in debug ground-decide-verify lead; do
 	grep -q 'prefixed with `runner`' "$(procedure_file "$skill")"
 	record "$skill states the runner-prefix instruction" $?
 done
 
 # --- Every skill whose definition of done runs `commands.check` also consults `commands.test` ---
 # debug ran check only, so a project's recorded test command guarded every workflow except the one
-# whose subject is a regression. commit is exempt by design (it re-verifies nothing on its own).
+# whose subject is a regression. commit is exempt: it runs no check.
 # The null clause of § Done names commands.test outside the run instruction, so for that file the
 # run instruction in § Done is the match.
 
@@ -3035,12 +3035,6 @@ record "plan's Ready to start line names each task by its text, never by its pos
 
 grep -qF 'HANDOFF-' "$SKILLS/commit/SKILL.md" && grep -qF 'HANDOFF-' "$SKILLS/handoff/SKILL.md"
 record "commit's never-stage list covers the brief handoff writes" $?
-
-# A gate hook switched off runs no check whatever commitGate says; commit's claim of a gate run must
-# read the switch the hook reads.
-commit_step0=$(awk '/^## Step 0:/{on=1; next} /^## /{on=0} on' "$SKILLS/commit/SKILL.md" | flat)
-case "$commit_step0" in *'`hooks.check-before-commit`'*'`false`'*) true ;; *) false ;; esac
-record "commit Step 0 reads hooks.check-before-commit and its false" $?
 
 # handoff's counter exits with no task list to read each need a row: 3 (no config) and 5 (a missing
 # plan store, which /pdex:update creates).

@@ -3,7 +3,6 @@
   "packageManager": "npm",
   "runner": "",
   "packageManagerPolicy": [],
-  "commitGate": "off",
   "classifier": "none",
   "commands": {
     "check": "node scripts/lint.js",

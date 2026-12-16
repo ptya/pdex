@@ -327,9 +327,8 @@ expect_no_line "…and is NOT counted as missing" "missing_field: packageManager
 expect_line "docs.tasksSequenceFile written as null is recorded" "null_field: docs.tasksSequenceFile"
 expect_no_line "…and is NOT counted as missing" "missing_field: docs.tasksSequenceFile"
 expect_line "a field simply omitted IS missing (runner)" "missing_field: runner"
-expect_line "…and so is commitGate" "missing_field: commitGate"
 expect_line "…and so is classifier" "missing_field: classifier"
-expect_line "the missing count is exactly the omitted fields" "missing_fields: 3"
+expect_line "the missing count is exactly the omitted fields" "missing_fields: 2"
 expect_line "the null count is exactly the declined fields" "null_fields: 10"
 expect_no_line "configVersion is never counted as missing" "missing_field: configVersion"
 expect_no_line "stacks is never counted as missing" "missing_field: stacks"
@@ -566,7 +565,7 @@ expect_line "…and is reported as unknown, never as clean" \
 printf '[]\n' >"$WORK/array.json"
 run --config "$WORK/array.json" --plugin-root "$ROOT_OK"
 expect_exit "a config that parses but isn't an object still exits 0" 0
-expect_line "…with every field reported missing rather than crashing" "missing_fields: 16"
+expect_line "…with every field reported missing rather than crashing" "missing_fields: 15"
 
 # --- Values that would break a less careful pass through the shell ---
 

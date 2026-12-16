@@ -118,7 +118,7 @@ assert_exit "running a script whose filename contains a keyword, piped to tail" 
 	"sh hooks/scripts/tests/record-check-pass.test.sh 2>&1 | tail -30" 0
 
 assert_exit "invoking a hook script with redirects captured to files" "$HOOK" \
-	'printf "%s" "{}" | CLAUDE_PROJECT_DIR=/p sh hooks/scripts/check-before-commit.sh >out 2>err' 0
+	'printf "%s" "{}" | CLAUDE_PROJECT_DIR=/p sh hooks/scripts/lint-format-file.sh >out 2>err' 0
 
 assert_exit "hook script invocation followed by ; echo" "$HOOK" \
 	'printf "%s" "{}" | sh hooks/scripts/record-check-pass.sh; echo "exit=$?"' 0

@@ -38,7 +38,6 @@ locate the homes. Take from the config everything the brief needs, and never har
   session runs. A `null` command is stated as "not configured", never replaced with a guess.
 - `docs.tasks` (with `docs.tasksSequenceFile` / `docs.tasksIndexFile`), `docs.debugLogs`,
   `docs.decisions` (with `docs.decisionsIndexFile`) — the places a finding can have a durable home.
-- `commitGate` — whether this project's commits are gated on the check (absent means they aren't).
 
 ## Step 1: Collect the Open Findings
 
@@ -119,7 +118,7 @@ it passing before moving on.
 Then: work → review → **stop and show the diff before committing**. No approval from the session
 that wrote this file carries over — ask at execution time; with no user present, park the item by
 writing the open question to its durable home and move on, never acting on inherited approval.
-{`commitGate` mode and what it does at commit time.} When you do commit, stage explicit paths only — never `git add -A`, which would sweep
+When you do commit, stage explicit paths only — never `git add -A`, which would sweep
 this file in.
 
 ## 1. {finding title} — {tracked ID}

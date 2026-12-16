@@ -15,7 +15,6 @@ table. `init` reads it at Step 6 (writing the config) and Step 7 (substituting t
 		{ "forbid": "yarn", "useInstead": "pnpm" },
 		{ "forbid": "npx", "useInstead": "pnpm dlx" }
 	],
-	"commitGate": "off",
 	"classifier": "decider",
 	"commands": {
 		"check": "pnpm lint && pnpm typecheck",
@@ -82,18 +81,6 @@ Note the one-off runner: pnpm's is **`pnpm dlx`** (not the deprecated `pnpx`), y
 `yarn dlx`. The legacy single-object shape (`{ "forbid": …, "useInstead": … }`) is still accepted
 by the hook, but init writes and migrates to the array form.
 
-`commitGate` controls what `hooks/scripts/check-before-commit.sh` does before a `git commit`:
-
-- **`off`** (the default, and what's assumed when the field is absent) — no gate. The executor
-  skills run `commands.check` as their definition of done, so re-running it at commit time spends
-  minutes reproducing a result the workflow already has, on every commit. When a
-  commit genuinely needs verifying, the user asks and the `commit` skill runs it then.
-- **`block`** — the hard gate: run `commands.check` and refuse the commit if it fails. For projects
-  where commits often happen outside these skills, or where a broken commit is costly.
-
-Anything else is a typo, and the gate asks for confirmation rather than quietly picking a mode —
-unless `commands.check` is `null`, where no mode does anything and the gate stays silent.
-
 `classifier` names the classifier the validators ask: `decider`, `typesafe` or `none`. Ask which
 classifier the project uses: Perplexity's Decider (the default), TypeSafe's Jev, or no classifier.
 If the value is `decider` or `typesafe`, a validator sends the text it checks to that classifier's
@@ -104,14 +91,9 @@ nothing. If the value is `none`, a validator sends nothing and hands its questio
 file. Absent and `null` mean the classifier the `PDEX_CLASSIFIER` environment variable names, else
 `decider`. Write `none` for no classifier.
 
-`commands.check` **should be a read-only / non-mutating verification command.** Under `block` this
-is a hard requirement: it runs via `sh -c` before every `git commit`, so if it mutates the working
-tree (e.g. `eslint --fix`, `prettier --write`, or a `check` alias that chains those) it reformats
-files outside the staged set mid-commit — committing stale staged content and leaving the tree
-dirty, or, with a git-level formatter like lefthook's `stage_fixed`, aborting the commit outright on
-a stash/restore conflict. Under `off` the gate never runs it, so that particular failure can't
-happen — but keep it verify-only anyway, so switching to `block` later doesn't break, and so the
-executor skills' verification step doesn't rewrite files behind the change they just made. Use
+`commands.check` **must be a read-only / non-mutating verification command.** The executor skills
+run it to verify a change; a mutating one (e.g. `eslint --fix`, `prettier --write`, or a `check`
+alias that chains those) rewrites files behind the change they just made. Use
 linters without `--fix`, `prettier --check`, `tsc --noEmit` / a `typecheck` script, `vitest run`, a
 build. The mutating counterparts belong in `commands.lintFile`/`formatFile` instead (see below),
 which run in the PostToolUse autofix hook.
@@ -284,7 +266,7 @@ adds the switch of a hook the block lacks, as `true`. Neither skill changes a ke
 
 A switch key is a hook script's file name without `.sh`. The switch keys are
 `hooks.block-bulk-read`, `hooks.block-env-file-read`, `hooks.block-truncated-verify`,
-`hooks.check-before-commit`, `hooks.comment-style-reminder`, `hooks.enforce-package-manager`,
+`hooks.comment-style-reminder`, `hooks.enforce-package-manager`,
 `hooks.lead-gate`, `hooks.lint-format-file`, `hooks.no-workflow-messages`, `hooks.screenshot-cap`, `hooks.turn-cap`,
 `hooks.verify-summarize-gate` and `hooks.worktree-personal-files`. Only the JSON value `false` switches that hook off. `hooks.capExemptAgentTypes` lists agent type names: `turn-cap` and `screenshot-cap`
 do not count an agent whose `agent_type` equals an entry exactly, letter case included. Absent

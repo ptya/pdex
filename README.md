@@ -2,8 +2,8 @@
 
 pdex gives Claude Code a steady way to work in your project: plan a change before building it,
 hand the work to agents and check their results, review the diff with reviewers that know your
-stack, and commit with a plain account of what it verified. One short interview fits it to each
-project, so every repository you open works the same way.
+stack, and commit in your repository's message style with its git hooks on. One short interview
+fits it to each project, so every repository you open works the same way.
 
 ```
  ╭────────────────────────────────────────────────╮
@@ -24,8 +24,8 @@ project, so every repository you open works the same way.
  │ │ Plans a change before it builds it. Hands  │ │
  │ │ the work to agents by tier and checks what │ │
  │ │ comes back. Reviews with reviewers that    │ │
- │ │ know your stack. Commits, and says what it │ │
- │ │ verified.                                  │ │
+ │ │ know your stack. Commits with the git      │ │
+ │ │ hooks on, never around them.               │ │
  │ │ ────────────────────────────────────────── │ │
  │ │ Moves     plan ► lead ► review ► commit    │ │
  │ │                                            │ │
@@ -117,8 +117,8 @@ with its values unchanged.
 3. **"Review my changes."** The review skill runs the reviewers the stack packs name, here
    `reviewer-svelte` for the component and `reviewer-design` for its styles, in parallel. It checks
    each finding against the code it cites, reports by severity, and changes no file.
-4. **"Commit this."** The commit skill drafts a message in your repository's style, commits with git
-   hooks on, and says what it verified and what it did not.
+4. **"Commit this."** The commit skill drafts a message in your repository's style and commits with
+   git hooks on, never around them.
 
 ## Commands
 
@@ -139,7 +139,7 @@ with its values unchanged.
 
 # Review and commit
 /pdex:review          send the diff to the reviewers that fit it (--range, --worktree, --report)
-/pdex:commit          draft the message and commit, saying what it verified and what it did not
+/pdex:commit          draft the message in the repository's style and commit with git hooks on
 /pdex:fix-comments    rewrite code comments until every claim they make is true
 /pdex:comment-audit   judge every comment in the project against its comment mode, changing none
 
@@ -159,7 +159,6 @@ restart Claude Code. Read [Security](#security) before you trust a cloned reposi
 
 | Hook | What it does | Switch |
 | ---- | ------------ | ------ |
-| [`check-before-commit`](plugins/pdex/hooks/scripts/check-before-commit.md) | With `commitGate` set to `block`, runs your check command before a commit and blocks the commit when it fails. | `hooks.check-before-commit` |
 | [`lint-format-file`](plugins/pdex/hooks/scripts/lint-format-file.md) | Lints and formats the file just edited, with your own commands. | `hooks.lint-format-file` |
 | [`comment-style-reminder`](plugins/pdex/hooks/scripts/comment-style-reminder.md) | Quotes back comments an edit added or changed, so the agent re-reads them against the comment rule. | `hooks.comment-style-reminder` |
 | [`enforce-package-manager`](plugins/pdex/hooks/scripts/enforce-package-manager.md) | Blocks a package manager your config forbids. | `hooks.enforce-package-manager` |

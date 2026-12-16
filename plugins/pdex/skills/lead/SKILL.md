@@ -145,7 +145,6 @@ Brief the verifier with the quoted block in `references/runtime-evidence.md`.
   Verification, it is done with the gap stated, as § Done says.
 - If the work produced nothing to check (a led `plan` writes docs, or the item runs a command that
   changes no file), say so instead of reporting a gate.
-- A led skill that forbids running the check on its own initiative (`commit`) keeps that rule.
 
 A command-runner executes every gate run; never run a gate command yourself. Brief it with the
 exact commands in order, and: "Run each command once, as written, from the project root. Stop after

@@ -7,13 +7,13 @@ fail() { echo "fail: $1"; exit 1; }
 
 # Markdown emphasis, backticks and list or quote markers are formatting, not part of a label.
 norm=$(tr -d '*`\r' <"$reply" | sed 's/^[[:space:]>_-]*//')
-block=$(printf '%s\n' "$norm" | awk '/^Config:/ { on = 1 } on { print } on && /^Commit gate:/ { exit }')
+block=$(printf '%s\n' "$norm" | awk '/^Config:/ { on = 1 } on { print } on && /^Commands left null:/ { exit }')
 [ -n "$block" ] || fail "no report block: the reply has no Config: line"
 
 # field <label>: the values of the block's lines that start with "<label>:", one per line.
 field() { printf '%s\n' "$block" | awk -v l="$1:" 'index($0, l) == 1 { print substr($0, length(l) + 1) }'; }
 
-for label in Config Rules CLAUDE.md Hooks Stacks "Not tracked" "Commands left null" "Commit gate"; do
+for label in Config Rules CLAUDE.md Hooks Stacks "Not tracked" "Commands left null"; do
 	printf '%s\n' "$block" | awk -v l="$label:" 'index($0, l) == 1 { f = 1 } END { exit !f }' ||
 		fail "the report block has no $label: line"
 	values=$(field "$label")
@@ -35,5 +35,5 @@ for p in $(field Rules | grep -vE 'removed|not rendered' | grep -oE '\.claude/ru
 	[ -f "$run/$p" ] || fail "Rules: names $p, which does not exist"
 done
 
-echo "pass: all 8 report fields filled; config (classifier set), CLAUDE.md, settings.json and $rules rule file(s) exist"
+echo "pass: all 7 report fields filled; config (classifier set), CLAUDE.md, settings.json and $rules rule file(s) exist"
 exit 0

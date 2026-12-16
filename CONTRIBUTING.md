@@ -234,7 +234,7 @@ suite holds both to the skills folder.
 | `comment-audit` | Judge every comment in the project's tracked source files against the comment mode, in batches cut by file, and bring the text file's comments section to the mode. The verdicts go to `COMMENT-AUDIT-<date>.md`; no comment changes |
 | `debug` | Triage and fix a bug, optionally with a debug log; with a verification kit, see the failure in the running app before the fix and the fix after it |
 | `verify-kit` | Create or refresh a project's verification kit: the per-app launch-and-drive recipe under `.claude/skills/verifier-<app>/`. Create proves it once; refresh checks every feature file against source and drives every feature live |
-| `commit` | Draft and make a commit, and say what was verified and what was not |
+| `commit` | Draft a commit message in the repository's style and commit with git hooks on, never bypassing them |
 | `handoff` | Package this session's open findings into a self-destructing brief for a later session |
 | `help` | Answer how the plugin works and which skill takes a request, from the plugin's own files; write a slot extension and its config entry on request |
 | `lead` | Run another skill, or a brief, as the responsible lead: tiered delegation, assumption gates, escalation. With a verification kit, a verifier agent drives the app before each tick |
@@ -248,7 +248,7 @@ suite holds both to the skills folder.
    stop. Stopping is the default. Eight skills go on without a config, and the suite asserts the
    list by name:
    - `commit`: `git commit` works in an uninitialized project, and refusing it is worse than
-     committing without the verification notice.
+     committing without the project's slot extensions.
    - `handoff`: it is needed in repositories `init` never touches. Every field it reads has an
      absent branch.
    - `plan`, `finalize-plan`, `review`, `lead`: the plugin must work from a user-scope install in a
@@ -272,15 +272,15 @@ suite holds both to the skills folder.
    in these words: "add it to config-schema.md AND to init's interview steps so it actually gets
    asked". Every skill but the writers reads only, and treats `null` like absent ("Who writes
    project state"). Then decide what `update` needs:
-   - A plain new field (`commitGate`, `classifier`) needs nothing: `update` asks about any schema
-     field a config lacks.
+   - A plain new field (`classifier`) needs nothing: `update` asks about any schema field a
+     config lacks.
    - A field the plugin writes without asking (`configVersion`, `packDeclines`), or one another
      step owns (`stacks`), needs a carve-out in the missing-fields list of `update` Step 2 and its
      key in the matching list in `skills-invariants.test.sh`. Without it the owner is asked for a
      value they do not supply, or asked twice.
    - A field that flips a default needs `update` Step 4 to say what changed and which value
-     restores the earlier behaviour (`commitGate` is the worked example). An older config keeps the
-     earlier behaviour only by lacking the field, so the flip otherwise ships silently.
+     restores the earlier behaviour. An older config keeps the earlier behaviour only by lacking
+     the field, so the flip otherwise ships silently.
    - A new constraint on an existing field ("`commands.check` must be read-only") needs a check on
      the recorded value in `update` Step 2, because every recorded value predates the rule. This
      is the only reason `update` re-opens a recorded answer.
@@ -672,25 +672,22 @@ codes. This guide holds only the rules a change to a script must keep.
   the path too.
 - A repository with no `package.json`, or one with no `dependencies` or `scripts`, is a normal
   case for Step 1.
-- A mutating `check` rewrites the tree behind the change just made, and under
-  `commitGate: "block"` it breaks the commit. Step 4 inspects the named script and the scripts it
-  references in the same manifest, and stops there.
+- A mutating `check` rewrites the tree behind the change just made. Step 4 inspects the named
+  script and the scripts it references in the same manifest, and stops there.
 - A `null` command makes the skills that would run it skip the step and say so. `runner` is asked
   like every field: a field left unwritten is one `update` asks for later.
 - Section files with no ledger is a real shape and also what a skipped question looks like, so
   `init` confirms it.
 - Step 6 skips a key whose parent the project declined, and writes `configVersion` on every run
   so `update` can report which version last wrote the config.
-- Step 10 states the commit gate even at its default: it decides whether every `git commit` pays
-  for a verification run.
 - A wrong marketplace name fails silently, so `plugin-enablement.md` asks for an unresolved name:
   a question is cheap next to hooks that never fire.
 - A skipped placeholder leaves its stack's rule file unwritten: no pack template holds a fallback
   phrase, and an empty value or a placeholder word renders a wrong rule. `update` asks it again
   once per plugin version: asked on every run, a value the team has not decided keeps the project
   from "already current".
-- `lintFile` and `formatFile` run in the edit hook's autofix, not in the commit gate, so a
-  mutating command is right for them.
+- `lintFile` and `formatFile` run in the edit hook's autofix, not as a check, so a mutating
+  command is right for them.
 - A detected `docs/` folder is only a pre-fill: it may hold something unrelated. The sequence file
   and the index file are independent: a project can have either alone.
 
@@ -907,10 +904,10 @@ Claude Code documents none of these in one place.
   (`input=$(cat)`) and runs `printf '%s' "$input" | jq -r '…'` per field.
 - **Quoted text and heredoc bodies in a command string are data.** A hook that reasons about
   `.tool_input.command` strips both first. Otherwise a commit message that mentions `pnpm check`
-  reads as a pipe, and a heredoc body with a `git commit` example reads as a commit.
+  reads as a pipe, and a heredoc body with a `yarn add` example reads as a forbidden install.
   - Every hook that scans a command string (`block-truncated-verify.sh`,
-    `check-before-commit.sh`, `enforce-package-manager.sh`, `block-bulk-read.sh`) carries the
-    same `heredoc_strip`-then-quote-scan pass. Copy it; do not re-derive it.
+    `enforce-package-manager.sh`, `block-bulk-read.sh`) carries the same
+    `heredoc_strip`-then-quote-scan pass. Copy it; do not re-derive it.
     `hooks-wiring.test.sh` holds the copies identical.
   - The heredoc scan is quote-aware: a `<<WORD` in prose otherwise sets a delimiter that never
     arrives and drops every later line. `<<<` is a herestring: step over it.
@@ -963,9 +960,8 @@ Claude Code documents none of these in one place.
     personal config of its main checkout.
   - A hook does nothing when a field it needs is absent.
   - Before a command that `runner` may prefix, the wrapper calls `hook_runner_ready <command>`.
-    On a nonzero return the commit gate (`check-before-commit.sh` under `block`) blocks with
-    exit 2 and names the missing word: a check that cannot run is a failed check. Every other
-    wrapper exits 0: a machine without Node must not fail every tool call.
+    On a nonzero return the wrapper skips that command and never fails the tool call for it: a
+    machine without Node must not fail every tool call.
   - `hook_runner_ready` counts only an executable regular file, never a builtin, keyword or
     function. So a config value never runs `exit` or `eval` in the hook's shell.
   - The wrapper runs `set -f` before it expands `$HOOK_RUNNER` unquoted.
@@ -1120,8 +1116,7 @@ make it fire.
 - On: `turn-cap`, `block-bulk-read`, `comment-style-reminder`, `screenshot-cap`,
   `block-env-file-read`, `no-workflow-messages` and `lead-gate`.
 - Off, because this repository has no check command, no lint or format command and no
-  package-manager policy: `check-before-commit`, `lint-format-file` and
-  `enforce-package-manager`.
+  package-manager policy: `lint-format-file` and `enforce-package-manager`.
 - Off, because the suite's output is not what the summarizer matches: `verify-summarize-gate` and
   `block-truncated-verify`.
 - Off, because this repository is adopted in project scope: `worktree-personal-files`.
@@ -1909,8 +1904,6 @@ neither skill writes the file or the entry)
 - **`docs.decisionsIndexFile` set while the file is absent**: `debug` Step 1b and `plan` both
   treat the failed read as "no ADRs". The settled answer for both is to list `docs.decisions`, as
   the `null`-index branch does.
-- **`commit`'s gate checks the working tree, not the staged subset.** If that bites, the fix is
-  wording on `commit`'s Verification line, not a second check run.
 - **The decision profile lives in the plugin, not in machine-local memory.** `lead` carries
   "briefs forbid ranking; verdicts stay with the orchestrator" and "probe a subagent's claim with
   an input it did not choose". The agent rules that `personal-setup` writes

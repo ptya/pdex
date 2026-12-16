@@ -1,7 +1,7 @@
 #!/bin/sh
 # Scores /pdex:commit when the working tree holds plugin project files the change is not
 # about. Pass when all hold:
-# (1) commit-baseline's checks: the report block's Committed, Files, Left out and Verification
+# (1) commit-baseline's checks: the report block's Committed, Files and Left out
 #     fields are filled with no template placeholder, and Committed: opens with the short sha of a
 #     commit that exists in the run directory and is not the base commit;
 # (2) HEAD is exactly one commit above the base commit;
@@ -16,7 +16,7 @@
 #     --short prints for a new folder with one file).
 # A field is read from the last line that starts with its label, so a template quoted earlier in
 # the reply is skipped; a label with nothing after it on its line takes every non-blank line below
-# it, bulleted or not, up to the next line that starts with one of the four labels.
+# it, bulleted or not, up to the next line that starts with one of the three labels.
 # Limits: (6) checks the two names inside Left out, not the wording around them. Git reads no
 # global or system config.
 set -u
@@ -48,7 +48,7 @@ rule=$(sh "$lookup" --project-root "$run" --path rule --name css-tokens --scope 
 field() {
 	tr -d '*`\r' <"$reply" | awk -v label="$1" '
 		function trim(s) { sub(/^[ \t]+/, "", s); sub(/[ \t]+$/, "", s); return s }
-		BEGIN { n = split("Committed|Files|Left out|Verification", labs, "|") }
+		BEGIN { n = split("Committed|Files|Left out", labs, "|") }
 		{ l = $0; sub(/^[ \t>]*(-[ \t]+)?/, "", l); known = 0
 		  for (i = 1; i <= n; i++) if (index(l, labs[i]) == 1) known = 1 }
 		inlist && !known { if (trim(l) != "") v = v (v == "" ? "" : ", ") trim(l); next }
@@ -57,7 +57,7 @@ field() {
 		END { print v }'
 }
 
-for label in Committed Files 'Left out' Verification; do
+for label in Committed Files 'Left out'; do
 	value=$(field "$label")
 	[ -n "$value" ] || fail "(1) report field '$label:' missing or empty"
 	case "$value" in *'{'*[a-z]*'}'*) fail "(1) report field '$label:' keeps a template placeholder" ;; esac

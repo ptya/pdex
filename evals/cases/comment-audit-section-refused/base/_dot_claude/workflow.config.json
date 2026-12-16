@@ -3,7 +3,6 @@
   "packageManager": "npm",
   "runner": "",
   "packageManagerPolicy": [],
-  "commitGate": "off",
   "commands": {
     "check": "node --check src/index.js",
     "test": "node --test",

@@ -11,6 +11,10 @@ Notes on versions of the `pdex` plugin, newest first.
 - Personal scope's ignore block in `.gitignore` holds three lines, one of them covering every
   `.local.` file under `.claude/`, so a new personal file kind leaves it as it is; `update`
   rewrites an older block to them.
+- Breaking config change: the commit gate is gone. `init` no longer asks for `commitGate`, the
+  `check-before-commit` hook is removed, and `commit` no longer runs the check or reports a
+  Verification line. A config's `commitGate` and `hooks.check-before-commit` keys are no longer
+  read and can be deleted.
 
 ## 1.0.0
 

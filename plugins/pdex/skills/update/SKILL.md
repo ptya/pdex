@@ -225,14 +225,11 @@ Then ask about:
   Where `init`'s interview step carries *procedure* that schema file doesn't, follow that step rather
   than improvising a thinner question: `packageManagerPolicy`'s default is **derived** from
   `packageManager` by the table in `init` Step 4, and `commands.check` must be read-only — inspect the
-  candidate and everything it chains into, and offer a verify-only alternative if it mutates. For
-  `commitGate`, say plainly that a config predating it means the pre-commit check no longer runs at
-  all, and that `block` restores the old behavior exactly.
+  candidate and everything it chains into, and offer a verify-only alternative if it mutates.
 - **A recorded `commands.check` that mutates**, if Step 2 found one. Offer the same two ways out
   `init` Step 4 does — a read-only command already in `scripts`, or one the user names — and keep
   `null` valid. Say concretely what the current one does: it rewrites files behind each executor
-  skill's verification, and under `commitGate: "block"` it does that mid-commit, committing stale
-  staged content or aborting the commit outright. Leaving it is the user's call, not a default.
+  skill's verification. Leaving it is the user's call, not a default.
 - **`stackConfig` placeholder values** for stacks being added this run, plus each key and token
   Step 2's exit table sends here; ask a `paths:` token in path form, per `init` Step 3. The placeholder question is
   the exception to the three answers above: a glob can't use a `null`, so offer a value or "skip"
@@ -251,7 +248,7 @@ a Step 5 request.
 What the user *asks* for, as opposed to what Step 2 found.
 
 **A field they name.** Setting `docs.tasks` on a project that answered "we don't track tasks", filling
-in a `null` `commands.check`, switching `commitGate`, adopting a pack Step 3 listed as available,
+in a `null` `commands.check`, adopting a pack Step 3 listed as available,
 re-opening hunks Step 3 reported as previously declined (clear that stack's `packDeclines` anchors,
 keeping its `stackConfig.` anchors, so Step 7 offers them again). Change exactly what they name, leave every other recorded answer alone, and
 let Step 6 write it. Two knock-ons:

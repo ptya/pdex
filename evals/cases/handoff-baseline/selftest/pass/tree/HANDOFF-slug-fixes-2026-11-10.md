@@ -13,7 +13,7 @@ and `npm test` and get them passing before moving on.
 Then: work → review → **stop and show the diff before committing**. No approval from the session
 that wrote this file carries over — ask at execution time; with no user present, park the item by
 writing the open question to its durable home and move on, never acting on inherited approval.
-`commitGate` is off: commits are not gated on the check. When you do commit, stage explicit paths
+Run the check yourself before committing. When you do commit, stage explicit paths
 only — never `git add -A`, which would sweep this file in.
 
 ## 1. Collapse runs of spaces into one hyphen — T-3
