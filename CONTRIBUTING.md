@@ -93,7 +93,8 @@ plugins/pdex/                     the plugin
   types/index.d.ts                the mod's state contract
 evals/                            behavioural cases, their runner and result records
 tools/                            dev tools: skill-usage.sh, ci/run-suite.sh, release/ (version, builds main)
-.github/workflows/                suite.yml (the pull-request check), release.yml (release on a tag)
+.github/workflows/                suite.yml (the pull-request check), release.yml (release on a tag),
+                                  forms.yml (issue forms to main)
 .claude/                          this repository's own config, dev hooks and dev skills
 .githooks/                        the commit checks
 RUNTIME-PROSE.md                  the standard runtime prose follows
@@ -2662,7 +2663,8 @@ branches on it: `update` decides staleness by drift, never by comparing versions
 
 ### Building `main`
 
-`main` is built from `dev` by the release workflow on a version tag. It takes no pull requests.
+`main` is built from `dev` by the release workflow on a version tag. Between releases, only its
+issue forms follow `dev`. It takes no pull requests.
 
 - `.github/workflows/release.yml` runs `dev`'s copy of `tools/release/` on a `v*` tag, never the
   tag's, with a read-only token. `publish-main.sh` refuses a tag not on `dev`, unequal to
@@ -2671,8 +2673,13 @@ branches on it: `update` decides staleness by drift, never by comparing versions
   itself and pushes the build as one `main` commit.
   It pushes over the deploy key in the `release` environment's secret `RELEASE_DEPLOY_KEY`:
   `main`'s ruleset lets only deploy keys write it, and `dev`'s lets none. The environment admits
-  only `v*` tags and waits for the owner's approval of each run, and the `release tags` ruleset
+  `v*` tags and, for `forms.yml`, the `dev` branch. It waits for the owner's approval of each run, and the `release tags` ruleset
   lets only repository admins create, move or delete a `v*` tag.
+- `.github/workflows/forms.yml` runs `dev`'s copy of `tools/release/publish-forms.sh` when a push
+  to `dev` changes `.github/ISSUE_TEMPLATE/`, the workflow or the script. GitHub reads the forms from `main` only, and a forms
+  change needs no version. The script commits `dev`'s forms on top of `main` and changes no other
+  path. It uses the `release` environment but its own concurrency group, since GitHub cancels a
+  pending run when another joins the group. `release.yml` runs the same script after each release.
 - `.github/workflows/suite.yml` runs `tools/ci/run-suite.sh`, which reruns each failed file alone.
 - `tools/release/build-main.sh` builds the tree. It copies only files git tracks, from the
   working tree, with their modes: the marketplace file, `plugins/` without any folder named

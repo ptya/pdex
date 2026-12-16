@@ -221,7 +221,8 @@ C="$T/ci"
 git init -q "$C" && git -C "$C" remote add origin "$T/remote.git" \
 	&& git -C "$C" fetch -q origin "+refs/tags/v1.10.3:refs/tags/v1.10.3" && git -C "$C" checkout -q --detach v1.10.3
 record "fixture: a checkout of the tag alone" $?
-sed -n '/^      - name: publish$/,$p' "$WF" | sed -n '/^        run: |$/,$p' | sed '1d; s/^          //' >"$T/step.sh"
+# The publish step alone: from its name to the next step or the end of the file.
+awk '/^      - /{on=0} /^      - name: publish$/{on=1} on' "$WF" | sed -n '/^        run: |$/,$p' | sed '1d; s/^          //' >"$T/step.sh"
 [ -s "$T/step.sh" ]
 record "the release workflow has a publish step with a run block" $?
 mkdir "$T/runner"
