@@ -1,6 +1,7 @@
 #!/bin/sh
 # PostToolUse (Edit|Write): runs the config's commands.lintFile and formatFile on the edited file, each
-# for its extension list. Silent on success; prints output only when the lint command finds something.
+# for its extension list. Silent on success. When the lint command fails, its output's tail goes to
+# stderr with exit 2: the model reads a PostToolUse hook's stderr on exit 2, never its exit-0 stdout.
 
 case $0 in
 	*/*) here=${0%/*} ;;
@@ -40,6 +41,7 @@ first_word() {
 	printf '%s' "${1-}"
 }
 
+lint_failed=0
 # -f stays on through each run, so a glob in a command reaches it as written.
 if [ -n "$lint_cmd" ] && matches_ext "$ext" $lint_exts && hook_runner_ready "$(first_word "$lint_cmd")"; then
 	set -f
@@ -51,11 +53,7 @@ if [ -n "$lint_cmd" ] && matches_ext "$ext" $lint_exts && hook_runner_ready "$(f
 			set -- "$@" "$word"
 		fi
 	done
-	out=$("$@" 2>&1)
-	code=$?
-	if [ "$code" -ne 0 ]; then
-		printf '%s\n' "$out" | tail -20
-	fi
+	out=$("$@" 2>&1) || lint_failed=1
 fi
 
 if [ -n "$format_cmd" ] && matches_ext "$ext" $format_exts && hook_runner_ready "$(first_word "$format_cmd")"; then
@@ -69,6 +67,13 @@ if [ -n "$format_cmd" ] && matches_ext "$ext" $format_exts && hook_runner_ready 
 		fi
 	done
 	"$@" >/dev/null 2>&1
+fi
+
+# Reported after the format command, so a failing lint still leaves the file formatted.
+if [ "$lint_failed" -eq 1 ]; then
+	printf 'The lint command reported problems in %s after the edit:\n' "$file" >&2
+	printf '%s\n' "$out" | tail -20 >&2
+	exit 2
 fi
 
 exit 0

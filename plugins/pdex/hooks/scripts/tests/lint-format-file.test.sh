@@ -286,6 +286,31 @@ cd "$OLDPWD" || exit 1
 check "argc=2${NL}arg: *-file${NL}arg: $NORMAL_FILE" "$(cat "$MARKER" 2>/dev/null)" 'lint command "stub *-file {file}": the command gets a literal *-file'
 check "argc=2" "$(cat "$FMT_MARKER" 2>/dev/null)" 'format command "stub *-file {file}": the command gets a literal *-file'
 
+# ─── a failing lint command reaches the agent: stderr and exit 2, after the format command ───
+# A linter that writes 25 numbered lines to stdout, one to stderr, and exits 1.
+FAILSTUB="$T/stub-lint-fail.sh"
+printf '%s\n' '#!/bin/sh' 'i=1' 'while [ "$i" -le 25 ]; do echo "lint line $i"; i=$((i + 1)); done' \
+	'echo "lint stderr last" >&2' 'exit 1' >"$FAILSTUB"
+chmod +x "$FAILSTUB"
+put_lf "$T/lint-fail" '' "$FAILSTUB {file}" "$FSTUB {file}"
+rm -f "$FMT_MARKER"
+run_lint "$T/lint-fail"
+check 2 "$L_RC" "a failing lint: exits 2"
+check "" "$L_OUT" "a failing lint: stdout is empty"
+check "The lint command reported problems in $NORMAL_FILE after the edit:" "$(printf '%s\n' "$L_ERR" | sed -n 1p)" \
+	"a failing lint: stderr opens with a line naming the file"
+check 21 "$(printf '%s\n' "$L_ERR" | wc -l | tr -d ' ')" "a failing lint: stderr holds the line and the last 20 lines of output"
+check_contains "lint line 7${NL}" "$L_ERR" "a failing lint: stderr holds the lint command's stdout"
+check_absent "lint line 6${NL}" "$L_ERR" "a failing lint: stderr holds only the last 20 lines"
+check "lint stderr last" "$(printf '%s\n' "$L_ERR" | sed -n '$p')" "a failing lint: stderr ends with the lint command's stderr"
+check "argc=1" "$(cat "$FMT_MARKER" 2>/dev/null)" "a failing lint: the format command still ran"
+
+put_lf "$T/lint-pass" '' "$STUB {file}" "$FSTUB {file}"
+run_lint "$T/lint-pass"
+check 0 "$L_RC" "a passing lint: exits 0"
+check "" "$L_OUT" "a passing lint: stdout is empty"
+check "" "$L_ERR" "a passing lint: stderr is empty"
+
 # ─── a config jq cannot parse ───
 mkdir -p "$T/bad-json/.claude"
 printf '{bad\n' >"$T/bad-json/.claude/workflow.config.json"
@@ -311,5 +336,5 @@ check "" "$L_ERR" "lintExtensions holding an object: stderr is empty"
 rm -rf "$T"
 rm -rf "$WORKDIR" "$PROJECT_DIR" "$NO_CONFIG_DIR"
 
-require_min_assertions 76
+require_min_assertions 87
 report_and_exit
