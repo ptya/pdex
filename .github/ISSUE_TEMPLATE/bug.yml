@@ -1,0 +1,44 @@
+name: Bug report
+description: Report something in pdex that does not work as it should.
+labels: [bug]
+body:
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+      description: What pdex did, with any message it printed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+      description: What you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: What this breaks or costs you, and who else it may affect.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: pdex version
+      description: The `version` in the plugin's `.claude-plugin/plugin.json`, or the one `/plugin` lists.
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The shortest sequence of commands or prompts that shows it, from a fresh session.
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
