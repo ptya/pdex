@@ -8,6 +8,9 @@ Notes on versions of the `pdex` plugin, newest first.
   to another address.
 - `lint-format-file` reports the lint errors left after an edit on stderr with exit 2, so they
   reach the agent.
+- Personal scope's ignore block in `.gitignore` holds three lines, one of them covering every
+  `.local.` file under `.claude/`, so a new personal file kind leaves it as it is; `update`
+  rewrites an older block to them.
 
 ## 1.0.0
 

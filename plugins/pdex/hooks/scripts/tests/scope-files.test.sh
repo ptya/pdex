@@ -4,7 +4,8 @@
 # What this file pins:
 #   * THE LIST'S SHAPE: four tab-separated non-empty fields per line, copy or keep last, unique kinds.
 #   * NO PERSONAL FILE NAME OUTSIDE THE LIST: no file under skills/, agents/, commands/ or hooks/,
-#     outside the list and this folder, holds ".local.", Claude Code's own settings.local.json aside.
+#     outside the list and this folder, holds ".local.", Claude Code's own settings.local.json and
+#     personal-ignore.sh's collector pattern .claude/**/*.local.* aside; the pattern names no file.
 #   * EVERY KIND IS ASKED FOR, AND ONLY KINDS: the kinds of the list equal the words named after
 #     --path in a resolve-config.sh call or a code span in those files.
 #   * THE THREE READERS READ THE LIST: personal-ignore.sh, resolve-config.sh and
@@ -58,7 +59,10 @@ scan() {
 }
 
 # ── 2. No personal file name outside the list ───────────────────────────────────────────────────
-named=$(scan '{ l = $0; gsub(/settings\.local\.json/, "", l); if (index(l, ".local.")) print "  " FILENAME ":" FNR ": " $0 }')
+named=$(scan '{
+	l = $0; gsub(/settings\.local\.json/, "", l); gsub(/\.claude\/\*\*\/\*\.local\.\*/, "", l)
+	if (index(l, ".local.")) print "  " FILENAME ":" FNR ": " $0
+}')
 check "" "$named" "no scanned file spells a personal file name (.local.) outside $LIST_REL"
 
 # ── 3. The kinds of the list are the kinds asked for ────────────────────────────────────────────
