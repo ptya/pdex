@@ -17,6 +17,8 @@ Notes on versions of the `pdex` plugin, newest first.
   read and can be deleted.
 - `init` and `update` read a missing `.claude/settings.json` as no plugin entry yet and go on,
   never as an error to fix.
+- `init` asks how task files are kept before it asks their names, and asks only the names that
+  shape keeps.
 
 ## 1.0.0
 
