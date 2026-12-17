@@ -206,24 +206,22 @@ Offer `uncommitted` as the `docs.tasks` answer for plans that never reach git. T
 then live in a per-repository store under the home folder, outside the repository. Step 6 creates
 it.
 
-If `docs.tasks` is configured and `docs.tracker` is `null`, ask what the sequence-ledger file and
-the section-index file are called (`docs.tasksSequenceFile`, `docs.tasksIndexFile`) — pre-fill
-`sequence.md`/`index.md` as the common-convention suggestion, but always ask, and accept "we don't
-have one" as `null` for either independently.
-
 Tasks are tracked as **GitHub-style checkboxes** in these files: `- [ ]` for an open task, `- [x]`
 for one that's done and verified. Three file shapes are all valid; don't force a ledger file on a
-project that doesn't want one. If `docs.tracker` is `null`, ask the project's shape and set its
-fields:
+project that doesn't want one. If `docs.tasks` is configured and `docs.tracker` is `null`, ask the
+project's shape first. Then ask only the file names that shape keeps, pre-filling the suggestion
+shown, and write each name it drops as `null`:
 
-- **(a) Multi-section** — one file per section under `docs.tasks`, plus a `docs.tasksSequenceFile`
-  frontier ledger that names the active sections and what's runnable next.
-- **(b) Single-index** — one phased checklist living in `docs.tasksIndexFile`, with
-  `docs.tasksSequenceFile` left `null`. That index file *is* the task ledger; there's no separate
-  frontier file.
+- **(a) Multi-section** — one file per section under `docs.tasks`, plus a frontier ledger that
+  names the active sections and what's runnable next. Ask its name (`docs.tasksSequenceFile`,
+  pre-fill `sequence.md`), and whether a section index exists too (`docs.tasksIndexFile`, pre-fill
+  `index.md`, `null` if none).
+- **(b) Single-index** — one phased checklist that *is* the task ledger, with no separate frontier
+  file. Ask its name (`docs.tasksIndexFile`, pre-fill `index.md`); `docs.tasksSequenceFile` is
+  `null`.
 - **(c) Section files only** — task files under `docs.tasks` and no ledger file of either kind, so
-  **both** filename fields are `null`. The reading skills enumerate the directory in filename order.
-  Never nudge the owner out of it, but confirm it is deliberate.
+  **both** filename fields are `null` and no name is asked. The reading skills enumerate the
+  directory in filename order. Never nudge the owner out of it, but confirm it is deliberate.
 Likewise, if `docs.decisions` is configured, ask what indexes it (`docs.decisionsIndexFile`),
 pre-filling `README.md`, `null` if there isn't one, and whether ADRs are drafted from a template
 file (`docs.decisionsAdrTemplateFile`), pre-filling `ADR_TEMPLATE.md`, `null` if there isn't one.

@@ -4260,6 +4260,13 @@ grep -qF '| 5 | The file does not exist yet, as on a new project. Read its repor
 record "plugin-enablement.md reads inspect's exit 5 as a settings file not yet created, outside the fix-and-re-run rule" $?
 init_step 9 | grep -qF 'In personal scope, read and write nothing in `.claude/settings.json`.'
 record "init Step 9 runs no settings step in personal scope" $?
+# A shape drops file names, so names asked before the shape can be thrown away.
+step5=$(init_step 5)
+shape_at=$(printf '%s' "$step5" | grep -bo "ask the project's shape first" | head -1 | cut -d: -f1)
+name_at=$(printf '%s' "$step5" | grep -boE 'docs\.tasks(Sequence|Index)File' | head -1 | cut -d: -f1)
+[ -n "$shape_at" ] && [ -n "$name_at" ] && [ "$shape_at" -lt "$name_at" ]
+record "init Step 5 asks the task-file shape before any task-file name" $? \
+	"shape question at byte ${shape_at:-none}, first file-name field at ${name_at:-none}"
 # Project scope removes the personal ignore block: the remove call follows the words that open
 # Step 9's project-scope part.
 init_step 9 | sed -n 's/.*In project scope, never copy, merge//p' \
