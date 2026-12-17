@@ -352,7 +352,8 @@ Read `references/plugin-enablement.md` now and follow both procedures as written
 handling, ordered marketplace-name resolution and download reference, item 2's removal-and-prune
 pass. Both procedures' mechanical halves run through
 `scripts/settings-surgery.sh`, invoked exactly as that file gives it; every ask it names stays
-yours. Fix what a non-zero exit names and re-run — never hand-edit `settings.json` instead.
+yours. Fix what a non-zero exit names and re-run, except an exit that reference handles — never
+hand-edit `settings.json` instead.
 
 If `zero` is an active stack, do **not** auto-wire a schema-regenerate-on-edit hook.
 Instead tell the owner: "Your `zero.md` pack notes the schema-regenerate command; add a

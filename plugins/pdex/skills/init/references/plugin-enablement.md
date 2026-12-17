@@ -8,8 +8,9 @@ Step 9 and `/pdex:update` Step 9 run both in project scope. Its Step 2 reads ite
 
 Both procedures' mechanical halves run through one script, never by hand-editing. Run
 `sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/settings-surgery.sh" --help` first — it is the
-contract for the subcommands, flags and exit codes named below. When one exits non-zero, fix the
-cause it names and re-run it; there is no hand-edited fallback.
+contract for the subcommands, flags and exit codes named below. When one exits non-zero and
+this file names no other action for that exit, fix the cause it names and re-run it; there is no
+hand-edited fallback.
 
 ## 1. Ensure the plugin is enabled
 
@@ -20,7 +21,14 @@ sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/settings-surgery.sh" inspect \
   --settings .claude/settings.json --plugin-root "${CLAUDE_PLUGIN_ROOT}"
 ```
 
-It writes nothing. If it reports the file doesn't **parse**, stop here — report the parse error and
+It writes nothing.
+
+| Exit | Do |
+| ---- | -- |
+| 0 | Go on. |
+| 5 | The file does not exist yet, as on a new project. Read its report as no entry and go on: `enable` creates the file. |
+
+If it reports the file doesn't **parse**, stop here — report the parse error and
 say the plugin stays unenabled until it's repaired.
 
 The key is `<plugin>@<marketplace>`, e.g. `pdex@pdex`, and **both halves
