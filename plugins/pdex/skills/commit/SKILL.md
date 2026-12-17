@@ -1,7 +1,7 @@
 ---
 name: commit
 description: |-
-  Stage and commit the current changes — states what has and hasn't been verified, drafts a commit message matching repo style, and commits with hooks enabled.
+  Stage and commit the current changes — drafts a commit message matching repo style, and commits with hooks enabled.
   TRIGGER when: user explicitly asks to commit — "commit", "commit this/these", "commit my changes", "stage and commit", "save my work to git".
   DO NOT TRIGGER proactively — only on an explicit commit request (respect the "commit only when asked" norm).
 allowed-tools: Bash, Read
@@ -18,18 +18,12 @@ sh "${CLAUDE_PLUGIN_ROOT}/skills/init/scripts/resolve-config.sh" --project-root 
 ```
 
 Read the file its `config:` line names. Wherever this skill says `docs.tasks`, use its `plans:`
-line: a folder, or `none` for `null`. Note `commands.check`, `runner`, and `commitGate` (absent
-means `off`; any value other than `off`/`block` is a misconfiguration — the gate hook will ask for
-confirmation naming it, so report the field as broken rather than calling the gate off) — the gate's
-mode decides what Step 6 can honestly claim about verification. Note `hooks.check-before-commit`
-too. If it is `false`, the gate hook is off whatever `commitGate` says. Steps 4 and 6 then treat
-the project as having no gate: run a requested check yourself, and never report that the commit
-gate ran check.
+line: a folder, or `none` for `null`.
 
-`scope: none` is **not** a stopping condition here: `git commit` is a plain git operation that
-works fine in a project that never ran `/pdex:init`. Say in one line that the config is missing, skip Step 0.5 and Step 4, and
-carry on. A config that exists but doesn't parse gets the same treatment with different words: say
-it's corrupt — and that any configured gate is inert until it's fixed — never that it's missing.
+`git commit` is a plain git operation that works fine in a project that never ran `/pdex:init`, so
+`scope: none` is **not** a stopping condition here. Say in one line that the config is missing, skip
+Step 0.5, and carry on. A config that exists but doesn't parse gets the same treatment with different words: say
+it's corrupt, never that it's missing.
 
 ## Step 0.5: Load Project Slot Extensions
 
@@ -85,43 +79,17 @@ If Step 0.5 loaded a `commit.messageConvention` extension, apply its content her
 the `Trailers` it requires, and/or a format rule — on top of the repo-style message this step would
 otherwise draft.
 
-## Step 4: Verify Only If Asked
-
-**Do not run `commands.check` on your own initiative.** The executor skills run it as their
-definition of done — committing does not re-verify what the workflow already verified.
-
-Run it (prefixed with `runner` if set) only when the user's request asks for it — "commit after
-checking", "run the checks first", "verify then commit". Then report the result and stop if it fails.
-
-Either way, say which happened in Step 6's output, in one line: whether the check ran at the user's
-request and what it returned, or that nothing was re-verified in this step. Don't dress that up as a
-warning — it's a statement of what this step did.
-
-Under `commitGate: "block"` the gate runs `commands.check` itself when Step 5 fires, so a commit that
-succeeds there *was* verified — report that, not "not re-verified", which would understate what
-happened. Don't pre-run the check to get ahead of the gate: that's two runs for one answer — an
-explicit "check first" request is satisfied by that same gate run, so say that instead of running it
-twice. And a `null` `commands.check` means nothing runs in any mode, `block` included: there is
-nothing to run at the user's request either, so report "no check command configured".
-
-## Step 5: Stage and Commit
+## Step 4: Stage and Commit
 
 Stage the files Step 2 decided on, then commit with the message from Step 3, leaving git's own
 hooks enabled.
 
 **Never bypass a refusal.** No `--no-verify`, no `-n`, no `git -c core.hooksPath=…`, no committing
-"around" a block. Most projects run `commitGate: "off"` and nothing will stand in the way; a project
-set to `block` runs `commands.check` first and refuses on failure, returning the tail of its output on
-stderr. In that case report the actual failures and fix only what the user approves — a blocked commit
-is not a licence to start a broad lint-fixing pass.
+"around" a block. When a git hook refuses the commit, report the actual failures and fix only what
+the user approves — a blocked commit is not a licence to start a broad lint-fixing pass.
 
-## Step 6: Report
+## Step 5: Report
 
     Committed: {short sha} {subject}
     Files: {count} changed{, or the list when short}
     Left out: {anything deliberately not staged, or "nothing"}
-    Verification: {"check ran at your request: passed/failed" | "the commit gate ran check: passed" | "not re-verified — commit gate is off" | "no check command configured" | "config unparseable — gate inert" | "no workflow config — nothing to verify against"}
-
-The last variant is the Step 0 path: with no config there is no `commands.check` to run and no gate,
-so say that plainly rather than borrowing the "commit gate is off" wording, which would imply a
-config that says so.

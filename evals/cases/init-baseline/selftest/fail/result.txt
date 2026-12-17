@@ -8,7 +8,6 @@ Hooks:   provided by the enabled plugin (hooks/hooks.json), none written to sett
 Stacks:  {list}
 Not tracked: tasks, decisions, knowledge, debugLogs, features
 Commands left null: lintFile, formatFile
-Commit gate: off — the check does not run at commit time
 ```
 
 A project adds review criteria, debug hints and the like as an extension file; ask and one is written.

@@ -3,7 +3,6 @@
 	"packageManager": "npm",
 	"runner": "",
 	"packageManagerPolicy": [],
-	"commitGate": "off",
 	"classifier": "typesafe",
 	"commands": {
 		"check": null,
@@ -31,7 +30,6 @@
 		"block-bulk-read": true,
 		"block-env-file-read": true,
 		"block-truncated-verify": true,
-		"check-before-commit": true,
 		"comment-style-reminder": true,
 		"enforce-package-manager": true,
 		"lead-gate": true,

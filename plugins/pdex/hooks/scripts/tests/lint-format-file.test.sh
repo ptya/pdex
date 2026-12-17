@@ -180,7 +180,7 @@ git -C "$MAIN" worktree add -q -b wt "$T/wt" 2>/dev/null
 put_config "$MAIN" personal ''
 put_config "$T/sw-off" project '' '{"lint-format-file":false}'
 put_config "$T/sw-str" project '' '{"lint-format-file":"false"}'
-put_config "$T/sw-other" project '' '{"check-before-commit":false,"enforce-package-manager":false}'
+put_config "$T/sw-other" project '' '{"enforce-package-manager":false}'
 put_config "$T/sp ace" project ''
 
 expect_idle "a project with neither config" "$T/none"

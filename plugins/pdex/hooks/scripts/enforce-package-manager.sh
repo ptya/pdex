@@ -27,10 +27,9 @@ rules=$(jq -r '
 # --- A command string is not all syntax — heredoc bodies and quoted text are DATA ------------
 #
 # A heredoc body showing a forbidden manager as an example, or a commit message that merely
-# mentions one, are not invocations — see CONTRIBUTING's "Hook mechanics you must know". Both
-# have caused shipped false positives in the other command-inspecting hooks
-# (check-before-commit.sh, block-truncated-verify.sh), which carry the same
-# heredoc_strip-then-quote-scan pass; copied here rather than re-derived.
+# mentions one, are not invocations — see CONTRIBUTING's "Hook mechanics you must know". The
+# other command-inspecting hooks (block-truncated-verify.sh, block-bulk-read.sh) carry the same
+# heredoc_strip pass.
 heredoc_strip() {
 	awk '
 		BEGIN {

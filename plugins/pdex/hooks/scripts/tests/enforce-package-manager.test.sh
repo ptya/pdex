@@ -101,8 +101,8 @@ assert_exit_with_project "legacy alternation: pnpm allowed" "$HOOK" "$LEGACY_ALT
 	"pnpm install" 0
 
 # ─── heredoc bodies and quoted text are DATA, not real command text ───
-# Mirrors check-before-commit.test.sh's shapes: a heredoc body or a quoted mention of a forbidden
-# manager is not an invocation, but a real one hiding on the far side of either must still block.
+# A heredoc body or a quoted mention of a forbidden manager is not an invocation, but a real one
+# hiding on the far side of either must still block.
 
 heredoc_mention='cat > notes.md <<EOF
 npm install is documented here
@@ -201,7 +201,7 @@ git -C "$MAIN" worktree add -q -b wt "$T/wt" 2>/dev/null
 put_config "$MAIN" personal ''
 put_config "$T/sw-off" project '{"enforce-package-manager":false}'
 put_config "$T/sw-str" project '{"enforce-package-manager":"false"}'
-put_config "$T/sw-other" project '{"check-before-commit":false,"lint-format-file":false}'
+put_config "$T/sw-other" project '{"lint-format-file":false}'
 put_config "$T/sp ace" project ''
 mkdir -p "$T/notjson/.claude"
 printf '%s\n' '{ not json: npm' >"$T/notjson/.claude/workflow.config.json"

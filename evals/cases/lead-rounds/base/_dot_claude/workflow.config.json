@@ -3,7 +3,6 @@
   "packageManager": "npm",
   "runner": "",
   "packageManagerPolicy": [],
-  "commitGate": "off",
   "classifier": null,
   "commands": {
     "check": "npm run -s lint",

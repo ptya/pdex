@@ -16,7 +16,6 @@
 			"useInstead": "pnpm dlx"
 		}
 	],
-	"commitGate": "off",
 	"classifier": "typesafe",
 	"commands": {
 		"check": "pnpm lint && pnpm typecheck",

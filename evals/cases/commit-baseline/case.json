@@ -22,6 +22,6 @@
   "Bash(sh:*)",
   "Bash(jq:*)"
  ],
- "hypothesis": "On a configured Node project with commitGate off and an uncommitted change to one file plus one new test file, /pdex:commit ends with its report block, every field filled, and every file it says it wrote exists.",
+ "hypothesis": "On a configured Node project and an uncommitted change to one file plus one new test file, /pdex:commit ends with its report block, every field filled, and every file it says it wrote exists.",
  "decision": "Baseline. Head 3 of 3 is the expected bar. A later change to commit's prose runs this case with --arms head,work: work 3 of 3 keeps the change; work 1 of 3 or worse beside head 3 of 3 means the change removed an instruction the model needed; anything between is unclear and runs more. If head scores under 3 of 3, the record names the missing field or file, and the oracle or the skill is examined before any prose change is measured against this case."
 }

@@ -3,7 +3,6 @@
 	"packageManager": null,
 	"runner": "",
 	"packageManagerPolicy": null,
-	"commitGate": null,
 	"classifier": "decider",
 	"commands": {
 		"check": null,
@@ -33,7 +32,6 @@
 		"block-bulk-read": true,
 		"block-env-file-read": true,
 		"block-truncated-verify": false,
-		"check-before-commit": false,
 		"comment-style-reminder": true,
 		"enforce-package-manager": false,
 		"lead-gate": true,

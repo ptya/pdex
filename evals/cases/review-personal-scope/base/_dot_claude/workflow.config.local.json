@@ -6,7 +6,6 @@
 		{ "forbid": "pnpm", "useInstead": "npm" },
 		{ "forbid": "yarn", "useInstead": "npm" }
 	],
-	"commitGate": "off",
 	"classifier": "typesafe",
 	"commands": {
 		"check": null,

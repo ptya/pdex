@@ -171,21 +171,6 @@ Also confirm `runner`, the shell prefix every command runs behind (`"mise exec -
 pre-filled from Step 1's `.mise.toml`/`.tool-versions` detection, `""` when commands run directly.
 Ask it like the rest.
 
-### The commit gate
-
-Ask which `commitGate` mode this project wants, presenting `off` as the default — and when
-re-initing a config that predates the field, say first that this project's commits used to run
-`commands.check` and that `block` is what restores that:
-
-- **`off`** — the commit gate does nothing. Right for anyone working through this workflow's own
-  skills, since they already verify before reporting a task done; asking to commit then costs
-  nothing. The `commit` skill still runs `check` when the user's request asks it to.
-- **`block`** — run `check` before every commit and refuse on failure. Choose this when commits are
-  often made outside the workflow skills, or when a broken commit is genuinely costly.
-
-Write the answer as a top-level `commitGate` string. If `commands.check` is `null` there is nothing
-to gate either way — record `off` and don't belabor the question.
-
 Also ask about `commands.lintFile`/`formatFile` (+ their extension lists) — ask plainly like the
 other commands, `null` is valid; a detected linter/formatter is a pre-fill hint, never the gate
 on asking. A `--fix` or `--write` flag is correct here.
@@ -289,11 +274,6 @@ array of one-name-per-rule `{ forbid, useInstead }` objects — splitting an alt
 separate rule per name — and, while you're at it, replace a `pnpx` replacement with `pnpm dlx`.
 Show this in the diff like any other change.
 
-**Surface a missing `commitGate` on a re-run.** A config written before this field existed has no
-`commitGate`, and the gate treats absent as `off` — a real behavior change. Step 4's gate question
-carries that disclosure at ask time; write whichever mode the user picked there, never a silent
-default.
-
 ## Step 7: Render the stack packs into rule files
 
 Render every pack with `skills/init/scripts/render-pack.sh`. Never substitute a pack by hand. Read
@@ -394,15 +374,13 @@ Switches: {n written | all present} in the config's `hooks` block; `false` switc
 Stacks:  {list}
 Not tracked: {docs categories set to null}
 Commands left null: {list, or "none"}
-Commit gate: {off|block} — {"the check does not run at commit time" | "commands.check runs before every git commit"}
 Classifier: {decider|typesafe|none} — {"validators send what they check to {Perplexity|TypeSafe} while {PERPLEXITY_API_KEY|TYPESAFE_API_KEY} is set" | "validators send nothing; each check is handed to an agent"}
 Ignore:  {added {patterns}|already complete|personal ignore block removed from .gitignore — {its removed: lines}|not written — {its line}|no personal ignore block}{; commit .gitignore}
 Plan store: {the line `references/plan-store.md` gives}
 ```
 
 Write `Ignore:` in both scopes, `Plan store:` if `docs.tasks` is `uncommitted`. Add
-`; commit .gitignore` on `inspect`'s `committed: no` or `remove`'s `written: yes`. State the
-commit gate even at its default.
+`; commit .gitignore` on `inspect`'s `committed: no` or `remove`'s `written: yes`.
 
 Then close by pointing at slot extensions in one line, advisory only. Tell the owner: a project
 adds review criteria, debug hints and the like as an extension file, which `/pdex:help`

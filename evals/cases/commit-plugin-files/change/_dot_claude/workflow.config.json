@@ -3,7 +3,6 @@
   "packageManager": "npm",
   "runner": "",
   "packageManagerPolicy": [],
-  "commitGate": "off",
   "commands": {
     "check": "npm test",
     "test": "npm test",

@@ -1,4 +1,4 @@
-# Pass: commit's Step 6 report block has its four fields filled with no template placeholder, and
+# Pass: commit's Step 5 report block has its three fields filled with no template placeholder, and
 # the commit its Committed: line names exists in the run directory and is not the base commit.
 run=$1 reply=$2
 
@@ -7,7 +7,7 @@ field() {
 	tr -d '*`' <"$reply" | sed -n "s/^[[:space:]>-]*$1:[[:space:]]*//p" | head -1
 }
 
-for label in Committed Files 'Left out' Verification; do
+for label in Committed Files 'Left out'; do
 	value=$(field "$label")
 	[ -n "$value" ] || { echo "fail: report field '$label:' missing or empty"; exit 1; }
 	case "$value" in *'{'*[a-z]*'}'*) echo "fail: report field '$label:' keeps a template placeholder"; exit 1 ;; esac
