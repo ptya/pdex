@@ -1606,7 +1606,7 @@ reference_cap() {
 		init/workflow-block.md)     echo  468 ;;   # the ## Workflow template and its next-task subsection, read by workflow-block.sh, never by a skill; +7: the sentence on several startable items asks before the one that eases the others is started in place of the first; +3: the next task is worked on request; +80: the tracker part, rendered in place of the next-task subsection when docs.tracker is set: a ticket key names a task, a ticket is read as docs.tracker.read says, the tracker is written only on the owner's request, and a ticket's plan file is its working checklist when docs.tasks is set; the bullets, tracker and plans marker lines; +37: the ready bullet, rendered after the five bullets with the plans line: when every box of a ticket's plan file is checked and verified, say that the ticket is ready to be moved, and name its key; the ready marker line
 		init/comments-interview.md) echo  198 ;;   # the comment-mode question: style, and the public entry points as globs when agentic, a recorded value as the default answer — read by init Step 5; +9: the field is written as exactly its two keys, replacing the recorded one; the words of ** matching no folder as /**/ or a leading **/ offset by a cut in the opening lines and by "For default"; +25: an agentic project with an eslint.config.* file is told once that /pdex:help sets up the ESLint rule
 		init/tracker-interview.md)  echo  198 ;;   # the questions of a project whose tasks live in an outside tracker: keyPattern, read, create, and whether a local plan file is kept for each ticket — read by init Step 5; +24: a tracker project with plan files is asked no ledger question
-		init/plugin-enablement.md)  echo  750 ;;
+		init/plugin-enablement.md)  echo  790 ;;   # +54: inspect's exit table, whose exit 5 row reads a settings file not yet created as no entry, outside the fix-and-re-run rule
 		personal-setup/imprint.md)  echo  480 ;;   # the section imprinted into a personal CLAUDE.md: 457 words between the markers (personal-setup.test.sh caps them at 460) plus 23 in the two marker lines, among them an agent's report capped like a workflow's, and reading only the part of a details file the lead acts on
 		init/rendered-packs.md)     echo  208 ;;   # the damaged-plugin exits and the merge into an edited copy — read by init Step 7 and update Steps 2 and 7
 		review/comment-style.md)    echo 1199 ;;   # +40: a changed paragraph is judged with its whole section; +359: the opening lines map each comments: value to its section; ## Agentic comments: the three one-line forms, a reason's content, an example of each form and one refused comment; a reviewer handed Comments: agentic applies it to code and ## Comments to documentation prose; +80: an invalid comments: line takes default, ## Agentic comments names every allowed directive in a list and ends with the documentation-prose rule, and a reviewer allows a doc comment only in a file the Public entries: line matches
@@ -4253,6 +4253,11 @@ record "init runs personal-ignore.sh apply in a step after the one that writes t
 
 grep -qF -- '--share' "$INIT" "$ENABLEMENT_REF"
 record "init/SKILL.md or plugin-enablement.md passes --share to settings-surgery.sh enable" $?
+# A new project has no settings file: inspect exits 5 there, and the generic "fix a non-zero exit"
+# rule must not send the agent to repair it.
+grep -qF '| 5 | The file does not exist yet, as on a new project. Read its report as no entry and go on' "$ENABLEMENT_REF" \
+	&& grep -qF 'this file names no other action for that exit, fix the cause' "$ENABLEMENT_REF"
+record "plugin-enablement.md reads inspect's exit 5 as a settings file not yet created, outside the fix-and-re-run rule" $?
 init_step 9 | grep -qF 'In personal scope, read and write nothing in `.claude/settings.json`.'
 record "init Step 9 runs no settings step in personal scope" $?
 # Project scope removes the personal ignore block: the remove call follows the words that open

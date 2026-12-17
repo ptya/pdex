@@ -15,6 +15,8 @@ Notes on versions of the `pdex` plugin, newest first.
   `check-before-commit` hook is removed, and `commit` no longer runs the check or reports a
   Verification line. A config's `commitGate` and `hooks.check-before-commit` keys are no longer
   read and can be deleted.
+- `init` and `update` read a missing `.claude/settings.json` as no plugin entry yet and go on,
+  never as an error to fix.
 
 ## 1.0.0
 
